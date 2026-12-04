@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Portal de Indicadores | Supermercado Figura</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --panel: #101d30;
+      --panel-2: #14243a;
+      --border: rgba(180, 205, 230, .13);
+      --text: #edf4fb;
+      --muted: #9aadc2;
+      --accent: #43d3c2;
+      --accent-2: #74a8ff;
+      --shadow: 0 18px 42px rgba(0,0,0,.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(ellipse at 12% 0%, rgba(48, 111, 150, .22), transparent 36%),
+                  radial-gradient(ellipse at 100% 15%, rgba(39, 157, 143, .13), transparent 30%), var(--bg);
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+    }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 36px 0 52px; }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:34px; }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .brand-mark {
+      width:46px; height:46px; display:grid; place-items:center; border-radius:14px;
+      background: linear-gradient(135deg, rgba(67,211,194,.22), rgba(116,168,255,.2));
+      border:1px solid rgba(116, 210, 220, .3); font-size:22px;
+    }
+    .brand-name { font-weight:750; letter-spacing:.02em; }
+    .brand-sub { color:var(--muted); font-size:12px; margin-top:3px; }
+    .status { color:#a9e9dd; border:1px solid rgba(67,211,194,.25); background:rgba(67,211,194,.08); border-radius:999px; padding:8px 12px; font-size:12px; white-space:nowrap; }
+    .hero { padding:34px 36px; border:1px solid var(--border); border-radius:24px; background:linear-gradient(115deg, rgba(20,36,58,.96), rgba(12,27,45,.9)); box-shadow:var(--shadow); position:relative; overflow:hidden; }
+    .hero:after { content:""; position:absolute; width:280px; height:280px; border-radius:50%; right:-85px; top:-145px; border:1px solid rgba(67,211,194,.16); box-shadow:0 0 0 34px rgba(67,211,194,.025),0 0 0 72px rgba(67,211,194,.02); }
+    .eyebrow { text-transform:uppercase; color:var(--accent); letter-spacing:.16em; font-size:11px; font-weight:750; }
+    h1 { font-size:clamp(27px,4vw,42px); line-height:1.12; margin:12px 0 10px; letter-spacing:-.035em; }
+    .hero p { color:var(--muted); margin:0; max-width:650px; line-height:1.65; font-size:15px; }
+    .stats { display:flex; flex-wrap:wrap; gap:10px; margin-top:24px; }
+    .stat { padding:10px 13px; border-radius:12px; background:rgba(4,13,24,.42); border:1px solid var(--border); color:#c8d6e4; font-size:12px; }
+    .stat strong { color:#fff; font-size:15px; margin-right:5px; }
+    .toolbar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin:30px 0 18px; }
+    .section-title { font-size:18px; font-weight:700; margin:0; }
+    .search { position:relative; flex:0 1 310px; }
+    .search input { width:100%; border-radius:12px; padding:12px 14px 12px 40px; border:1px solid var(--border); background:#0d1a2b; color:var(--text); outline:none; font-size:13px; }
+    .search input:focus { border-color:rgba(67,211,194,.6); box-shadow:0 0 0 3px rgba(67,211,194,.09); }
+    .search span { position:absolute; left:14px; top:10px; color:var(--muted); }
+    .filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 22px; }
+    .filter { border:1px solid var(--border); color:#b5c5d5; background:rgba(12,26,43,.8); padding:8px 13px; border-radius:999px; cursor:pointer; font-size:12px; }
+    .filter.active, .filter:hover { color:#04121c; background:var(--accent); border-color:var(--accent); }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; }
+    .card { min-height:174px; display:flex; flex-direction:column; padding:19px; border-radius:18px; border:1px solid var(--border); background:linear-gradient(145deg, rgba(18,34,54,.96), rgba(12,25,42,.96)); text-decoration:none; color:var(--text); transition:transform .18s ease,border-color .18s ease,background .18s ease; }
+    .card:hover { transform:translateY(-3px); border-color:rgba(67,211,194,.48); background:linear-gradient(145deg, rgba(24,47,68,.98), rgba(13,31,49,.98)); }
+    .card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+    .icon { width:42px; height:42px; border-radius:13px; display:grid; place-items:center; background:rgba(116,168,255,.12); border:1px solid rgba(116,168,255,.18); font-size:20px; }
+    .tag { font-size:10px; text-transform:uppercase; letter-spacing:.09em; color:#91dbd1; background:rgba(67,211,194,.08); border:1px solid rgba(67,211,194,.16); border-radius:999px; padding:6px 8px; }
+    .card h3 { font-size:16px; margin:17px 0 6px; }
+    .card p { color:var(--muted); font-size:12px; line-height:1.5; margin:0; }
+    .open { display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:17px; color:#a6e8de; font-size:12px; font-weight:650; }
+    .empty { display:none; color:var(--muted); padding:28px; border:1px dashed var(--border); border-radius:16px; text-align:center; }
+    footer { display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap; margin-top:30px; color:#71869d; font-size:11px; }
+    @media (max-width:900px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:580px) { .shell { width:min(100% - 26px,1180px); padding-top:22px; } .topline { margin-bottom:22px; } .status { display:none; } .hero { padding:25px 22px; } .grid { grid-template-columns:1fr; } .toolbar { align-items:stretch; } .search { flex-basis:100%; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-mark">▦</div>
+        <div><div class="brand-name">SUPERMERCADO FIGURA</div><div class="brand-sub">Central de gestão e indicadores</div></div>
+      </div>
+      <div class="status">● Portal de indicadores</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Gestão em um só lugar</div>
+      <h1>Portal de Indicadores</h1>
+      <p>Acesse os dashboards operacionais por setor e acompanhe os resultados das lojas em uma única central.</p>
+      <div class="stats">
+        <div class="stat"><strong>12</strong> painéis disponíveis</div>
+        <div class="stat"><strong>5</strong> áreas de gestão</div>
+        <div class="stat">Atualização dos gráficos via publicação automática</div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <h2 class="section-title">Escolha um dashboard</h2>
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar por loja ou setor..." aria-label="Buscar dashboards"></label>
+    </div>
+    <nav class="filters" aria-label="Filtrar dashboards">
+      <button class="filter active" data-filter="todos">Todos</button>
+      <button class="filter" data-filter="FLV">FLV</button>
+      <button class="filter" data-filter="Açougue">Açougue</button>
+      <button class="filter" data-filter="Padaria">Padaria</button>
+      <button class="filter" data-filter="Operações">Operações</button>
+    </nav>
+
+    <section class="grid" id="grid">
+      <a class="card" data-category="FLV" data-title="FLV Loja 1" href="/loja1"><div class="card-head"><div class="icon">🥬</div><span class="tag">FLV</span></div><h3>FLV — Loja 1</h3><p>Indicadores de frutas, legumes e verduras da primeira loja.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+      <a class="card" data-category="FLV" data-title="FLV Loja 2" href="/loja2"><div class="card-head"><div class="icon">🥬</div><span class="tag">FLV</span></div><h3>FLV — Loja 2</h3><p>Indicadores de frutas, legumes e verduras da segunda loja.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+      <a class="card" data-category="FLV" data-title="FLV Loja 3" href="/loja3"><div class="card-head"><div class="icon">🥬</div><span class="tag">FLV</span></div><h3>FLV — Loja 3</h3><p>Indicadores de frutas, legumes e verduras da terceira loja.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+
+      <a class="card" data-category="Açougue" data-title="Açougue Loja 1" href="/dashboards/acougue-loja-1"><div class="card-head"><div class="icon">🥩</div><span class="tag">Açougue</span></div><h3>Açougue — Loja 1</h3><p>Acompanhamento dos indicadores operacionais do açougue.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+      <a class="card" data-category="Açougue" data-title="Açougue Loja 2" href="/dashboards/acougue-loja-2"><div class="card-head"><div class="icon">🥩</div><span class="tag">Açougue</span></div><h3>Açougue — Loja 2</h3><p>Acompanhamento dos indicadores operacionais do açougue.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+      <a class="card" data-category="Açougue" data-title="Açougue Loja 3" href="/dashboards/acougue-loja-3"><div class="card-head"><div class="icon">🥩</div><span class="tag">Açougue</span></div><h3>Açougue — Loja 3</h3><p>Acompanhamento dos indicadores operacionais do açougue.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+
+      <a class="card" data-category="Padaria" data-title="Padaria Loja 1" href="/dashboards/padaria-loja-1"><div class="card-head"><div class="icon">🥖</div><span class="tag">Padaria</span></div><h3>Padaria — Loja 1</h3><p>Indicadores de produção, vendas e desempenho da padaria.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+      <a class="card" data-category="Padaria" data-title="Padaria Loja 2" href="/dashboards/padaria-loja-2"><div class="card-head"><div class="icon">🥖</div><span class="tag">Padaria</span></div><h3>Padaria — Loja 2</h3><p>Indicadores de produção, vendas e desempenho da padaria.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+      <a class="card" data-category="Padaria" data-title="Padaria Loja 3" href="/dashboards/padaria-loja-3"><div class="card-head"><div class="icon">🥖</div><span class="tag">Padaria</span></div><h3>Padaria — Loja 3</h3><p>Indicadores de produção, vendas e desempenho da padaria.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+
+      <a class="card" data-category="Operações" data-title="Controle de Frente de Caixa" href="/dashboards/controle-frente-caixa"><div class="card-head"><div class="icon">🧾</div><span class="tag">Operações</span></div><h3>Frente de Caixa</h3><p>Controle e acompanhamento dos indicadores de frente de caixa.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+      <a class="card" data-category="Operações" data-title="Gestão de Troca" href="/dashboards/gestao-de-troca"><div class="card-head"><div class="icon">🔄</div><span class="tag">Operações</span></div><h3>Gestão de Trocas</h3><p>Acompanhamento das trocas e movimentações de saldo.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+      <a class="card" data-category="Operações" data-title="Restaurante" href="/dashboards/restaurante"><div class="card-head"><div class="icon">🍽️</div><span class="tag">Operações</span></div><h3>Restaurante</h3><p>Indicadores e acompanhamento do restaurante.</p><div class="open">Abrir dashboard <span>↗</span></div></a>
+    </section>
+    <div class="empty" id="empty">Nenhum dashboard encontrado com esse filtro.</div>
+    <footer><span>Supermercado Figura · Portal interno de indicadores</span><span>Selecione um painel para abrir os dados.</span></footer>
+  </main>
+  <script>
+    const cards = [...document.querySelectorAll('.card')];
+    const buttons = [...document.querySelectorAll('.filter')];
+    const search = document.getElementById('search');
+    const empty = document.getElementById('empty');
+    let active = 'todos';
+    function filterCards() {
+      const term = search.value.trim().toLocaleLowerCase('pt-BR');
+      let shown = 0;
+      cards.forEach(card => {
+        const categoryMatch = active === 'todos' || card.dataset.category === active;
+        const textMatch = card.dataset.title.toLocaleLowerCase('pt-BR').includes(term);
+        const visible = categoryMatch && textMatch;
+        card.style.display = visible ? 'flex' : 'none';
+        if (visible) shown++;
+      });
+      empty.style.display = shown ? 'none' : 'block';
+    }
+    buttons.forEach(button => button.addEventListener('click', () => {
+      active = button.dataset.filter;
+      buttons.forEach(item => item.classList.toggle('active', item === button));
+      filterCards();
+    }));
+    search.addEventListener('input', filterCards);
+  </script>
+</body>
+</html>
