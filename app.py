@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 import hmac
+import json
 import os
 import secrets
 import time
-from datetime import timedelta
-from functools import wraps
+from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Callable
 
 from flask import (
     Flask,
@@ -21,10 +20,10 @@ from flask import (
     url_for,
 )
 
-
 BASE_DIR = Path(__file__).resolve().parent
 DASHBOARD_DIR = BASE_DIR / "dashboard"
 PORTAL_FILE = "Portal Supermercado Figura.html"
+UPDATE_MANIFEST_FILE = DASHBOARD_DIR / "dashboard_updates.json"
 
 # Senhas e chave de sessão são configuradas nas Environment Variables do Render.
 # Não coloque senhas diretamente neste arquivo nem no repositório Git.
@@ -104,21 +103,21 @@ DASHBOARDS = {
         "title": "Padaria — Loja 1",
         "category": "Padaria",
         "description": "Indicadores de produção, vendas e desempenho da padaria.",
-        "icon": "🥖",
+        "icon": "🥐",
     },
     "padaria-loja-2": {
         "file": "Padaria Loja 2.html",
         "title": "Padaria — Loja 2",
         "category": "Padaria",
         "description": "Indicadores de produção, vendas e desempenho da padaria.",
-        "icon": "🥖",
+        "icon": "🥐",
     },
     "padaria-loja-3": {
         "file": "Padaria Loja 3.html",
         "title": "Padaria — Loja 3",
         "category": "Padaria",
         "description": "Indicadores de produção, vendas e desempenho da padaria.",
-        "icon": "🥖",
+        "icon": "🥐",
     },
     "controle-frente-caixa": {
         "file": "Controle de Frente de Caixa.html",
@@ -170,21 +169,21 @@ LOGIN_TEMPLATE = r"""<!doctype html>
 .card{width:min(440px,100%);padding:32px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#14243a,#0c192a);box-shadow:0 18px 42px #0005}
 .brand{font-size:12px;letter-spacing:.13em;color:var(--accent);font-weight:800}.mark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#43d3c21c;border:1px solid #43d3c244;font-size:22px;margin-bottom:18px}
 h1{font-size:27px;margin:12px 0 8px}p{color:var(--muted);line-height:1.55;font-size:14px}.field{margin-top:24px}label{display:block;font-size:13px;margin-bottom:9px;color:#c8d6e4}input{width:100%;padding:14px;border:1px solid var(--line);border-radius:11px;background:#091525;color:var(--text);font-size:15px;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #43d3c21a}.btn{width:100%;margin-top:18px;padding:13px 16px;background:var(--accent);color:#06151b;border:0;border-radius:11px;font-weight:800;font-size:14px;cursor:pointer}.back{display:block;text-align:center;margin-top:20px;color:#b4c8db;font-size:13px;text-decoration:none}.error{margin-top:16px;padding:11px 13px;border-radius:10px;background:#a52a2a22;border:1px solid #e66a6a55;color:#ffd0d0;font-size:13px}.small{font-size:11px;color:#8297ad;margin-top:20px;text-align:center}
-</style></head><body><main class="card"><div class="mark">▦</div><div class="brand">SUPERMERCADO FIGURA</div><h1>{{ area_title }}</h1><p>{{ area_description }}</p>
+</style></head><body><main class="card"><div class="mark">◈</div><div class="brand">SUPERMERCADO FIGURA</div><h1>{{ area_title }}</h1><p>{{ area_description }}</p>
 <form method="post" autocomplete="on"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="field"><label for="password">Senha de acesso</label><input id="password" name="password" type="password" required autofocus autocomplete="current-password" placeholder="Digite sua senha"></div><button class="btn" type="submit">Entrar na área</button></form>
 {% for message in get_flashed_messages() %}<div class="error">{{ message }}</div>{% endfor %}
-<a class="back" href="/">← Voltar ao portal</a><div class="small">Acesso restrito · Não compartilhe sua senha</div></main></body></html>"""
+<a class="back" href="/">← Voltar ao portal</a><div class="small">Acesso restrito • Não compartilhe sua senha</div></main></body></html>"""
 
 AREA_TEMPLATE = r"""<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ area_title }} — Supermercado Figura</title>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#101d30;--line:rgba(180,205,230,.15);--text:#edf4fb;--muted:#9aadc2;--accent:#43d3c2}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1180px,calc(100% - 36px));margin:auto;padding:30px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:10px 0} .sub{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;align-items:center}.link,.logout{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:28px 0 14px}.search{width:min(330px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d1a2b;color:var(--text)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c0d0df;background:#0d1a2b;cursor:pointer;font-size:12px}.filter.active{background:var(--accent);border-color:var(--accent);color:#06151b}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-height:160px;display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#122238,#0c192a)}.card:hover{border-color:#43d3c288;transform:translateY(-2px)}.head{display:flex;justify-content:space-between;align-items:center}.icon{font-size:22px}.tag{font-size:10px;color:#91dbd1;background:#43d3c21a;padding:6px 9px;border-radius:99px}.card h2{font-size:16px;margin:18px 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.open{margin-top:auto;padding-top:15px;color:#a6e8de;font-size:12px;font-weight:700}.empty{display:none;color:var(--muted);padding:24px;text-align:center}.foot{margin-top:28px;color:#71869d;font-size:11px}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 26px)}.actions{width:100%;justify-content:space-between}}
-</style></head><body><main class="shell"><header class="top"><div><div class="brand">SUPERMERCADO FIGURA · CENTRAL DE INDICADORES</div><h1>{{ area_title }}</h1><div class="sub">{{ area_description }}</div></div><div class="actions"><a class="link" href="/">Portal inicial</a><form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit">Sair</button></form></div></header>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1180px,calc(100% - 36px));margin:auto;padding:30px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:10px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;align-items:center}.link,.logout{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:28px 0 14px}.search{width:min(330px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d1a2b;color:var(--text)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c0d0df;background:#0d1a2b;cursor:pointer;font-size:12px}.filter.active{background:var(--accent);border-color:var(--accent);color:#06151b}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-height:176px;display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#122238,#0c192a)}.card:hover{border-color:#43d3c288;transform:translateY(-2px)}.head{display:flex;justify-content:space-between;align-items:center}.icon{font-size:22px}.tag{font-size:10px;color:#91dbd1;background:#43d3c21a;padding:6px 9px;border-radius:99px}.card h2{font-size:16px;margin:18px 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.updated{display:flex;align-items:center;gap:6px;margin-top:12px;color:#91a9bf;font-size:11px;line-height:1.4}.updated .clock{font-size:12px}.open{margin-top:auto;padding-top:15px;color:#a6e8de;font-size:12px;font-weight:700}.empty{display:none;color:var(--muted);padding:24px;text-align:center}.foot{margin-top:28px;color:#71869d;font-size:11px}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 26px)}.actions{width:100%;justify-content:space-between}}
+</style></head><body><main class="shell"><header class="top"><div><div class="brand">SUPERMERCADO FIGURA • CENTRAL DE INDICADORES</div><h1>{{ area_title }}</h1><div class="sub">{{ area_description }}</div></div><div class="actions"><a class="link" href="/">Portal inicial</a><form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit">Sair</button></form></div></header>
 <div class="toolbar"><strong>{{ dashboards|length }} dashboards disponíveis</strong><input id="search" class="search" type="search" placeholder="Buscar por painel ou setor" aria-label="Buscar dashboards"></div>
 <div class="filters"><button class="filter active" data-filter="Todos">Todos</button>{% for category in categories %}<button class="filter" data-filter="{{ category }}">{{ category }}</button>{% endfor %}</div>
-<section id="grid" class="grid">{% for item in dashboards %}<a class="card" href="/dashboards/{{ item.slug }}" data-category="{{ item.category }}" data-title="{{ item.title }} {{ item.category }}"><div class="head"><span class="icon">{{ item.icon }}</span><span class="tag">{{ item.category }}</span></div><h2>{{ item.title }}</h2><p>{{ item.description }}</p><div class="open">Abrir dashboard ↗</div></a>{% endfor %}</section><div id="empty" class="empty">Nenhum dashboard corresponde à busca.</div><footer class="foot">Supermercado Figura · Área de acesso restrito</footer></main>
+<section id="grid" class="grid">{% for item in dashboards %}<a class="card" href="/dashboards/{{ item.slug }}" data-category="{{ item.category }}" data-title="{{ item.title }} {{ item.category }}"><div class="head"><span class="icon">{{ item.icon }}</span><span class="tag">{{ item.category }}</span></div><h2>{{ item.title }}</h2><p>{{ item.description }}</p><div class="updated"><span class="clock">◷</span><span>Última atualização: {{ item.last_updated }}</span></div><div class="open">Abrir dashboard →</div></a>{% endfor %}</section><div id="empty" class="empty">Nenhum dashboard corresponde à busca.</div><footer class="foot">Supermercado Figura • Área de acesso restrito</footer></main>
 <script>
 const cards=[...document.querySelectorAll('.card')],buttons=[...document.querySelectorAll('.filter')],search=document.getElementById('search'),empty=document.getElementById('empty');let active='Todos';function filterCards(){const term=search.value.trim().toLocaleLowerCase('pt-BR');let count=0;cards.forEach(card=>{const ok=(active==='Todos'||card.dataset.category===active)&&card.dataset.title.toLocaleLowerCase('pt-BR').includes(term);card.style.display=ok?'flex':'none';if(ok)count++;});empty.style.display=count?'none':'block';}buttons.forEach(button=>button.addEventListener('click',()=>{active=button.dataset.filter;buttons.forEach(item=>item.classList.toggle('active',item===button));filterCards();}));search.addEventListener('input',filterCards);
 </script></body></html>"""
@@ -221,6 +220,43 @@ def check_csrf() -> None:
         abort(400, description="Solicitação inválida. Atualize a página e tente novamente.")
 
 
+def load_dashboard_updates() -> dict[str, str]:
+    """Lê o manifesto versionado junto aos HTMLs; datas mantêm o fuso de origem."""
+    if not UPDATE_MANIFEST_FILE.is_file():
+        return {}
+    try:
+        with UPDATE_MANIFEST_FILE.open("r", encoding="utf-8") as f:
+            manifest = json.load(f)
+    except (OSError, json.JSONDecodeError):
+        app.logger.exception("Não foi possível ler o arquivo de datas dos dashboards.")
+        return {}
+
+    entries = manifest.get("dashboards", {}) if isinstance(manifest, dict) else {}
+    if not isinstance(entries, dict):
+        return {}
+
+    normalized: dict[str, str] = {}
+    for file_name, value in entries.items():
+        timestamp = value
+        if isinstance(value, dict):
+            timestamp = value.get("updated_at")
+        if isinstance(file_name, str) and isinstance(timestamp, str):
+            normalized[Path(file_name).as_posix()] = timestamp
+    return normalized
+
+
+def format_dashboard_update(file_name: str, updates: dict[str, str]) -> str:
+    timestamp = updates.get(Path(file_name).as_posix())
+    if not timestamp:
+        return "Data ainda não registrada"
+    try:
+        parsed = datetime.fromisoformat(timestamp)
+    except ValueError:
+        return "Data ainda não registrada"
+    # Não converte para o fuso do servidor Render: preserva o horário local salvo pelo agente.
+    return parsed.strftime("%d/%m/%Y às %H:%M")
+
+
 def render_area(role: str):
     if role == "gerencia":
         slugs = GERENCIA_SLUGS
@@ -231,10 +267,17 @@ def render_area(role: str):
         title = "ÁREA ADMINISTRATIVA"
         description = "Acesso a todos os dashboards publicados do Supermercado Figura."
 
+    updates = load_dashboard_updates()
     items = []
     for slug, data in DASHBOARDS.items():
         if slug in slugs:
-            items.append({"slug": slug, **data})
+            items.append(
+                {
+                    "slug": slug,
+                    **data,
+                    "last_updated": format_dashboard_update(data["file"], updates),
+                }
+            )
     categories = sorted({item["category"] for item in items})
     return render_template_string(
         AREA_TEMPLATE,
