@@ -141,6 +141,13 @@ DASHBOARDS = {
         "description": "Indicadores e acompanhamento do restaurante.",
         "icon": "🍽️",
     },
+    "controle-de-estoque": {
+        "file": "Controle de Estoque.html",
+        "title": "Controle de Estoque",
+        "category": "Administrativo",
+        "description": "Acompanhamento de dias de estoque, valores em reais e acurácia das três lojas.",
+        "icon": "📦",
+    },
 }
 
 GERENCIA_SLUGS = {
