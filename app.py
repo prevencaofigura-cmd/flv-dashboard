@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+import csv
 import hmac
+import io
+import ipaddress
 import json
 import os
 import secrets
+import sqlite3
 import time
-from datetime import datetime, timedelta
+import urllib.error
+import urllib.request
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Iterator
+from zoneinfo import ZoneInfo
 
 from flask import (
     Flask,
@@ -15,6 +24,7 @@ from flask import (
     redirect,
     render_template_string,
     request,
+    send_file,
     send_from_directory,
     session,
     url_for,
@@ -24,6 +34,18 @@ BASE_DIR = Path(__file__).resolve().parent
 DASHBOARD_DIR = BASE_DIR / "dashboard"
 PORTAL_FILE = "Portal Supermercado Figura.html"
 UPDATE_MANIFEST_FILE = DASHBOARD_DIR / "dashboard_updates.json"
+
+# No Render, configure DATA_DIR=/var/data e anexe um Persistent Disk
+# com o ponto de montagem /var/data. Localmente, os dados ficam em ./data.
+DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR / "data"))).expanduser()
+DATABASE_FILE = DATA_DIR / "historico_portal.sqlite3"
+LOCAL_TIMEZONE = ZoneInfo("America/Sao_Paulo")
+
+# A geolocalização por IP é opcional. Quando habilitada, o IP é consultado
+# no serviço ipapi.co para estimar cidade/estado. Não identifica endereço exato.
+GEOLOCATION_ENABLED = os.environ.get("GEOLOCATION_ENABLED", "false").strip().lower() in {
+    "1", "true", "yes", "sim"
+}
 
 # Senhas e chave de sessão são configuradas nas Environment Variables do Render.
 # Não coloque senhas diretamente neste arquivo nem no repositório Git.
@@ -179,14 +201,83 @@ AREA_TEMPLATE = r"""<!doctype html>
 <title>{{ area_title }} — Supermercado Figura</title>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#101d30;--line:rgba(180,205,230,.15);--text:#edf4fb;--muted:#9aadc2;--accent:#43d3c2}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1180px,calc(100% - 36px));margin:auto;padding:30px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:10px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;align-items:center}.link,.logout{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:28px 0 14px}.search{width:min(330px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d1a2b;color:var(--text)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c0d0df;background:#0d1a2b;cursor:pointer;font-size:12px}.filter.active{background:var(--accent);border-color:var(--accent);color:#06151b}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-height:176px;display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#122238,#0c192a)}.card:hover{border-color:#43d3c288;transform:translateY(-2px)}.head{display:flex;justify-content:space-between;align-items:center}.icon{font-size:22px}.tag{font-size:10px;color:#91dbd1;background:#43d3c21a;padding:6px 9px;border-radius:99px}.card h2{font-size:16px;margin:18px 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.updated{display:flex;align-items:center;gap:6px;margin-top:12px;color:#91a9bf;font-size:11px;line-height:1.4}.updated .clock{font-size:12px}.open{margin-top:auto;padding-top:15px;color:#a6e8de;font-size:12px;font-weight:700}.empty{display:none;color:var(--muted);padding:24px;text-align:center}.foot{margin-top:28px;color:#71869d;font-size:11px}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 26px)}.actions{width:100%;justify-content:space-between}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1180px,calc(100% - 36px));margin:auto;padding:30px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:10px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;align-items:center}.link,.logout{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:28px 0 14px}.search{width:min(330px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d1a2b;color:var(--text)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c0d0df;background:#0d1a2b;cursor:pointer;font-size:12px}.filter.active{background:var(--accent);border-color:var(--accent);color:#06151b}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-height:190px;display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#122238,#0c192a)}.card:hover{border-color:#43d3c288;transform:translateY(-2px)}.head{display:flex;justify-content:space-between;align-items:center}.icon{font-size:22px}.tag{font-size:10px;color:#91dbd1;background:#43d3c21a;padding:6px 9px;border-radius:99px}.card h2{font-size:16px;margin:18px 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.updated{display:flex;align-items:center;gap:6px;margin-top:12px;color:#91a9bf;font-size:11px;line-height:1.4}.updated .clock{font-size:12px}.card-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:15px}.open,.download{color:#a6e8de;font-size:12px;font-weight:700;text-decoration:none}.download{color:#b9c9db}.empty{display:none;color:var(--muted);padding:24px;text-align:center}.foot{margin-top:28px;color:#71869d;font-size:11px}.monitor-link{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:24px 0 8px;border:1px solid #43d3c255;border-radius:15px;background:linear-gradient(110deg,#123447,#102238);color:var(--text);text-decoration:none}.monitor-link strong{display:block;margin-bottom:5px}.monitor-link span{font-size:12px;color:#a9c0d2;line-height:1.5}.monitor-link .arrow{font-size:22px;color:var(--accent)}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 26px)}.actions{width:100%;justify-content:space-between}.monitor-link{align-items:flex-start}}
 </style></head><body><main class="shell"><header class="top"><div><div class="brand">SUPERMERCADO FIGURA • CENTRAL DE INDICADORES</div><h1>{{ area_title }}</h1><div class="sub">{{ area_description }}</div></div><div class="actions"><a class="link" href="/">Portal inicial</a><form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit">Sair</button></form></div></header>
+{% if monitoring_enabled %}<a class="monitor-link" href="{{ url_for('monitoramento') }}"><div><strong>◷ &nbsp; MONITORAMENTO DE ACESSOS E DOWNLOADS</strong><span>Consulte quem acessou, quais dashboards foram visualizados ou baixados, horários, IPs e localização aproximada quando habilitada.</span></div><span class="arrow">→</span></a>{% endif %}
 <div class="toolbar"><strong>{{ dashboards|length }} dashboards disponíveis</strong><input id="search" class="search" type="search" placeholder="Buscar por painel ou setor" aria-label="Buscar dashboards"></div>
 <div class="filters"><button class="filter active" data-filter="Todos">Todos</button>{% for category in categories %}<button class="filter" data-filter="{{ category }}">{{ category }}</button>{% endfor %}</div>
-<section id="grid" class="grid">{% for item in dashboards %}<a class="card" href="/dashboards/{{ item.slug }}" data-category="{{ item.category }}" data-title="{{ item.title }} {{ item.category }}"><div class="head"><span class="icon">{{ item.icon }}</span><span class="tag">{{ item.category }}</span></div><h2>{{ item.title }}</h2><p>{{ item.description }}</p><div class="updated"><span class="clock">◷</span><span>Última atualização: {{ item.last_updated }}</span></div><div class="open">Abrir dashboard →</div></a>{% endfor %}</section><div id="empty" class="empty">Nenhum dashboard corresponde à busca.</div><footer class="foot">Supermercado Figura • Área de acesso restrito</footer></main>
+<section id="grid" class="grid">{% for item in dashboards %}<article class="card" data-category="{{ item.category }}" data-title="{{ item.title }} {{ item.category }}"><div class="head"><span class="icon">{{ item.icon }}</span><span class="tag">{{ item.category }}</span></div><h2>{{ item.title }}</h2><p>{{ item.description }}</p><div class="updated"><span class="clock">◷</span><span>Última atualização: {{ item.last_updated }}</span></div><div class="card-actions"><a class="open" href="{{ url_for('abrir_dashboard', slug=item.slug) }}">Abrir dashboard →</a><a class="download" href="{{ url_for('baixar_dashboard', slug=item.slug) }}">Baixar HTML ↓</a></div></article>{% endfor %}</section><div id="empty" class="empty">Nenhum dashboard corresponde à busca.</div><footer class="foot">Supermercado Figura • Área de acesso restrito</footer></main>
 <script>
 const cards=[...document.querySelectorAll('.card')],buttons=[...document.querySelectorAll('.filter')],search=document.getElementById('search'),empty=document.getElementById('empty');let active='Todos';function filterCards(){const term=search.value.trim().toLocaleLowerCase('pt-BR');let count=0;cards.forEach(card=>{const ok=(active==='Todos'||card.dataset.category===active)&&card.dataset.title.toLocaleLowerCase('pt-BR').includes(term);card.style.display=ok?'flex':'none';if(ok)count++;});empty.style.display=count?'none':'block';}buttons.forEach(button=>button.addEventListener('click',()=>{active=button.dataset.filter;buttons.forEach(item=>item.classList.toggle('active',item===button));filterCards();}));search.addEventListener('input',filterCards);
 </script></body></html>"""
+
+MONITOR_TEMPLATE = r"""<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitoramento — Supermercado Figura</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d30;--line:rgba(180,205,230,.15);--text:#edf4fb;--muted:#9aadc2;--accent:#43d3c2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1400px,calc(100% - 36px));margin:auto;padding:28px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}h1{font-size:clamp(25px,4vw,36px);margin:9px 0}.sub,.muted{color:var(--muted);line-height:1.55}.actions{display:flex;gap:9px;align-items:center}.link,.logout{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}.stat{padding:17px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#122238,#0c192a)}.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:27px;font-weight:800;margin-top:7px}.tabs{display:flex;gap:8px;margin:20px 0 14px}.tab{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:10px 15px;color:#c4d5e5;background:#0d1a2b;text-decoration:none;font-size:13px}.tab.active{background:var(--accent);border-color:var(--accent);color:#06151b;font-weight:800}.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px;border:1px solid var(--line);border-radius:13px;background:#0e1b2c;margin-bottom:14px}.filters label{font-size:12px;color:#b5c7d8}.filters select,.filters input{padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#071525;color:var(--text)}.filters button,.export{padding:10px 13px;border:1px solid #43d3c255;border-radius:9px;background:#43d3c21a;color:#baf5ed;text-decoration:none;font-size:12px;cursor:pointer}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px;background:#0d1a2b}table{border-collapse:collapse;width:100%;min-width:930px}th,td{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;font-size:12px;vertical-align:top}th{position:sticky;top:0;background:#14243a;color:#b9cedf;font-weight:700}td{color:#e0eaf3}tr:last-child td{border-bottom:0}.empty{padding:28px;text-align:center;color:var(--muted)}.note{margin-top:14px;padding:13px 15px;border:1px solid var(--line);border-radius:11px;color:#9eb2c7;font-size:11px;line-height:1.6}.foot{margin-top:24px;color:#71869d;font-size:11px}@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.shell{width:calc(100% - 24px)}.stats{gap:8px}.stat{padding:13px}.stat-value{font-size:23px}.actions{width:100%;justify-content:space-between}.filters{align-items:stretch}.filters label{width:100%}}
+</style></head><body><main class="shell">
+<header class="top"><div><div class="brand">SUPERMERCADO FIGURA • ÁREA ADMINISTRATIVA</div><h1>Monitoramento de acessos e downloads</h1><div class="sub">Histórico de utilização do portal e dos arquivos disponibilizados.</div></div><div class="actions"><a class="link" href="{{ url_for('area', area='administrativa') }}">← Área administrativa</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit">Sair</button></form></div></header>
+<section class="stats"><div class="stat"><div class="stat-label">Acessos nos últimos 30 dias</div><div class="stat-value">{{ stats.accesses_30 }}</div></div><div class="stat"><div class="stat-label">Downloads nos últimos 30 dias</div><div class="stat-value">{{ stats.downloads_30 }}</div></div><div class="stat"><div class="stat-label">IPs distintos nos últimos 30 dias</div><div class="stat-value">{{ stats.unique_ips_30 }}</div></div><div class="stat"><div class="stat-label">Registros exibidos</div><div class="stat-value">{{ records|length }}</div></div></section>
+<nav class="tabs"><a class="tab {{ 'active' if kind == 'acessos' else '' }}" href="{{ url_for('monitoramento', tipo='acessos', dias=days, q=query) }}">Histórico de acessos</a><a class="tab {{ 'active' if kind == 'downloads' else '' }}" href="{{ url_for('monitoramento', tipo='downloads', dias=days, q=query) }}">Histórico de downloads</a></nav>
+<form class="filters" method="get" action="{{ url_for('monitoramento') }}"><input type="hidden" name="tipo" value="{{ kind }}"><label for="dias">Período</label><select id="dias" name="dias"><option value="7" {{ 'selected' if days == '7' else '' }}>Últimos 7 dias</option><option value="30" {{ 'selected' if days == '30' else '' }}>Últimos 30 dias</option><option value="90" {{ 'selected' if days == '90' else '' }}>Últimos 90 dias</option><option value="365" {{ 'selected' if days == '365' else '' }}>Últimos 12 meses</option><option value="todos" {{ 'selected' if days == 'todos' else '' }}>Todo o histórico</option></select><label for="q">Pesquisar</label><input id="q" name="q" value="{{ query }}" placeholder="IP, cidade, área ou arquivo" maxlength="100"><button type="submit">Aplicar filtros</button><a class="export" href="{{ url_for('exportar_historico', tipo=kind, dias=days, q=query) }}">Exportar CSV / Excel ↓</a></form>
+<div class="table-wrap">{% if records %}<table><thead><tr><th>Data e horário</th><th>Evento</th><th>Área</th><th>Arquivo / página</th><th>IP</th><th>Localização aproximada</th><th>Dispositivo / navegador</th></tr></thead><tbody>{% for row in records %}<tr><td>{{ row.local_time }}</td><td>{{ row.event_name }}</td><td>{{ row.area or 'Não identificada' }}</td><td>{{ row.resource or '—' }}</td><td>{{ row.ip or 'Não identificado' }}</td><td>{{ row.location or 'Não disponível' }}</td><td>{{ row.user_agent or 'Não identificado' }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="empty">Nenhum registro encontrado para os filtros selecionados.</div>{% endif %}</div>
+<div class="note"><strong>Importante:</strong> o IP pode indicar uma localização aproximada, não um endereço residencial. A cidade/UF depende da ativação da geolocalização por IP. O portal utiliza senhas compartilhadas por área; portanto, o histórico identifica a área, o IP e o dispositivo, mas não comprova o nome da pessoa que estava usando o acesso. Os registros são gerados a partir dos acessos e dos botões de download do próprio portal.</div><footer class="foot">Supermercado Figura • Monitoramento restrito à Área Administrativa</footer></main></body></html>"""
+
+
+@contextmanager
+def database_connection() -> Iterator[sqlite3.Connection]:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DATABASE_FILE, timeout=15)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA busy_timeout = 15000")
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+
+def initialize_database() -> None:
+    with database_connection() as connection:
+        connection.execute("PRAGMA journal_mode = WAL")
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS portal_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                event_type TEXT NOT NULL,
+                event_name TEXT NOT NULL,
+                area TEXT,
+                resource TEXT,
+                ip TEXT,
+                city TEXT,
+                region TEXT,
+                country TEXT,
+                user_agent TEXT
+            )"""
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_portal_events_created_at ON portal_events(created_at)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_portal_events_type ON portal_events(event_type)"
+        )
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS geo_cache (
+                ip TEXT PRIMARY KEY,
+                city TEXT,
+                region TEXT,
+                country TEXT,
+                updated_at TEXT NOT NULL
+            )"""
+        )
+
+
+initialize_database()
 
 
 def current_role() -> str | None:
@@ -218,6 +309,96 @@ def check_csrf() -> None:
     supplied = request.form.get("csrf_token", "")
     if not expected or not supplied or not hmac.compare_digest(expected, supplied):
         abort(400, description="Solicitação inválida. Atualize a página e tente novamente.")
+
+
+def client_ip() -> str:
+    """Obtém o primeiro IP informado pelo proxy do serviço ou o IP direto."""
+    forwarded = request.headers.get("X-Forwarded-For", "").split(",", 1)[0].strip()
+    candidate = forwarded or request.remote_addr or ""
+    try:
+        return str(ipaddress.ip_address(candidate))
+    except ValueError:
+        return ""
+
+
+def lookup_ip_location(ip: str) -> tuple[str, str, str]:
+    """Retorna cidade, região e país aproximados; consulta externa somente se habilitada."""
+    if not GEOLOCATION_ENABLED or not ip:
+        return "", "", ""
+    try:
+        parsed_ip = ipaddress.ip_address(ip)
+    except ValueError:
+        return "", "", ""
+    if not parsed_ip.is_global:
+        return "", "", ""
+
+    try:
+        with database_connection() as connection:
+            cached = connection.execute(
+                "SELECT city, region, country FROM geo_cache WHERE ip = ?", (ip,)
+            ).fetchone()
+        if cached:
+            return cached["city"] or "", cached["region"] or "", cached["country"] or ""
+
+        url = f"https://ipapi.co/{ip}/json/"
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "SupermercadoFigura-Portal/1.0", "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=2.5) as response:
+            data = json.loads(response.read(100_000).decode("utf-8", errors="replace"))
+
+        if not isinstance(data, dict) or data.get("error"):
+            return "", "", ""
+
+        city = str(data.get("city") or "")[:100]
+        region = str(data.get("region") or data.get("region_code") or "")[:100]
+        country = str(data.get("country_name") or data.get("country_code") or "")[:100]
+        with database_connection() as connection:
+            connection.execute(
+                """INSERT OR REPLACE INTO geo_cache(ip, city, region, country, updated_at)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (ip, city, region, country, datetime.now(timezone.utc).isoformat()),
+            )
+        return city, region, country
+    except (OSError, urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError):
+        app.logger.info("Não foi possível estimar a localização do IP %s.", ip)
+        return "", "", ""
+
+
+def record_event(
+    event_type: str,
+    event_name: str,
+    *,
+    area: str | None = None,
+    resource: str | None = None,
+) -> None:
+    """Grava um evento sem interromper o funcionamento do portal em caso de falha."""
+    ip = client_ip()
+    city, region, country = lookup_ip_location(ip)
+    user_agent = (request.user_agent.string or "")[:500]
+    created_at = datetime.now(timezone.utc).isoformat()
+    try:
+        with database_connection() as connection:
+            connection.execute(
+                """INSERT INTO portal_events
+                   (created_at, event_type, event_name, area, resource, ip, city, region, country, user_agent)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    created_at,
+                    event_type,
+                    event_name[:150],
+                    area or current_role(),
+                    resource[:250] if resource else None,
+                    ip or None,
+                    city or None,
+                    region or None,
+                    country or None,
+                    user_agent or None,
+                ),
+            )
+    except sqlite3.Error:
+        app.logger.exception("Falha ao registrar evento do portal.")
 
 
 def load_dashboard_updates() -> dict[str, str]:
@@ -285,8 +466,83 @@ def render_area(role: str):
         area_description=description,
         dashboards=items,
         categories=categories,
+        monitoring_enabled=(role == "administrativa"),
         csrf_token=csrf_value(),
     )
+
+
+def localize_timestamp(timestamp: str) -> str:
+    try:
+        parsed = datetime.fromisoformat(timestamp)
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone(LOCAL_TIMEZONE).strftime("%d/%m/%Y %H:%M:%S")
+    except (TypeError, ValueError):
+        return timestamp or "—"
+
+
+def period_start(days: str) -> str | None:
+    if days == "todos":
+        return None
+    try:
+        count = int(days)
+    except (TypeError, ValueError):
+        count = 30
+    if count not in {7, 30, 90, 365}:
+        count = 30
+    return (datetime.now(timezone.utc) - timedelta(days=count)).isoformat()
+
+
+def query_events(kind: str, days: str, search_text: str = "", limit: int | None = 500):
+    start = period_start(days)
+    conditions = ["event_type = ?"]
+    values: list[object] = [kind]
+    if start:
+        conditions.append("created_at >= ?")
+        values.append(start)
+    if search_text:
+        conditions.append(
+            "(COALESCE(ip,'') LIKE ? OR COALESCE(city,'') LIKE ? OR COALESCE(region,'') LIKE ? "
+            "OR COALESCE(area,'') LIKE ? OR COALESCE(resource,'') LIKE ? OR event_name LIKE ? "
+            "OR COALESCE(user_agent,'') LIKE ?)"
+        )
+        pattern = f"%{search_text}%"
+        values.extend([pattern] * 7)
+    sql = "SELECT * FROM portal_events WHERE " + " AND ".join(conditions) + " ORDER BY created_at DESC"
+    if limit is not None:
+        sql += " LIMIT ?"
+        values.append(limit)
+    with database_connection() as connection:
+        rows = connection.execute(sql, values).fetchall()
+    results = []
+    for row in rows:
+        item = dict(row)
+        location_parts = [part for part in (item.get("city"), item.get("region"), item.get("country")) if part]
+        item["location"] = " - ".join(location_parts)
+        item["local_time"] = localize_timestamp(item.get("created_at", ""))
+        item["user_agent"] = (item.get("user_agent") or "")[:180]
+        results.append(item)
+    return results
+
+
+def get_monitor_stats() -> dict[str, int]:
+    start = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+    with database_connection() as connection:
+        accesses = connection.execute(
+            "SELECT COUNT(*) FROM portal_events WHERE event_type='acesso' AND created_at >= ?", (start,)
+        ).fetchone()[0]
+        downloads = connection.execute(
+            "SELECT COUNT(*) FROM portal_events WHERE event_type='download' AND created_at >= ?", (start,)
+        ).fetchone()[0]
+        unique_ips = connection.execute(
+            "SELECT COUNT(DISTINCT ip) FROM portal_events WHERE created_at >= ? AND ip IS NOT NULL AND ip <> ''",
+            (start,),
+        ).fetchone()[0]
+    return {
+        "accesses_30": int(accesses or 0),
+        "downloads_30": int(downloads or 0),
+        "unique_ips_30": int(unique_ips or 0),
+    }
 
 
 @app.after_request
@@ -301,6 +557,7 @@ def security_headers(response):
 
 @app.route("/")
 def portal():
+    record_event("acesso", "Portal inicial")
     return send_from_directory(DASHBOARD_DIR, PORTAL_FILE)
 
 
@@ -321,7 +578,7 @@ def login(area: str):
 
     if request.method == "POST":
         check_csrf()
-        key = (request.remote_addr or "desconhecido", area)
+        key = (client_ip() or "desconhecido", area)
         failures, locked_until = LOGIN_FAILURES.get(key, (0, 0.0))
         now = time.time()
         if locked_until > now:
@@ -335,6 +592,7 @@ def login(area: str):
             session.permanent = True
             session["role"] = area
             session["csrf_token"] = secrets.token_urlsafe(32)
+            record_event("acesso", "Login realizado com sucesso", area=area)
             return redirect(url_for("area", area=area))
 
         failures += 1
@@ -359,6 +617,7 @@ def area(area: str):
         abort(404)
     if role != area:
         abort(403)
+    record_event("acesso", f"Área {area.title()} aberta", area=area)
     return render_area(role)
 
 
@@ -367,12 +626,117 @@ def abrir_dashboard(slug: str):
     denial = require_dashboard_access(slug)
     if denial is not None:
         return denial
-    return send_from_directory(DASHBOARD_DIR, DASHBOARDS[slug]["file"])
+    data = DASHBOARDS[slug]
+    record_event("acesso", "Dashboard visualizado", area=current_role(), resource=data["file"])
+    return send_from_directory(DASHBOARD_DIR, data["file"])
+
+
+@app.route("/downloads/<slug>")
+def baixar_dashboard(slug: str):
+    denial = require_dashboard_access(slug)
+    if denial is not None:
+        return denial
+    data = DASHBOARDS[slug]
+    file_path = DASHBOARD_DIR / data["file"]
+    if not file_path.is_file():
+        abort(404)
+    record_event("download", "Download de dashboard iniciado", area=current_role(), resource=data["file"])
+    return send_from_directory(
+        DASHBOARD_DIR,
+        data["file"],
+        as_attachment=True,
+        download_name=data["file"],
+    )
+
+
+@app.route("/administrativa/monitoramento")
+def monitoramento():
+    if current_role() != "administrativa":
+        if current_role() is None:
+            return redirect(url_for("portal"))
+        abort(403)
+
+    kind = request.args.get("tipo", "acessos")
+    if kind not in {"acessos", "downloads"}:
+        kind = "acessos"
+    event_type = "download" if kind == "downloads" else "acesso"
+    days = request.args.get("dias", "30")
+    if days not in {"7", "30", "90", "365", "todos"}:
+        days = "30"
+    search_text = request.args.get("q", "").strip()[:100]
+    record_event("acesso", "Monitoramento de acessos consultado", area="administrativa")
+    records = query_events(event_type, days, search_text, limit=500)
+    return render_template_string(
+        MONITOR_TEMPLATE,
+        kind=kind,
+        days=days,
+        query=search_text,
+        records=records,
+        stats=get_monitor_stats(),
+        csrf_token=csrf_value(),
+    )
+
+
+@app.route("/administrativa/monitoramento/exportar")
+def exportar_historico():
+    if current_role() != "administrativa":
+        if current_role() is None:
+            return redirect(url_for("portal"))
+        abort(403)
+
+    kind = request.args.get("tipo", "acessos")
+    if kind not in {"acessos", "downloads"}:
+        kind = "acessos"
+    event_type = "download" if kind == "downloads" else "acesso"
+    days = request.args.get("dias", "30")
+    if days not in {"7", "30", "90", "365", "todos"}:
+        days = "30"
+    search_text = request.args.get("q", "").strip()[:100]
+    rows = query_events(event_type, days, search_text, limit=None)
+
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, delimiter=";")
+    writer.writerow(
+        ["Data e horário", "Tipo", "Evento", "Área", "Arquivo/Página", "IP", "Cidade", "Estado/Região", "País", "Navegador/Dispositivo"]
+    )
+    for row in rows:
+        writer.writerow(
+            [
+                row["local_time"],
+                row["event_type"],
+                row["event_name"],
+                row.get("area") or "",
+                row.get("resource") or "",
+                row.get("ip") or "",
+                row.get("city") or "",
+                row.get("region") or "",
+                row.get("country") or "",
+                row.get("user_agent") or "",
+            ]
+        )
+
+    csv_bytes = ("\ufeff" + output.getvalue()).encode("utf-8")
+    memory_file = io.BytesIO(csv_bytes)
+    memory_file.seek(0)
+    record_event(
+        "acesso",
+        "Histórico exportado",
+        area="administrativa",
+        resource=f"Exportação de {kind} ({len(rows)} registros)",
+    )
+    return send_file(
+        memory_file,
+        mimetype="text/csv; charset=utf-8",
+        as_attachment=True,
+        download_name=f"historico_{kind}_{datetime.now(LOCAL_TIMEZONE).strftime('%Y%m%d_%H%M%S')}.csv",
+        max_age=0,
+    )
 
 
 @app.route("/logout", methods=["POST"])
 def logout():
     check_csrf()
+    record_event("acesso", "Logout realizado", area=current_role())
     session.clear()
     return redirect(url_for("portal"))
 
@@ -383,6 +747,7 @@ def loja1():
     denial = require_dashboard_access("flv-loja-1")
     if denial is not None:
         return denial
+    record_event("acesso", "Dashboard visualizado", area=current_role(), resource=DASHBOARDS["flv-loja-1"]["file"])
     return send_from_directory(DASHBOARD_DIR, DASHBOARDS["flv-loja-1"]["file"])
 
 
@@ -391,6 +756,7 @@ def loja2():
     denial = require_dashboard_access("flv-loja-2")
     if denial is not None:
         return denial
+    record_event("acesso", "Dashboard visualizado", area=current_role(), resource=DASHBOARDS["flv-loja-2"]["file"])
     return send_from_directory(DASHBOARD_DIR, DASHBOARDS["flv-loja-2"]["file"])
 
 
@@ -399,6 +765,7 @@ def loja3():
     denial = require_dashboard_access("flv-loja-3")
     if denial is not None:
         return denial
+    record_event("acesso", "Dashboard visualizado", area=current_role(), resource=DASHBOARDS["flv-loja-3"]["file"])
     return send_from_directory(DASHBOARD_DIR, DASHBOARDS["flv-loja-3"]["file"])
 
 
