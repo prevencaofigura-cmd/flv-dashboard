@@ -7,7 +7,8 @@ import ipaddress
 import json
 import os
 import secrets
-import sqlite3
+import psycopg
+from psycopg.rows import dict_row
 import time
 import urllib.error
 import urllib.request
@@ -35,10 +36,9 @@ DASHBOARD_DIR = BASE_DIR / "dashboard"
 PORTAL_FILE = "Portal Supermercado Figura.html"
 UPDATE_MANIFEST_FILE = DASHBOARD_DIR / "dashboard_updates.json"
 
-# No Render, configure DATA_DIR=/var/data e anexe um Persistent Disk
-# com o ponto de montagem /var/data. Localmente, os dados ficam em ./data.
-DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR / "data"))).expanduser()
-DATABASE_FILE = DATA_DIR / "historico_portal.sqlite3"
+# Banco PostgreSQL externo (Neon). A Connection String deve ser cadastrada
+# no Render como DATABASE_URL, nunca diretamente neste arquivo.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 LOCAL_TIMEZONE = ZoneInfo("America/Sao_Paulo")
 
 # A geolocalização por IP é opcional. Quando habilitada, o IP é consultado
@@ -59,6 +59,7 @@ missing_env = [
         ("SECRET_KEY", SECRET_KEY),
         ("GERENCIA_PASSWORD", GERENCIA_PASSWORD),
         ("ADMIN_PASSWORD", ADMIN_PASSWORD),
+        ("DATABASE_URL", DATABASE_URL),
     )
     if not value
 ]
@@ -169,12 +170,19 @@ DASHBOARDS = {
         "description": "Acompanhamento de dias de estoque, valores em reais e acurácia das três lojas.",
         "icon": "📦",
     },
+    "comparativo-mensal-lojas": {
+        "file": "Comparativo Mensal entre Lojas.html",
+        "title": "Comparativo Mensal entre Lojas",
+        "category": "Comparativo",
+        "description": "Compare mensalmente venda, perda em reais e perda percentual de FLV, Açougue e Padaria nas três lojas.",
+        "icon": "📊",
+    },
 }
 
 GERENCIA_SLUGS = {
     slug
     for slug, item in DASHBOARDS.items()
-    if item["category"] in {"FLV", "Açougue", "Padaria", "Frente de Caixa"}
+    if item["category"] in {"FLV", "Açougue", "Padaria", "Frente de Caixa", "Comparativo"}
 }
 ADMIN_SLUGS = set(DASHBOARDS)
 
@@ -227,11 +235,13 @@ MONITOR_TEMPLATE = r"""<!doctype html>
 
 
 @contextmanager
-def database_connection() -> Iterator[sqlite3.Connection]:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(DATABASE_FILE, timeout=15)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA busy_timeout = 15000")
+def database_connection():
+    """Abre uma conexão PostgreSQL e confirma ou desfaz a transação."""
+    connection = psycopg.connect(
+        DATABASE_URL,
+        row_factory=dict_row,
+        connect_timeout=10,
+    )
     try:
         yield connection
         connection.commit()
@@ -241,14 +251,13 @@ def database_connection() -> Iterator[sqlite3.Connection]:
     finally:
         connection.close()
 
-
 def initialize_database() -> None:
+    """Cria as tabelas e índices no PostgreSQL, se ainda não existirem."""
     with database_connection() as connection:
-        connection.execute("PRAGMA journal_mode = WAL")
         connection.execute(
             """CREATE TABLE IF NOT EXISTS portal_events (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                created_at TEXT NOT NULL,
+                id BIGSERIAL PRIMARY KEY,
+                created_at TIMESTAMPTZ NOT NULL,
                 event_type TEXT NOT NULL,
                 event_name TEXT NOT NULL,
                 area TEXT,
@@ -272,10 +281,9 @@ def initialize_database() -> None:
                 city TEXT,
                 region TEXT,
                 country TEXT,
-                updated_at TEXT NOT NULL
+                updated_at TIMESTAMPTZ NOT NULL
             )"""
         )
-
 
 initialize_database()
 
@@ -335,7 +343,7 @@ def lookup_ip_location(ip: str) -> tuple[str, str, str]:
     try:
         with database_connection() as connection:
             cached = connection.execute(
-                "SELECT city, region, country FROM geo_cache WHERE ip = ?", (ip,)
+                "SELECT city, region, country FROM geo_cache WHERE ip = %s", (ip,)
             ).fetchone()
         if cached:
             return cached["city"] or "", cached["region"] or "", cached["country"] or ""
@@ -356,12 +364,17 @@ def lookup_ip_location(ip: str) -> tuple[str, str, str]:
         country = str(data.get("country_name") or data.get("country_code") or "")[:100]
         with database_connection() as connection:
             connection.execute(
-                """INSERT OR REPLACE INTO geo_cache(ip, city, region, country, updated_at)
-                   VALUES (?, ?, ?, ?, ?)""",
-                (ip, city, region, country, datetime.now(timezone.utc).isoformat()),
+                """INSERT INTO geo_cache(ip, city, region, country, updated_at)
+                   VALUES (%s, %s, %s, %s, %s)
+                   ON CONFLICT (ip) DO UPDATE SET
+                       city = EXCLUDED.city,
+                       region = EXCLUDED.region,
+                       country = EXCLUDED.country,
+                       updated_at = EXCLUDED.updated_at""",
+                (ip, city, region, country, datetime.now(timezone.utc)),
             )
         return city, region, country
-    except (OSError, urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError):
+    except (OSError, urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, psycopg.Error):
         app.logger.info("Não foi possível estimar a localização do IP %s.", ip)
         return "", "", ""
 
@@ -377,13 +390,13 @@ def record_event(
     ip = client_ip()
     city, region, country = lookup_ip_location(ip)
     user_agent = (request.user_agent.string or "")[:500]
-    created_at = datetime.now(timezone.utc).isoformat()
+    created_at = datetime.now(timezone.utc)
     try:
         with database_connection() as connection:
             connection.execute(
                 """INSERT INTO portal_events
                    (created_at, event_type, event_name, area, resource, ip, city, region, country, user_agent)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)""",
                 (
                     created_at,
                     event_type,
@@ -397,7 +410,7 @@ def record_event(
                     user_agent or None,
                 ),
             )
-    except sqlite3.Error:
+    except psycopg.Error:
         app.logger.exception("Falha ao registrar evento do portal.")
 
 
@@ -471,14 +484,19 @@ def render_area(role: str):
     )
 
 
-def localize_timestamp(timestamp: str) -> str:
+def localize_timestamp(timestamp) -> str:
     try:
-        parsed = datetime.fromisoformat(timestamp)
+        if isinstance(timestamp, str):
+            parsed = datetime.fromisoformat(timestamp)
+        elif isinstance(timestamp, datetime):
+            parsed = timestamp
+        else:
+            return "—"
         if parsed.tzinfo is None:
             parsed = parsed.replace(tzinfo=timezone.utc)
         return parsed.astimezone(LOCAL_TIMEZONE).strftime("%d/%m/%Y %H:%M:%S")
     except (TypeError, ValueError):
-        return timestamp or "—"
+        return str(timestamp or "—")
 
 
 def period_start(days: str) -> str | None:
@@ -490,27 +508,27 @@ def period_start(days: str) -> str | None:
         count = 30
     if count not in {7, 30, 90, 365}:
         count = 30
-    return (datetime.now(timezone.utc) - timedelta(days=count)).isoformat()
+    return datetime.now(timezone.utc) - timedelta(days=count)
 
 
 def query_events(kind: str, days: str, search_text: str = "", limit: int | None = 500):
     start = period_start(days)
-    conditions = ["event_type = ?"]
+    conditions = ["event_type = %s"]
     values: list[object] = [kind]
     if start:
-        conditions.append("created_at >= ?")
+        conditions.append("created_at >= %s")
         values.append(start)
     if search_text:
         conditions.append(
-            "(COALESCE(ip,'') LIKE ? OR COALESCE(city,'') LIKE ? OR COALESCE(region,'') LIKE ? "
-            "OR COALESCE(area,'') LIKE ? OR COALESCE(resource,'') LIKE ? OR event_name LIKE ? "
-            "OR COALESCE(user_agent,'') LIKE ?)"
+            "(COALESCE(ip,'') ILIKE %s OR COALESCE(city,'') ILIKE %s OR COALESCE(region,'') ILIKE %s "
+            "OR COALESCE(area,'') ILIKE %s OR COALESCE(resource,'') ILIKE %s OR event_name ILIKE %s "
+            "OR COALESCE(user_agent,'') ILIKE %s)"
         )
         pattern = f"%{search_text}%"
         values.extend([pattern] * 7)
     sql = "SELECT * FROM portal_events WHERE " + " AND ".join(conditions) + " ORDER BY created_at DESC"
     if limit is not None:
-        sql += " LIMIT ?"
+        sql += " LIMIT %s"
         values.append(limit)
     with database_connection() as connection:
         rows = connection.execute(sql, values).fetchall()
@@ -526,18 +544,18 @@ def query_events(kind: str, days: str, search_text: str = "", limit: int | None 
 
 
 def get_monitor_stats() -> dict[str, int]:
-    start = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
+    start = datetime.now(timezone.utc) - timedelta(days=30)
     with database_connection() as connection:
         accesses = connection.execute(
-            "SELECT COUNT(*) FROM portal_events WHERE event_type='acesso' AND created_at >= ?", (start,)
-        ).fetchone()[0]
+            "SELECT COUNT(*) AS total FROM portal_events WHERE event_type='acesso' AND created_at >= %s", (start,)
+        ).fetchone()["total"]
         downloads = connection.execute(
-            "SELECT COUNT(*) FROM portal_events WHERE event_type='download' AND created_at >= ?", (start,)
-        ).fetchone()[0]
+            "SELECT COUNT(*) AS total FROM portal_events WHERE event_type='download' AND created_at >= %s", (start,)
+        ).fetchone()["total"]
         unique_ips = connection.execute(
-            "SELECT COUNT(DISTINCT ip) FROM portal_events WHERE created_at >= ? AND ip IS NOT NULL AND ip <> ''",
+            "SELECT COUNT(DISTINCT ip) AS total FROM portal_events WHERE created_at >= %s AND ip IS NOT NULL AND ip <> ''",
             (start,),
-        ).fetchone()[0]
+        ).fetchone()["total"]
     return {
         "accesses_30": int(accesses or 0),
         "downloads_30": int(downloads or 0),
