@@ -789,7 +789,33 @@ def loja3():
 
 @app.route("/health")
 def health():
-    return {"status": "ok"}, 200
+    # Endpoint publico de verificacao: expoe somente nomes, tamanhos e hashes dos HTMLs.
+    # O monitor local compara estes hashes para confirmar a versao efetivamente implantada.
+    import hashlib
+
+    dashboard_versions = {}
+    for slug, item in DASHBOARDS.items():
+        filename = item.get("file", "")
+        file_path = Path(DASHBOARD_DIR) / filename
+        if file_path.is_file():
+            digest = hashlib.sha256()
+            with file_path.open("rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            stat = file_path.stat()
+            dashboard_versions[slug] = {
+                "file": filename,
+                "sha256": digest.hexdigest(),
+                "size": stat.st_size,
+                "available": True,
+            }
+        else:
+            dashboard_versions[slug] = {
+                "file": filename,
+                "available": False,
+            }
+
+    return {"status": "ok", "dashboards": dashboard_versions}, 200
 
 
 if __name__ == "__main__":
