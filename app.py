@@ -5,6 +5,7 @@ import hmac
 import io
 import ipaddress
 import json
+import math
 import os
 import secrets
 import psycopg
@@ -22,6 +23,7 @@ from flask import (
     Flask,
     abort,
     flash,
+    jsonify,
     redirect,
     render_template_string,
     request,
@@ -52,6 +54,7 @@ GEOLOCATION_ENABLED = os.environ.get("GEOLOCATION_ENABLED", "false").strip().low
 SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
 GERENCIA_PASSWORD = os.environ.get("GERENCIA_PASSWORD", "")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+CORRECTION_PASSWORD = os.environ.get("CORRECTION_PASSWORD", "").strip()
 
 missing_env = [
     name
@@ -193,6 +196,9 @@ GERENCIA_SLUGS = {
 }
 ADMIN_SLUGS = set(DASHBOARDS)
 
+# Inicialmente habilitado somente no Açougue Loja 1.
+CORRECTION_ENABLED_SLUGS = {"acougue-loja-1"}
+
 LOGIN_FAILURES: dict[tuple[str, str], tuple[int, float]] = {}
 MAX_LOGIN_FAILURES = 5
 LOCKOUT_SECONDS = 10 * 60
@@ -291,6 +297,26 @@ def initialize_database() -> None:
                 updated_at TIMESTAMPTZ NOT NULL
             )"""
         )
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS dashboard_corrections (
+                id BIGSERIAL PRIMARY KEY,
+                dashboard_slug TEXT NOT NULL,
+                trace_key TEXT NOT NULL,
+                point_key TEXT NOT NULL,
+                series_name TEXT NOT NULL,
+                x_label TEXT NOT NULL,
+                original_value DOUBLE PRECISION,
+                corrected_value DOUBLE PRECISION,
+                note TEXT NOT NULL DEFAULT '',
+                updated_by_role TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                UNIQUE (dashboard_slug, trace_key, point_key)
+            )"""
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_dashboard_corrections_slug ON dashboard_corrections(dashboard_slug)"
+        )
 
 initialize_database()
 
@@ -321,7 +347,7 @@ def csrf_value() -> str:
 
 def check_csrf() -> None:
     expected = session.get("csrf_token", "")
-    supplied = request.form.get("csrf_token", "")
+    supplied = request.headers.get("X-CSRF-Token", "") or request.form.get("csrf_token", "")
     if not expected or not supplied or not hmac.compare_digest(expected, supplied):
         abort(400, description="Solicitação inválida. Atualize a página e tente novamente.")
 
@@ -644,6 +670,240 @@ def area(area: str):
         abort(403)
     record_event("acesso", f"Área {area.title()} aberta", area=area)
     return render_area(role)
+
+
+# === MODO DE CORREÇÃO SUPERMERCADO FIGURA ===
+def correction_api_guard(slug: str):
+    """Protege a API com a mesma sessão e as permissões do Portal."""
+    if slug not in CORRECTION_ENABLED_SLUGS or slug not in DASHBOARDS:
+        return jsonify({"error": "Modo de correção não habilitado para este painel."}), 404
+    role = current_role()
+    if role is None:
+        return jsonify({"error": "Sua sessão expirou. Entre novamente pelo Portal."}), 401
+    if role == "gerencia" and slug not in GERENCIA_SLUGS:
+        return jsonify({"error": "Acesso não autorizado."}), 403
+    return None
+
+
+CORRECTION_FAILURES: dict[str, tuple[int, float]] = {}
+CORRECTION_MAX_FAILURES = 5
+CORRECTION_LOCKOUT_SECONDS = 10 * 60
+
+
+def correction_password_valid(payload: dict) -> bool:
+    """A senha é lida somente do servidor e tentativas repetidas são limitadas."""
+    key = client_ip() or session.get("csrf_token", "sessao-sem-token")
+    now = time.time()
+    failures, locked_until = CORRECTION_FAILURES.get(key, (0, 0.0))
+    if locked_until and now < locked_until:
+        return False
+    if locked_until and now >= locked_until:
+        failures = 0
+        locked_until = 0.0
+
+    supplied = str(payload.get("password", ""))
+    valid = bool(CORRECTION_PASSWORD) and hmac.compare_digest(
+        supplied, CORRECTION_PASSWORD
+    )
+    if valid:
+        CORRECTION_FAILURES.pop(key, None)
+        return True
+
+    failures += 1
+    if failures >= CORRECTION_MAX_FAILURES:
+        CORRECTION_FAILURES[key] = (0, now + CORRECTION_LOCKOUT_SECONDS)
+    else:
+        CORRECTION_FAILURES[key] = (failures, locked_until)
+    return False
+
+
+def correction_number(value, field_name: str, optional: bool = True):
+    if value is None and optional:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        abort(400, description=f"Campo numérico inválido: {field_name}.")
+    if not math.isfinite(number):
+        abort(400, description=f"Campo numérico inválido: {field_name}.")
+    return number
+
+
+@app.route("/api/corrections/<slug>", methods=["GET"])
+def listar_correcoes(slug: str):
+    denial = correction_api_guard(slug)
+    if denial is not None:
+        return denial
+
+    with database_connection() as connection:
+        rows = connection.execute(
+            """SELECT id, trace_key, point_key, series_name, x_label,
+                      original_value, corrected_value, note, updated_by_role,
+                      updated_at
+               FROM dashboard_corrections
+               WHERE dashboard_slug = %s
+               ORDER BY updated_at DESC, id DESC""",
+            (slug,),
+        ).fetchall()
+
+    corrections = []
+    for row in rows:
+        corrections.append({
+            "id": row["id"],
+            "trace_key": row["trace_key"],
+            "point_key": row["point_key"],
+            "series_name": row["series_name"],
+            "x_label": row["x_label"],
+            "original_value": row["original_value"],
+            "corrected_value": row["corrected_value"],
+            "note": row["note"],
+            "updated_by_role": row["updated_by_role"],
+            "updated_at": row["updated_at"].isoformat() if row["updated_at"] else None,
+        })
+
+    return jsonify({"corrections": corrections, "csrf_token": csrf_value()})
+
+
+@app.route("/api/corrections/<slug>/verify", methods=["POST"])
+def verificar_senha_correcao(slug: str):
+    denial = correction_api_guard(slug)
+    if denial is not None:
+        return denial
+    check_csrf()
+
+    if not CORRECTION_PASSWORD:
+        return jsonify({"error": "Configure CORRECTION_PASSWORD nas variáveis de ambiente do Render."}), 503
+
+    payload = request.get_json(silent=True) or {}
+    if not correction_password_valid(payload):
+        return jsonify({"error": "Senha incorreta."}), 403
+    return jsonify({"ok": True, "message": "Autorização temporária concedida."})
+
+
+@app.route("/api/corrections/<slug>", methods=["POST"])
+def salvar_correcoes(slug: str):
+    denial = correction_api_guard(slug)
+    if denial is not None:
+        return denial
+    check_csrf()
+
+    if not CORRECTION_PASSWORD:
+        return jsonify({"error": "Configure CORRECTION_PASSWORD nas variáveis de ambiente do Render."}), 503
+
+    payload = request.get_json(silent=True) or {}
+    if not correction_password_valid(payload):
+        return jsonify({"error": "Senha incorreta. As alterações não foram salvas."}), 403
+
+    corrections = payload.get("corrections")
+    if not isinstance(corrections, list) or not corrections:
+        return jsonify({"error": "Não há alterações pendentes para salvar."}), 400
+    if len(corrections) > 300:
+        return jsonify({"error": "Limite de 300 pontos por salvamento."}), 400
+
+    role = current_role()
+    with database_connection() as connection:
+        for item in corrections:
+            if not isinstance(item, dict):
+                abort(400, description="Formato de correção inválido.")
+
+            trace_key = str(item.get("trace_key", "")).strip()[:500]
+            point_key = str(item.get("point_key", "")).strip()[:300]
+            series_name = str(item.get("series_name", "")).strip()[:200]
+            x_label = str(item.get("x_label", "")).strip()[:200]
+            note = str(item.get("note", "")).strip()[:1200]
+            original_value = correction_number(item.get("original_value"), "original_value")
+            corrected_value = correction_number(item.get("corrected_value"), "corrected_value")
+
+            if not trace_key or not point_key or not series_name or not x_label:
+                abort(400, description="A correção precisa identificar a série e o ponto do gráfico.")
+            if corrected_value is None and not note:
+                abort(400, description="Informe um novo valor ou uma observação.")
+
+            connection.execute(
+                """INSERT INTO dashboard_corrections
+                   (dashboard_slug, trace_key, point_key, series_name, x_label,
+                    original_value, corrected_value, note, updated_by_role,
+                    created_at, updated_at)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), NOW())
+                   ON CONFLICT (dashboard_slug, trace_key, point_key)
+                   DO UPDATE SET
+                       series_name = EXCLUDED.series_name,
+                       x_label = EXCLUDED.x_label,
+                       original_value = COALESCE(dashboard_corrections.original_value, EXCLUDED.original_value),
+                       corrected_value = COALESCE(EXCLUDED.corrected_value, dashboard_corrections.corrected_value),
+                       note = EXCLUDED.note,
+                       updated_by_role = EXCLUDED.updated_by_role,
+                       updated_at = NOW()""",
+                (slug, trace_key, point_key, series_name, x_label,
+                 original_value, corrected_value, note, role),
+            )
+
+    record_event(
+        "correcao",
+        f"Correções salvas no painel {DASHBOARDS[slug]['title']}",
+        area=role,
+        resource=DASHBOARDS[slug]["file"],
+    )
+    return jsonify({"ok": True, "saved": len(corrections)})
+
+
+@app.route("/api/corrections/<slug>/<int:correction_id>", methods=["DELETE"])
+def excluir_correcao(slug: str, correction_id: int):
+    denial = correction_api_guard(slug)
+    if denial is not None:
+        return denial
+    check_csrf()
+
+    if not CORRECTION_PASSWORD:
+        return jsonify({"error": "Configure CORRECTION_PASSWORD nas variáveis de ambiente do Render."}), 503
+    payload = request.get_json(silent=True) or {}
+    if not correction_password_valid(payload):
+        return jsonify({"error": "Senha incorreta. A correção não foi excluída."}), 403
+
+    with database_connection() as connection:
+        result = connection.execute(
+            "DELETE FROM dashboard_corrections WHERE dashboard_slug = %s AND id = %s",
+            (slug, correction_id),
+        )
+        if result.rowcount == 0:
+            return jsonify({"error": "Correção não encontrada."}), 404
+
+    record_event(
+        "correcao",
+        f"Correção {correction_id} excluída do painel {DASHBOARDS[slug]['title']}",
+        area=current_role(),
+        resource=DASHBOARDS[slug]["file"],
+    )
+    return jsonify({"ok": True})
+
+
+@app.route("/api/corrections/<slug>", methods=["DELETE"])
+def restaurar_correcoes(slug: str):
+    denial = correction_api_guard(slug)
+    if denial is not None:
+        return denial
+    check_csrf()
+
+    if not CORRECTION_PASSWORD:
+        return jsonify({"error": "Configure CORRECTION_PASSWORD nas variáveis de ambiente do Render."}), 503
+    payload = request.get_json(silent=True) or {}
+    if not correction_password_valid(payload):
+        return jsonify({"error": "Senha incorreta. Os dados não foram restaurados."}), 403
+
+    with database_connection() as connection:
+        result = connection.execute(
+            "DELETE FROM dashboard_corrections WHERE dashboard_slug = %s",
+            (slug,),
+        )
+        deleted = result.rowcount
+
+    record_event(
+        "correcao",
+        f"Todas as correções foram restauradas no painel {DASHBOARDS[slug]['title']}",
+        area=current_role(),
+        resource=DASHBOARDS[slug]["file"],
+    )
+    return jsonify({"ok": True, "deleted": deleted})
 
 
 @app.route("/dashboards/<slug>")
