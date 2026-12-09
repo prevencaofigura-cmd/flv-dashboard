@@ -177,12 +177,19 @@ DASHBOARDS = {
         "description": "Compare mensalmente venda, perda em reais e perda percentual de FLV, Açougue e Padaria nas três lojas.",
         "icon": "📊",
     },
+    "entrada-de-trocas": {
+        "file": "Entrada de Trocas.html",
+        "title": "Entrada de Trocas",
+        "category": "Trocas",
+        "description": "Acompanhamento das entradas de trocas e movimentações registradas.",
+        "icon": "📥",
+    },
 }
 
 GERENCIA_SLUGS = {
     slug
     for slug, item in DASHBOARDS.items()
-    if item["category"] in {"FLV", "Açougue", "Padaria", "Frente de Caixa", "Comparativo"}
+    if item["category"] in {"FLV", "Açougue", "Padaria", "Frente de Caixa", "Comparativo", "Trocas"}
 }
 ADMIN_SLUGS = set(DASHBOARDS)
 
@@ -455,7 +462,7 @@ def render_area(role: str):
     if role == "gerencia":
         slugs = GERENCIA_SLUGS
         title = "ÁREA GERÊNCIA"
-        description = "Acesso aos indicadores de FLV, Açougue, Padaria e Frente de Caixa das três lojas."
+        description = "Acesso aos indicadores de FLV, Açougue, Padaria, Frente de Caixa e Entrada de Trocas."
     else:
         slugs = ADMIN_SLUGS
         title = "ÁREA ADMINISTRATIVA"
@@ -589,7 +596,7 @@ def login(area: str):
 
     title = "ÁREA GERÊNCIA" if area == "gerencia" else "ÁREA ADMINISTRATIVA"
     description = (
-        "Acesse os gráficos de FLV, Açougue, Padaria e Frente de Caixa das três lojas."
+        "Acesse os gráficos de FLV, Açougue, Padaria, Frente de Caixa e Entrada de Trocas."
         if area == "gerencia"
         else "Acesse todos os gráficos publicados no portal do Supermercado Figura."
     )
