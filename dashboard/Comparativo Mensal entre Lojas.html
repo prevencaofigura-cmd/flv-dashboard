@@ -9,10 +9,12 @@
 :root{color-scheme:dark;--bg:#050816;--panel:#101d30;--panel2:#0c192a;--line:rgba(180,205,230,.15);--text:#edf4fb;--muted:#9aadc2;--accent:#43d3c2}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.20),transparent 36%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
 .shell{width:min(1440px,calc(100% - 36px));margin:auto;padding:30px 0 42px}.header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--accent)}h1{font-size:clamp(27px,4vw,42px);margin:10px 0 7px}.subtitle{color:var(--muted);font-size:14px;line-height:1.6}.updated{font-size:11px;color:#8ca2b8;border:1px solid var(--line);padding:9px 12px;border-radius:10px;background:#0e1a2a}
-.controls{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0 16px;padding:17px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#122238,#0c192a)}.control{display:flex;flex-direction:column;gap:7px;min-width:190px}.control label{font-size:11px;color:#a9bdd0;text-transform:uppercase;letter-spacing:.08em;font-weight:700}.control select{padding:12px 14px;background:#071525;color:var(--text);border:1px solid #2a4059;border-radius:10px;font-size:14px;outline:none}.control select:focus{border-color:var(--accent)}
+.controls{display:flex;gap:14px;flex-wrap:wrap;margin:26px 0 16px;padding:17px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#122238,#0c192a)}.control{display:flex;flex-direction:column;gap:7px;min-width:220px}.control label{font-size:11px;color:#a9bdd0;text-transform:uppercase;letter-spacing:.08em;font-weight:700}.control select{padding:12px 14px;background:#071525;color:var(--text);border:1px solid #2a4059;border-radius:10px;font-size:14px;outline:none}.control select:focus{border-color:var(--accent)}
+.month-filter{margin:14px 12px 5px;padding:12px 13px;border:1px solid rgba(67,211,194,.24);border-radius:12px;background:rgba(7,21,37,.72)}.month-filter-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.month-filter-title{font-size:11px;color:#c4d5e5;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.month-filter-actions{display:flex;gap:7px}.month-filter-actions button{padding:6px 10px;border:1px solid #35506a;border-radius:7px;background:#142940;color:#dceaf5;font-size:11px;cursor:pointer}.month-filter-actions button:hover{border-color:var(--accent);color:#fff}.month-options{display:flex;flex-wrap:wrap;gap:7px}.month-option{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid #2b4058;border-radius:8px;background:#122238;color:#d6e3ef;font-size:12px;cursor:pointer;user-select:none}.month-option:has(input:checked){border-color:#43d3c2;background:rgba(67,211,194,.12);color:#fff}.month-option input{margin:0;accent-color:#43d3c2;cursor:pointer}.month-filter-note{margin-top:8px;color:#8299ae;font-size:10px;line-height:1.4}
+.periodo{align-self:center;color:#9aadc2;font-size:12px;line-height:1.5;padding:0 4px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:15px 0}.kpi{padding:17px 19px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#122238,#0c192a);min-height:100px}.kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}.kpi-value{font-size:clamp(21px,3vw,29px);font-weight:800;margin-top:9px;font-variant-numeric:tabular-nums}.kpi-note{font-size:11px;color:#8197ac;margin-top:5px}
-.chart-card{padding:16px 14px 8px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#101d30,#0b1728);margin-top:15px}.chart-title{font-size:16px;font-weight:800;padding:2px 12px 0}.chart-description{font-size:11px;color:var(--muted);padding:5px 12px 0;line-height:1.5}.chart{height:410px;width:100%}.chart.percent{height:350px}.empty{display:none;padding:26px;text-align:center;color:var(--muted)}.warning{margin-top:16px;padding:12px 14px;border:1px solid rgba(255,193,7,.28);background:rgba(255,193,7,.07);border-radius:12px;color:#e8d7a0;font-size:11px;line-height:1.55}.foot{margin-top:20px;color:#70869d;font-size:11px;line-height:1.6}
-@media(max-width:760px){.shell{width:calc(100% - 22px);padding-top:20px}.kpis{grid-template-columns:1fr}.chart{height:370px}.chart.percent{height:330px}.control{min-width:100%;}}
+.chart-card{padding:16px 14px 8px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#101d30,#0b1728);margin-top:15px}.chart-title{font-size:16px;font-weight:800;padding:2px 12px 0}.chart-description{font-size:11px;color:var(--muted);padding:5px 12px 0;line-height:1.5}.chart{height:440px;width:100%}.chart.percent{height:370px}.empty{display:none;padding:26px;text-align:center;color:var(--muted)}.warning{margin-top:16px;padding:12px 14px;border:1px solid rgba(255,193,7,.28);background:rgba(255,193,7,.07);border-radius:12px;color:#e8d7a0;font-size:11px;line-height:1.55}.foot{margin-top:20px;color:#70869d;font-size:11px;line-height:1.6}
+@media(max-width:760px){.shell{width:calc(100% - 22px);padding-top:20px}.kpis{grid-template-columns:1fr}.chart{height:390px}.chart.percent{height:340px}.control{min-width:100%}.periodo{width:100%}}
 </style>
 </head>
 <body>
@@ -21,108 +23,332 @@
     <div>
       <div class="brand">SUPERMERCADO FIGURA • CENTRAL DE INDICADORES</div>
       <h1>Comparativo Mensal entre Lojas</h1>
-      <div class="subtitle">Compare venda, perda em reais e percentual de perda das três lojas em FLV, Açougue e Padaria.</div>
+      <div class="subtitle">Acompanhe a evolução mensal de venda, perda em reais e percentual de perda das três lojas em FLV, Açougue e Padaria.</div>
     </div>
-    <div class="updated">Última geração: 09/12/2026 07:17:00</div>
+    <div class="updated">Última geração: 09/12/2026 11:15:43</div>
   </header>
 
   <section class="controls" aria-label="Filtros do comparativo">
     <div class="control"><label for="setor">Setor</label><select id="setor"></select></div>
-    <div class="control"><label for="mes">Mês</label><select id="mes"></select></div>
+    <div class="periodo" id="periodo-historico">Exibindo o histórico de 12 meses.</div>
   </section>
 
   <section class="kpis">
-    <div class="kpi"><div class="kpi-label">Venda total das lojas</div><div class="kpi-value" id="kpi-venda">—</div><div class="kpi-note">Soma das lojas com dados no mês selecionado</div></div>
-    <div class="kpi"><div class="kpi-label">Perda total das lojas</div><div class="kpi-value" id="kpi-perda">—</div><div class="kpi-note">Quebra + desvio + devolução monetários identificados</div></div>
-    <div class="kpi"><div class="kpi-label">Perda percentual consolidada</div><div class="kpi-value" id="kpi-percentual">—</div><div class="kpi-note">Perda total ÷ (venda + perda total)</div></div>
+    <div class="kpi"><div class="kpi-label">Venda acumulada — 12 meses</div><div class="kpi-value" id="kpi-venda">—</div><div class="kpi-note">Soma das vendas das três lojas no período exibido</div></div>
+    <div class="kpi"><div class="kpi-label">Perda acumulada — 12 meses</div><div class="kpi-value" id="kpi-perda">—</div><div class="kpi-note">Quebra + desvio + devolução monetários identificados</div></div>
+    <div class="kpi"><div class="kpi-label">Perda percentual consolidada</div><div class="kpi-value" id="kpi-percentual">—</div><div class="kpi-note">Perda acumulada ÷ (venda + perda acumuladas)</div></div>
   </section>
 
   <section class="chart-card">
     <div class="chart-title">01 — Valor de venda x valor de perda</div>
-    <div class="chart-description">As séries utilizam escalas próprias para que a perda, normalmente menor que a venda, também fique visível. Passe o cursor sobre as barras para consultar os valores.</div>
+    <div class="chart-description">Gráfico de barras agrupadas para comparar venda e perda das três lojas. Todas as barras usam a mesma escala em reais, portanto suas alturas são proporcionais aos valores reais.</div>
+    <div class="month-filter" aria-label="Selecionar meses para comparação no gráfico 01">
+      <div class="month-filter-head">
+        <div class="month-filter-title">Meses para comparação — gráfico 01</div>
+        <div class="month-filter-actions">
+          <button type="button" id="selecionar-todos-meses">Selecionar todos</button>
+          <button type="button" id="limpar-meses">Limpar seleção</button>
+        </div>
+      </div>
+      <div class="month-options" id="opcoes-meses"></div>
+      <div class="month-filter-note">Marque um ou mais meses. A seleção afeta somente o gráfico 01; o gráfico 02 continua exibindo todo o histórico de 12 meses.</div>
+    </div>
     <div id="grafico-valores" class="chart"></div>
-    <div id="empty-valores" class="empty">Não há dados para o setor e mês selecionados.</div>
+    <div id="empty-valores" class="empty">Selecione ao menos um mês para exibir a comparação.</div>
   </section>
 
   <section class="chart-card">
-    <div class="chart-title">02 — Perda percentual por loja</div>
-    <div class="chart-description">Percentual calculado individualmente para cada loja: perda monetária ÷ (venda + perda monetária) × 100.</div>
+    <div class="chart-title">02 — Evolução do percentual de perda por loja</div>
+    <div class="chart-description">Acompanhe a evolução mensal de cada loja. O percentual é calculado por mês: perda monetária ÷ (venda + perda monetária) × 100.</div>
     <div id="grafico-percentual" class="chart percent"></div>
-    <div id="empty-percentual" class="empty">Não há dados para o setor e mês selecionados.</div>
+    <div id="empty-percentual" class="empty">Não há dados para o setor selecionado.</div>
   </section>
 
-  <div class="warning">Atenção ao histórico: os nomes atuais dos arquivos (por exemplo, 1a7-1.csv) identificam o mês, mas não informam o ano. Portanto, se CSVs de anos diferentes permanecerem juntos na mesma pasta, serão somados no mesmo mês. Para separar anos, será necessário incluir o ano no nome dos arquivos ou nos dados de origem.</div>
-  <footer class="foot">Supermercado Figura • Comparativo gerado a partir dos CSVs existentes nas pastas Dados\Loja 1, Dados\Loja 2 e Dados\Loja 3. Colunas quantitativas como KG, QT e UN não são utilizadas como valores em reais.</footer>
+  <footer class="foot">Supermercado Figura • Comparativo gerado a partir dos CSVs existentes nas pastas Dados\Loja 1, Dados\Loja 2 e Dados\Loja 3. Colunas quantitativas como KG, QT e UN não são utilizadas como valores em reais. Meses sem arquivos aparecem no eixo, mas ficam sem ponto no gráfico.</footer>
 </main>
 <script>
 const DADOS = {"FLV":{"1":[{"loja":"Loja 1","venda":41478.75,"perda":6124.14,"percentual":12.8651,"arquivos":4},{"loja":"Loja 2","venda":15995.31,"perda":3742.91,"percentual":18.9628,"arquivos":4},{"loja":"Loja 3","venda":199025.39,"perda":15526.3,"percentual":7.2366,"arquivos":4}],"2":[{"loja":"Loja 1","venda":40425.19,"perda":3547.54,"percentual":8.0676,"arquivos":4},{"loja":"Loja 2","venda":15495.89,"perda":2292.62,"percentual":12.8882,"arquivos":4},{"loja":"Loja 3","venda":100859.29,"perda":8365.87,"percentual":7.6593,"arquivos":4}],"3":[{"loja":"Loja 1","venda":43432.54,"perda":3240.98,"percentual":6.9439,"arquivos":4},{"loja":"Loja 2","venda":16723.46,"perda":2664.09,"percentual":13.7412,"arquivos":4},{"loja":"Loja 3","venda":118154.21,"perda":7217.22,"percentual":5.7567,"arquivos":4}],"4":[{"loja":"Loja 1","venda":51319.39,"perda":4393.14,"percentual":7.8854,"arquivos":4},{"loja":"Loja 2","venda":17572.8,"perda":2279.28,"percentual":11.4813,"arquivos":4},{"loja":"Loja 3","venda":122400.25,"perda":5131.57,"percentual":4.0238,"arquivos":4}],"5":[{"loja":"Loja 1","venda":55601.98,"perda":10860.49,"percentual":16.3408,"arquivos":4},{"loja":"Loja 2","venda":17657.18,"perda":1896.69,"percentual":9.6998,"arquivos":4},{"loja":"Loja 3","venda":126973.37,"perda":8334.52,"percentual":6.1597,"arquivos":4}],"6":[{"loja":"Loja 1","venda":46959.32,"perda":3893.01,"percentual":7.6555,"arquivos":4},{"loja":"Loja 2","venda":14685.36,"perda":2079.5,"percentual":12.4039,"arquivos":4},{"loja":"Loja 3","venda":118230.83,"perda":3659.16,"percentual":3.002,"arquivos":4}],"7":[{"loja":"Loja 1","venda":46647.18,"perda":3891.35,"percentual":7.6998,"arquivos":4},{"loja":"Loja 2","venda":15467.83,"perda":1840.07,"percentual":10.6314,"arquivos":4},{"loja":"Loja 3","venda":120620.55,"perda":3312.12,"percentual":2.6725,"arquivos":4}],"8":[{"loja":"Loja 1","venda":46999.92,"perda":4043.83,"percentual":7.9223,"arquivos":4},{"loja":"Loja 2","venda":15093.38,"perda":1517.71,"percentual":9.1367,"arquivos":4},{"loja":"Loja 3","venda":123536.32,"perda":3895.96,"percentual":3.0573,"arquivos":4}],"9":[{"loja":"Loja 1","venda":49984.81,"perda":4332.25,"percentual":7.9759,"arquivos":4},{"loja":"Loja 2","venda":16913.43,"perda":1819.31,"percentual":9.7119,"arquivos":4},{"loja":"Loja 3","venda":134994.99,"perda":4101.86,"percentual":2.9489,"arquivos":4}],"10":[{"loja":"Loja 1","venda":50192.76,"perda":4353.52,"percentual":7.9813,"arquivos":4},{"loja":"Loja 2","venda":18663.73,"perda":1986.24,"percentual":9.6186,"arquivos":4},{"loja":"Loja 3","venda":157578.52,"perda":5673.7,"percentual":3.4754,"arquivos":4}],"11":[{"loja":"Loja 1","venda":49917.84,"perda":3952.75,"percentual":7.3375,"arquivos":4},{"loja":"Loja 2","venda":18063.33,"perda":2781.88,"percentual":13.3454,"arquivos":4},{"loja":"Loja 3","venda":146891.53,"perda":7590.65,"percentual":4.9136,"arquivos":4}],"12":[{"loja":"Loja 1","venda":10334.26,"perda":1268.57,"percentual":10.9333,"arquivos":1},{"loja":"Loja 2","venda":4511.45,"perda":505.06,"percentual":10.068,"arquivos":1},{"loja":"Loja 3","venda":34104.67,"perda":1447.05,"percentual":4.0703,"arquivos":1}]},"Açougue":{"1":[{"loja":"Loja 1","venda":205352.39,"perda":6117.22,"percentual":2.8927,"arquivos":4},{"loja":"Loja 2","venda":58575.04,"perda":6501.99,"percentual":9.9912,"arquivos":4},{"loja":"Loja 3","venda":281754.41,"perda":11740.97,"percentual":4.0004,"arquivos":4}],"2":[{"loja":"Loja 1","venda":193591.23,"perda":11181.2,"percentual":5.4603,"arquivos":4},{"loja":"Loja 2","venda":53273.13,"perda":1605.18,"percentual":2.925,"arquivos":4},{"loja":"Loja 3","venda":270528.81,"perda":13822.67,"percentual":4.8611,"arquivos":4}],"3":[{"loja":"Loja 1","venda":213160.84,"perda":6551.28,"percentual":2.9818,"arquivos":4},{"loja":"Loja 2","venda":55509.57,"perda":2791.6,"percentual":4.7882,"arquivos":4},{"loja":"Loja 3","venda":289773.3,"perda":11985.75,"percentual":3.972,"arquivos":4}],"4":[{"loja":"Loja 1","venda":242305.3,"perda":6197.82,"percentual":2.4941,"arquivos":4},{"loja":"Loja 2","venda":63722.21,"perda":576.68,"percentual":0.8969,"arquivos":4},{"loja":"Loja 3","venda":345054.9,"perda":11324.45,"percentual":3.1776,"arquivos":4}],"5":[{"loja":"Loja 1","venda":229299.41,"perda":2733.2,"percentual":1.1779,"arquivos":4},{"loja":"Loja 2","venda":64021.69,"perda":7407.3,"percentual":10.3702,"arquivos":4},{"loja":"Loja 3","venda":336300.7,"perda":8435.66,"percentual":2.447,"arquivos":4}],"6":[{"loja":"Loja 1","venda":212421.52,"perda":10606.77,"percentual":4.7558,"arquivos":4},{"loja":"Loja 2","venda":56377.85,"perda":2501.75,"percentual":4.2489,"arquivos":4},{"loja":"Loja 3","venda":328653.45,"perda":16412.81,"percentual":4.7564,"arquivos":4}],"7":[{"loja":"Loja 1","venda":226017.42,"perda":18866.73,"percentual":7.7043,"arquivos":4},{"loja":"Loja 2","venda":55103.56,"perda":3591.98,"percentual":6.1197,"arquivos":4},{"loja":"Loja 3","venda":355002.89,"perda":16187.34,"percentual":4.3609,"arquivos":4}],"8":[{"loja":"Loja 1","venda":253464.28,"perda":15097.13,"percentual":5.6215,"arquivos":4},{"loja":"Loja 2","venda":56292.59,"perda":9636.93,"percentual":14.617,"arquivos":4},{"loja":"Loja 3","venda":380455.01,"perda":34773.57,"percentual":8.3746,"arquivos":4}],"9":[{"loja":"Loja 1","venda":219887.66,"perda":21890.23,"percentual":9.0539,"arquivos":4},{"loja":"Loja 2","venda":54511.57,"perda":3973.21,"percentual":6.7936,"arquivos":4},{"loja":"Loja 3","venda":368132.96,"perda":41898.52,"percentual":10.2184,"arquivos":4}],"10":[{"loja":"Loja 1","venda":250597.61,"perda":28892.33,"percentual":10.3375,"arquivos":4},{"loja":"Loja 2","venda":61451.99,"perda":11985.67,"percentual":16.3209,"arquivos":4},{"loja":"Loja 3","venda":425219.79,"perda":15794.34,"percentual":3.5814,"arquivos":4}],"11":[{"loja":"Loja 1","venda":243424.82,"perda":19187.6,"percentual":7.3064,"arquivos":4},{"loja":"Loja 2","venda":64817.9,"perda":6764.54,"percentual":9.45,"arquivos":4},{"loja":"Loja 3","venda":320154.95,"perda":82206.07,"percentual":20.4309,"arquivos":4}],"12":[{"loja":"Loja 1","venda":52042.61,"perda":2251.95,"percentual":4.1477,"arquivos":1},{"loja":"Loja 2","venda":14442.66,"perda":2130.95,"percentual":12.8575,"arquivos":1},{"loja":"Loja 3","venda":93275.18,"perda":4743.04,"percentual":4.8389,"arquivos":1}]},"Padaria":{"1":[{"loja":"Loja 1","venda":123740.59,"perda":2479.79,"percentual":1.9647,"arquivos":4},{"loja":"Loja 2","venda":27976.24,"perda":4477.55,"percentual":13.7967,"arquivos":4},{"loja":"Loja 3","venda":153538.22,"perda":4457.46,"percentual":2.8213,"arquivos":4}],"2":[{"loja":"Loja 1","venda":106665.84,"perda":1804.01,"percentual":1.6631,"arquivos":4},{"loja":"Loja 2","venda":20766.2,"perda":892.43,"percentual":4.1204,"arquivos":4},{"loja":"Loja 3","venda":142732.52,"perda":2396.01,"percentual":1.651,"arquivos":4}],"3":[{"loja":"Loja 1","venda":124274.71,"perda":2712.34,"percentual":2.1359,"arquivos":4},{"loja":"Loja 2","venda":19851.83,"perda":1102.32,"percentual":5.2606,"arquivos":4},{"loja":"Loja 3","venda":170411.06,"perda":2170.94,"percentual":1.2579,"arquivos":4}],"4":[{"loja":"Loja 1","venda":134413.6,"perda":3018.86,"percentual":2.1966,"arquivos":4},{"loja":"Loja 2","venda":21446.43,"perda":878.6,"percentual":3.9355,"arquivos":4},{"loja":"Loja 3","venda":172484.91,"perda":2634.06,"percentual":1.5042,"arquivos":4}],"5":[{"loja":"Loja 1","venda":151485.42,"perda":1930.44,"percentual":1.2583,"arquivos":4},{"loja":"Loja 2","venda":22503.68,"perda":1258.76,"percentual":5.2973,"arquivos":4},{"loja":"Loja 3","venda":196768.77,"perda":2956.49,"percentual":1.4803,"arquivos":4}],"6":[{"loja":"Loja 1","venda":132886.56,"perda":1606.23,"percentual":1.1943,"arquivos":4},{"loja":"Loja 2","venda":21145.62,"perda":682.3,"percentual":3.1258,"arquivos":4},{"loja":"Loja 3","venda":194466.64,"perda":2477.04,"percentual":1.2577,"arquivos":4}],"7":[{"loja":"Loja 1","venda":134239.73,"perda":2029.58,"percentual":1.4894,"arquivos":4},{"loja":"Loja 2","venda":20787.9,"perda":528.76,"percentual":2.4805,"arquivos":4},{"loja":"Loja 3","venda":197295.86,"perda":1685.95,"percentual":0.8473,"arquivos":4}],"8":[{"loja":"Loja 1","venda":140603.06,"perda":1710.15,"percentual":1.2017,"arquivos":4},{"loja":"Loja 2","venda":19722.49,"perda":535.46,"percentual":2.6432,"arquivos":4},{"loja":"Loja 3","venda":189161.37,"perda":2057.85,"percentual":1.0762,"arquivos":4}],"9":[{"loja":"Loja 1","venda":119421.25,"perda":1492.83,"percentual":1.2346,"arquivos":4},{"loja":"Loja 2","venda":23092.12,"perda":406.0,"percentual":1.7278,"arquivos":4},{"loja":"Loja 3","venda":194891.49,"perda":1914.32,"percentual":0.9727,"arquivos":4}],"10":[{"loja":"Loja 1","venda":141880.91,"perda":1518.54,"percentual":1.059,"arquivos":4},{"loja":"Loja 2","venda":24574.49,"perda":626.97,"percentual":2.4878,"arquivos":4},{"loja":"Loja 3","venda":211759.95,"perda":2497.97,"percentual":1.1659,"arquivos":4}],"11":[{"loja":"Loja 1","venda":122798.08,"perda":1641.63,"percentual":1.3192,"arquivos":4},{"loja":"Loja 2","venda":21900.76,"perda":584.37,"percentual":2.5989,"arquivos":4},{"loja":"Loja 3","venda":144495.74,"perda":1069.2,"percentual":0.7345,"arquivos":4}],"12":[{"loja":"Loja 1","venda":30296.56,"perda":253.59,"percentual":0.8301,"arquivos":1},{"loja":"Loja 2","venda":5771.83,"perda":113.54,"percentual":1.9292,"arquivos":1},{"loja":"Loja 3","venda":43435.6,"perda":552.61,"percentual":1.2563,"arquivos":1}]}};
 const MESES = {"1":"JAN","2":"FEV","3":"MAR","4":"ABR","5":"MAI","6":"JUN","7":"JUL","8":"AGO","9":"SET","10":"OUT","11":"NOV","12":"DEZ"};
 const ORDEM_SETORES = ["FLV", "Açougue", "Padaria"];
+const LOJAS = ["Loja 1", "Loja 2", "Loja 3"];
+const CORES_LOJAS = {
+  "Loja 1": "#00D7E8",
+  "Loja 2": "#A78BFA",
+  "Loja 3": "#F6C85F"
+};
 const setorSelect = document.getElementById("setor");
-const mesSelect = document.getElementById("mes");
+const opcoesMeses = document.getElementById("opcoes-meses");
+const botaoSelecionarTodos = document.getElementById("selecionar-todos-meses");
+const botaoLimparMeses = document.getElementById("limpar-meses");
 const moeda = new Intl.NumberFormat("pt-BR", {style:"currency", currency:"BRL"});
 const numero = new Intl.NumberFormat("pt-BR", {maximumFractionDigits:2});
+let setorFiltroMesesAtual = null;
 
 function formatarMoeda(v){return v === null || v === undefined ? "Sem dados" : moeda.format(v);}
-function obterRegistros(){
-  const setor = setorSelect.value;
-  const mes = mesSelect.value;
-  return (DADOS[setor] && DADOS[setor][mes]) ? DADOS[setor][mes] : [];
+
+function popularFiltroMeses(meses, setor){
+  // Recria as opções somente quando o setor muda; assim, marcar um mês
+  // não apaga as demais escolhas durante a atualização do gráfico.
+  if(setorFiltroMesesAtual === setor) return;
+  setorFiltroMesesAtual = setor;
+  opcoesMeses.innerHTML = "";
+  meses.forEach(mes=>{
+    const label = document.createElement("label");
+    label.className = "month-option";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.value = String(mes);
+    // Por padrão, deixa marcado somente o último mês da janela de 12 meses.
+    // Os demais meses continuam disponíveis para seleção manual.
+    checkbox.checked = mes === meses[meses.length - 1];
+    checkbox.addEventListener("change", atualizar);
+    const texto = document.createElement("span");
+    texto.textContent = MESES[mes];
+    label.appendChild(checkbox);
+    label.appendChild(texto);
+    opcoesMeses.appendChild(label);
+  });
 }
+
+function obterMesesSelecionados(){
+  return Array.from(opcoesMeses.querySelectorAll('input[type="checkbox"]:checked'))
+    .map(item => Number(item.value));
+}
+
+// Usa sempre 12 posições. A janela termina no mês mais recente encontrado
+// para o setor e percorre os meses em ordem cronológica, inclusive na virada do ano.
+function obterMesesHistorico(setor){
+  const disponiveis = Object.keys(DADOS[setor] || {})
+    .map(Number)
+    .filter(m => Number.isInteger(m) && m >= 1 && m <= 12);
+  const ultimoMes = disponiveis.length
+    ? Math.max(...disponiveis)
+    : (new Date().getMonth() + 1);
+  const primeiroMes = (ultimoMes % 12) + 1;
+  return Array.from({length:12}, (_, i) => ((primeiroMes - 1 + i) % 12) + 1);
+}
+
+function obterRegistro(mes, loja){
+  const registros = (DADOS[setorSelect.value] || {})[String(mes)] || [];
+  return registros.find(r => r.loja === loja) || null;
+}
+
 function popularSetores(){
   ORDEM_SETORES.forEach(setor=>{
-    const op=document.createElement("option");op.value=setor;op.textContent=setor;setorSelect.appendChild(op);
+    const op=document.createElement("option");
+    op.value=setor;
+    op.textContent=setor;
+    setorSelect.appendChild(op);
   });
 }
-function popularMeses(){
-  const setor=setorSelect.value;
-  const mesesDisponiveis=Object.keys(DADOS[setor]||{}).map(Number).sort((a,b)=>a-b);
-  const anterior=mesSelect.value;
-  mesSelect.innerHTML="";
-  mesesDisponiveis.forEach(mes=>{
-    const op=document.createElement("option");op.value=String(mes);op.textContent=MESES[mes];mesSelect.appendChild(op);
-  });
-  if(mesesDisponiveis.length){
-    mesSelect.value=mesesDisponiveis.includes(Number(anterior))?anterior:String(mesesDisponiveis[mesesDisponiveis.length-1]);
-  }
-}
+
 function atualizar(){
-  const registros=obterRegistros();
-  const validos=registros.filter(r=>r.venda!==null && r.perda!==null);
-  const totalVenda=validos.reduce((s,r)=>s+r.venda,0);
-  const totalPerda=validos.reduce((s,r)=>s+r.perda,0);
-  const pctConsolidado=(totalVenda+totalPerda)>0?totalPerda/(totalVenda+totalPerda)*100:0;
-  document.getElementById("kpi-venda").textContent=validos.length?formatarMoeda(totalVenda):"—";
-  document.getElementById("kpi-perda").textContent=validos.length?formatarMoeda(totalPerda):"—";
-  document.getElementById("kpi-percentual").textContent=validos.length?numero.format(pctConsolidado)+"%":"—";
+  const setor = setorSelect.value;
+  const meses = obterMesesHistorico(setor);
+  popularFiltroMeses(meses, setor);
+  const mesesSelecionados = obterMesesSelecionados();
+  const rotulosMeses = meses.map(m => MESES[m]);
+  const rotulosMesesSelecionados = mesesSelecionados.map(m => MESES[m]);
+  const historico = {};
 
-  const lojas=registros.map(r=>r.loja);
-  const vendas=registros.map(r=>r.venda);
-  const perdas=registros.map(r=>r.perda);
-  const percentuais=registros.map(r=>r.percentual);
-  const temDados=validos.length>0;
-  document.getElementById("grafico-valores").style.display=temDados?"block":"none";
-  document.getElementById("grafico-percentual").style.display=temDados?"block":"none";
-  document.getElementById("empty-valores").style.display=temDados?"none":"block";
-  document.getElementById("empty-percentual").style.display=temDados?"none":"block";
-  if(!temDados)return;
+  LOJAS.forEach(loja=>{
+    historico[loja] = meses.map(mes => obterRegistro(mes, loja));
+  });
 
-  const tracesValores=[
-    {type:"bar",name:"Valor de venda",x:lojas,y:vendas,offsetgroup:"venda",marker:{color:"#00D7E8"},text:vendas.map(v=>v===null?"":moeda.format(v)),textposition:"outside",textfont:{color:"#EAFBFF",size:12},hovertemplate:"<b>%{x}</b><br>Venda: %{text}<extra></extra>",yaxis:"y"},
-    {type:"bar",name:"Valor de perda",x:lojas,y:perdas,offsetgroup:"perda",marker:{color:"#FF654F"},text:perdas.map(v=>v===null?"":moeda.format(v)),textposition:"outside",textfont:{color:"#FFECE8",size:12},hovertemplate:"<b>%{x}</b><br>Perda: %{text}<extra></extra>",yaxis:"y2"}
-  ];
-  const layoutValores={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{color:"#EAF2FA",family:"Arial"},barmode:"group",margin:{l:75,r:85,t:28,b:55},legend:{orientation:"h",y:1.12,x:0.02},xaxis:{showgrid:false,automargin:true},yaxis:{title:"Venda (R$)",tickprefix:"R$ ",gridcolor:"rgba(255,255,255,.09)",rangemode:"tozero",automargin:true},yaxis2:{title:"Perda (R$)",tickprefix:"R$ ",overlaying:"y",side:"right",showgrid:false,rangemode:"tozero",automargin:true},hovermode:"x unified"};
-  Plotly.react("grafico-valores",tracesValores,layoutValores,{responsive:true,displaylogo:false});
+  const validos = Object.values(historico).flat().filter(
+    r => r && r.venda !== null && r.perda !== null
+  );
+  const totalVenda = validos.reduce((s,r)=>s + Number(r.venda || 0),0);
+  const totalPerda = validos.reduce((s,r)=>s + Number(r.perda || 0),0);
+  const pctConsolidado = (totalVenda + totalPerda) > 0
+    ? totalPerda / (totalVenda + totalPerda) * 100
+    : 0;
 
-  const tracePercentual={type:"bar",name:"Perda %",x:lojas,y:percentuais,marker:{color:["#39C98A","#F6C85F","#FF6B6B"]},text:percentuais.map(v=>v===null?"":numero.format(v)+"%"),textposition:"outside",textfont:{color:"#F2F7FC",size:14},hovertemplate:"<b>%{x}</b><br>Perda: %{y:.2f}%<extra></extra>"};
-  const layoutPercentual={paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(0,0,0,0)",font:{color:"#EAF2FA",family:"Arial"},margin:{l:65,r:35,t:28,b:55},showlegend:false,xaxis:{showgrid:false},yaxis:{title:"Perda (%)",ticksuffix:"%",gridcolor:"rgba(255,255,255,.09)",rangemode:"tozero",automargin:true},hovermode:"x unified"};
-  Plotly.react("grafico-percentual",[tracePercentual],layoutPercentual,{responsive:true,displaylogo:false});
+  document.getElementById("kpi-venda").textContent = validos.length ? formatarMoeda(totalVenda) : "—";
+  document.getElementById("kpi-perda").textContent = validos.length ? formatarMoeda(totalPerda) : "—";
+  document.getElementById("kpi-percentual").textContent = validos.length
+    ? numero.format(pctConsolidado) + "%"
+    : "—";
+
+  const primeiroMes = rotulosMeses[0];
+  const ultimoMes = rotulosMeses[rotulosMeses.length - 1];
+  document.getElementById("periodo-historico").textContent =
+    `Histórico de 12 meses: ${primeiroMes} a ${ultimoMes} • meses sem dados permanecem no eixo.`;
+
+  // GRÁFICO 01 — usa somente os meses marcados no filtro.
+  const registrosSelecionados = LOJAS.flatMap(loja =>
+    mesesSelecionados.map(mes => obterRegistro(mes, loja))
+  );
+  const validosSelecionados = registrosSelecionados.filter(
+    r => r && r.venda !== null && r.perda !== null
+  );
+  const temDadosValores = mesesSelecionados.length > 0 && validosSelecionados.length > 0;
+  document.getElementById("grafico-valores").style.display = temDadosValores ? "block" : "none";
+  document.getElementById("empty-valores").style.display = temDadosValores ? "none" : "block";
+
+  if(temDadosValores){
+    // Barras agrupadas: vendas sólidas; perdas com hachura clara, contorno
+    // branco reforçado e rótulo de valor para facilitar a leitura das barras menores.
+    const tracesValores = [];
+    LOJAS.forEach(loja=>{
+      const registros = mesesSelecionados.map(mes => obterRegistro(mes, loja));
+      const vendas = registros.map(r => r && r.venda !== null ? Number(r.venda) : null);
+      const perdas = registros.map(r => r && r.perda !== null ? Number(r.perda) : null);
+      const cor = CORES_LOJAS[loja];
+
+      tracesValores.push({
+        type:"bar",
+        name:`${loja} — Venda`,
+        x:rotulosMesesSelecionados,
+        y:vendas,
+        marker:{color:cor, line:{color:cor,width:0.8}},
+        offsetgroup:`${loja}-venda`,
+        legendgroup:loja,
+        text:vendas.map(v => v === null ? "" : moeda.format(v)),
+        textposition:"outside",
+        textfont:{color:"#FFFFFF",size:10,family:"Arial"},
+        cliponaxis:false,
+        hovertemplate:`<b>%{x}</b><br>${loja} — Venda: %{customdata}<extra></extra>`,
+        customdata:vendas.map(v => v === null ? "Sem dados" : moeda.format(v))
+      });
+
+      tracesValores.push({
+        type:"bar",
+        name:`${loja} — Perda`,
+        x:rotulosMesesSelecionados,
+        y:perdas,
+        marker:{
+          color:cor,
+          opacity:1,
+          line:{color:"#FFFFFF",width:2},
+          pattern:{shape:"/",solidity:0.55,fgcolor:"#FFFFFF",bgcolor:cor}
+        },
+        offsetgroup:`${loja}-perda`,
+        legendgroup:loja,
+        text:perdas.map(v => v === null ? "" : moeda.format(v)),
+        textposition:"outside",
+        textfont:{color:"#FFFFFF",size:10,family:"Arial"},
+        cliponaxis:false,
+        hovertemplate:`<b>%{x}</b><br>${loja} — Perda: %{customdata}<extra></extra>`,
+        customdata:perdas.map(v => v === null ? "Sem dados" : moeda.format(v))
+      });
+    });
+
+    const layoutValores = {
+      paper_bgcolor:"rgba(0,0,0,0)",
+      plot_bgcolor:"rgba(0,0,0,0)",
+      font:{color:"#EAF2FA",family:"Arial"},
+      barmode:"group",
+      bargap:0.24,
+      bargroupgap:0.06,
+      margin:{l:82,r:35,t:72,b:58},
+      legend:{orientation:"h",y:1.2,x:0.01,yanchor:"bottom",font:{size:10}},
+      xaxis:{
+        title:"Mês",
+        type:"category",
+        categoryorder:"array",
+        categoryarray:rotulosMesesSelecionados,
+        showgrid:false,
+        automargin:true
+      },
+      yaxis:{
+        title:"Valor (R$)",
+        tickprefix:"R$ ",
+        gridcolor:"rgba(255,255,255,.09)",
+        rangemode:"tozero",
+        automargin:true
+      },
+      hoverlabel:{
+        bgcolor:"#0B1728",
+        bordercolor:"#43D3C2",
+        font:{color:"#F4F8FC",size:12,family:"Arial"},
+        align:"left",
+        namelength:-1
+      },
+      hovermode:"closest"
+    };
+    Plotly.react("grafico-valores",tracesValores,layoutValores,{responsive:true,displaylogo:false});
+  }else{
+    Plotly.purge("grafico-valores");
+    document.getElementById("empty-valores").textContent = mesesSelecionados.length
+      ? "Não há dados nos meses selecionados para este setor."
+      : "Marque ao menos um mês para exibir a comparação.";
+  }
+
+  // GRÁFICO 02 — permanece inalterado e sempre mostra os 12 meses.
+  const temDadosPercentual = validos.length > 0;
+  document.getElementById("grafico-percentual").style.display = temDadosPercentual ? "block" : "none";
+  document.getElementById("empty-percentual").style.display = temDadosPercentual ? "none" : "block";
+  if(!temDadosPercentual){
+    Plotly.purge("grafico-percentual");
+    return;
+  }
+
+  const tracesPercentual = LOJAS.map(loja=>{
+    const percentuais = historico[loja].map(
+      r => r && r.percentual !== null ? Number(r.percentual) : null
+    );
+    return {
+      type:"scatter",
+      mode:"lines+markers+text",
+      name:loja,
+      x:rotulosMeses,
+      y:percentuais,
+      text:percentuais.map(v => v === null ? "" : numero.format(v) + "%"),
+      textposition:"top center",
+      textfont:{color:CORES_LOJAS[loja],size:11,family:"Arial"},
+      cliponaxis:false,
+      connectgaps:false,
+      line:{color:CORES_LOJAS[loja],width:3},
+      marker:{color:CORES_LOJAS[loja],size:8},
+      hovertemplate:`<b>%{x}</b><br>${loja}: %{y:.2f}%<extra></extra>`
+    };
+  });
+
+  const layoutPercentual = {
+    paper_bgcolor:"rgba(0,0,0,0)",
+    plot_bgcolor:"rgba(0,0,0,0)",
+    font:{color:"#EAF2FA",family:"Arial"},
+    margin:{l:68,r:35,t:58,b:58},
+    legend:{orientation:"h",y:1.16,x:0.02,yanchor:"bottom",font:{size:12}},
+    xaxis:{
+      title:"Mês",
+      type:"category",
+      categoryorder:"array",
+      categoryarray:rotulosMeses,
+      showgrid:false,
+      automargin:true
+    },
+    yaxis:{
+      title:"Perda (%)",
+      ticksuffix:"%",
+      gridcolor:"rgba(255,255,255,.09)",
+      rangemode:"tozero",
+      automargin:true
+    },
+    hoverlabel:{
+      bgcolor:"#0B1728",
+      bordercolor:"#43D3C2",
+      font:{color:"#F4F8FC",size:12,family:"Arial"},
+      align:"left",
+      namelength:-1
+    },
+    hovermode:"x unified"
+  };
+  Plotly.react("grafico-percentual",tracesPercentual,layoutPercentual,{responsive:true,displaylogo:false});
 }
+
 
 popularSetores();
-popularMeses();
-setorSelect.addEventListener("change",()=>{popularMeses();atualizar();});
-mesSelect.addEventListener("change",atualizar);
+setorSelect.addEventListener("change",atualizar);
+botaoSelecionarTodos.addEventListener("click",()=>{
+  opcoesMeses.querySelectorAll('input[type="checkbox"]').forEach(item=>item.checked=true);
+  atualizar();
+});
+botaoLimparMeses.addEventListener("click",()=>{
+  opcoesMeses.querySelectorAll('input[type="checkbox"]').forEach(item=>item.checked=false);
+  atualizar();
+});
 atualizar();
 </script>
 </body>
