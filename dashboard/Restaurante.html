@@ -3933,7 +3933,7 @@ return Plotly;
         <h1>Painel de Indicadores</h1>
         <div class="subtitle">Período analisado: 01/26 a 12/26 · Acompanhamento mensal de vendas, produção, custos e resultados</div>
       </div>
-      <div class="updated">Atualizado em 10/12/2026 às 17:00<br>Último mês com vendas: 11/26</div>
+      <div class="updated">Atualizado em 10/12/2026 às 17:46<br>Último mês com vendas: 11/26</div>
     </header>
 
     <div class="kpis"><div class="kpi" style="--accent:#45c486"><div class="kpi-title">Total de venda</div><div class="kpi-value">R$ 200.218,00</div><div class="kpi-detail">Último mês com venda: 11/26</div></div><div class="kpi" style="--accent:#ffad5a"><div class="kpi-title">Total de custo</div><div class="kpi-value">R$ 74.441,00</div><div class="kpi-detail">Último mês com venda: 11/26</div></div><div class="kpi" style="--accent:#36cfc9"><div class="kpi-title">Total de venda menos CMV e CMO</div><div class="kpi-value">R$ 125.777,00</div><div class="kpi-detail">Venda menos custo total</div></div><div class="kpi" style="--accent:#ad8cff"><div class="kpi-title">CMV</div><div class="kpi-value">37,18%</div><div class="kpi-detail">Último mês com CMV: 11/26</div></div></div>
@@ -4016,8 +4016,9 @@ return Plotly;
   const tracesOf = function (gd) {
     return (gd && gd._fullData && gd._fullData.length) ? gd._fullData : (gd && gd.data) || [];
   };
+  const isTrendTrace = function (trace) { return !!(trace && trace.meta && trace.meta.sf_trend); };
   const isEditableTrace = function (trace) {
-    return !!trace && !(trace.meta && trace.meta.sf_event_marker) &&
+    return !!trace && !isTrendTrace(trace) && !(trace.meta && trace.meta.sf_event_marker) &&
       ['scatter', 'scattergl', 'bar'].includes(trace.type) && trace.orientation !== 'h' &&
       isArrayLike(trace.x) && isArrayLike(trace.y) && trace.x.length > 0 &&
       trace.x.length === trace.y.length && !!trace.name;
@@ -4075,20 +4076,173 @@ return Plotly;
     });
   }
 
+
+  function trendValuesFor(trace) {
+    const xs = Array.from(trace.x || []);
+    const ys = Array.from(trace.y || []);
+    const points = [];
+    for (let i = 0; i < Math.min(xs.length, ys.length); i++) {
+      const value = Number(ys[i]);
+      if (Number.isFinite(value)) points.push({index: i, value: value});
+    }
+    if (points.length < 2) return null;
+
+    const meanX = points.reduce(function (sum, point) { return sum + point.index; }, 0) / points.length;
+    const meanY = points.reduce(function (sum, point) { return sum + point.value; }, 0) / points.length;
+    let numerator = 0, denominator = 0;
+    points.forEach(function (point) {
+      numerator += (point.index - meanX) * (point.value - meanY);
+      denominator += (point.index - meanX) * (point.index - meanX);
+    });
+    if (!denominator) return null;
+    const slope = numerator / denominator;
+    const intercept = meanY - slope * meanX;
+    return xs.map(function (_, index) { return intercept + slope * index; });
+  }
+
+  function trendLineColor(trace) {
+    let color = (trace.line && trace.line.color) || (trace.marker && trace.marker.color) || '#ffd166';
+    if (Array.isArray(color)) color = color[0];
+    return (typeof color === 'string' && color) ? color : '#ffd166';
+  }
+
+  function isReferenceSeries(trace) {
+    const name = String(trace && trace.name || '').toLowerCase();
+    return name.includes('máximo') || name.includes('maximo') || name.includes('mínimo') || name.includes('minimo');
+  }
+
+  function formatValueLabel(trace, value) {
+    if (value === null || value === undefined || value === '') return '';
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '';
+    const name = String(trace && trace.name || '').toLowerCase();
+    if (name.indexOf('%') >= 0 || name.indexOf('cmv') >= 0 || name.indexOf('cmo') >= 0 || name.indexOf('percentual') >= 0) {
+      return (number * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%';
+    }
+    // O gráfico de resultado (Lucro) apresenta valores inteiros, sem centavos.
+    if (name.indexOf('lucro') >= 0) {
+      return number.toLocaleString('pt-BR', {maximumFractionDigits: 0});
+    }
+    if (name.indexOf('un') >= 0 || name.indexOf('unidade') >= 0) {
+      return number.toLocaleString('pt-BR', {maximumFractionDigits: 0});
+    }
+    return number.toLocaleString('pt-BR', {maximumFractionDigits: 2});
+  }
+
+  function shouldShowValueLabels(trace) {
+    if (!isEditableTrace(trace) || isReferenceSeries(trace)) return false;
+    if (trace.type === 'bar') return true;
+    return trace.type === 'scatter' && String(trace.mode || '').indexOf('lines') >= 0;
+  }
+
+  async function applyValueLabels(chart, baseTraces) {
+    const tasks = [];
+    baseTraces.forEach(function (trace, traceIndex) {
+      if (!shouldShowValueLabels(trace)) return;
+      const labels = Array.from(trace.y || []).map(function (value) {
+        return formatValueLabel(trace, value);
+      });
+      const update = {
+        text: [labels],
+        textfont: {color: trace.type === 'bar' ? '#ffd166' : '#ffffff', size: 10}
+      };
+      if (trace.type === 'bar') {
+        // Rótulos das barras ficam acima delas, em amarelo-dourado,
+        // para não se confundirem com as linhas e seus próprios rótulos.
+        update.textposition = 'outside';
+        update.cliponaxis = false;
+      } else {
+        const modes = String(trace.mode || 'lines+markers').split('+');
+        if (modes.indexOf('markers') < 0) modes.push('markers');
+        if (modes.indexOf('text') < 0) modes.push('text');
+        update.mode = modes.join('+');
+        update.textposition = 'top center';
+        update.cliponaxis = false;
+      }
+      tasks.push(Plotly.restyle(chart.gd, update, [traceIndex]));
+    });
+    if (tasks.length) await Promise.all(tasks);
+  }
+
+  async function addTrendLines(chart) {
+    const baseTraces = tracesOf(chart.gd).slice();
+    await applyValueLabels(chart, baseTraces);
+    const additions = [];
+    const links = [];
+    baseTraces.forEach(function (trace, sourceIndex) {
+      if (!isEditableTrace(trace) || isReferenceSeries(trace)) return;
+      const values = trendValuesFor(trace);
+      if (!values) return;
+      const trendIndex = baseTraces.length + additions.length;
+      additions.push({
+        type: 'scatter',
+        mode: 'lines',
+        x: Array.from(trace.x),
+        y: values,
+        xaxis: trace.xaxis || 'x',
+        yaxis: trace.yaxis || 'y',
+        name: 'Tendência — ' + String(trace.name || 'Série'),
+        legendgroup: 'sf-trend-' + chart.id + '-' + sourceIndex,
+        showlegend: true,
+        hoverinfo: 'skip',
+        connectgaps: true,
+        visible: trendsVisible,
+        line: {color: trendLineColor(trace), width: 2.6, dash: 'dash'},
+        meta: {sf_trend: true, sf_trend_source: String(trace.name || ''), sf_trend_source_index: sourceIndex}
+      });
+      links.push({sourceIndex: sourceIndex, trendIndex: trendIndex});
+    });
+    chart.trendLinks = links;
+    if (additions.length) await Plotly.addTraces(chart.gd, additions);
+  }
+
+  async function recalculateTrendLines(chart) {
+    if (!chart.gd || !chart.trendLinks || !chart.trendLinks.length) return;
+    const tasks = [];
+    chart.trendLinks.forEach(function (link) {
+      const source = tracesOf(chart.gd)[link.sourceIndex];
+      if (!source) return;
+      const values = trendValuesFor(source);
+      if (!values) return;
+      tasks.push(Plotly.restyle(chart.gd, {y: [values]}, [link.trendIndex]));
+    });
+    if (tasks.length) await Promise.all(tasks);
+  }
+
   // Barra flutuante, iniciada recolhida, com a seta lateral para restaurar.
   const toolbar = document.createElement('div');
   toolbar.id = 'sf-floating-toolbar';
-  toolbar.style.cssText = 'position:fixed;left:10px;top:42%;transform:translateY(-50%);z-index:100000;display:none;flex-direction:column;gap:6px;width:154px;max-width:44vw;padding:6px;border-radius:10px;background:rgba(8,16,28,.30);border:1px solid rgba(160,190,220,.2);backdrop-filter:blur(7px);box-shadow:0 4px 18px rgba(0,0,0,.18)';
+  toolbar.style.cssText = 'position:fixed;left:10px;top:42%;transform:translateY(-50%);z-index:2147483000;display:none;flex-direction:column;gap:6px;width:160px;max-width:46vw;padding:7px;border-radius:10px;background:rgba(8,16,28,.94);border:1px solid rgba(160,190,220,.48);backdrop-filter:blur(7px);box-shadow:0 5px 24px rgba(0,0,0,.42);pointer-events:auto';
   const toolbarHide = document.createElement('button');
   toolbarHide.type = 'button'; toolbarHide.textContent = '‹  Ocultar botões';
   toolbarHide.style.cssText = 'background:rgba(37,52,71,.9);color:#dce8f5;border:1px solid #596b80;border-radius:7px;padding:6px;font-size:10px;font-weight:700;cursor:pointer';
   const toolbarShow = document.createElement('button');
   toolbarShow.type = 'button'; toolbarShow.id = 'sf-toolbar-restore'; toolbarShow.textContent = '›';
   toolbarShow.title = 'Mostrar novamente os botões';
-  toolbarShow.style.cssText = 'display:flex;position:fixed;left:0;top:42%;transform:translateY(-50%);z-index:100004;width:28px;height:66px;align-items:center;justify-content:center;background:rgba(8,16,28,.9);color:#e8f2ff;border:1px solid rgba(160,190,220,.5);border-left:0;border-radius:0 9px 9px 0;font:700 24px Arial;cursor:pointer';
+  toolbarShow.style.cssText = 'display:flex;position:fixed;left:0;top:42%;transform:translateY(-50%);z-index:2147483001;width:32px;height:72px;align-items:center;justify-content:center;background:rgba(8,16,28,.98);color:#ffffff;border:1px solid rgba(160,190,220,.78);border-left:0;border-radius:0 9px 9px 0;box-shadow:0 4px 18px rgba(0,0,0,.55);font:700 27px Arial;cursor:pointer;opacity:.98;pointer-events:auto';
   toolbarHide.addEventListener('click', function () { toolbar.style.display = 'none'; toolbarShow.style.display = 'flex'; });
   toolbarShow.addEventListener('click', function () { toolbar.style.display = 'flex'; toolbarShow.style.display = 'none'; });
   toolbar.appendChild(toolbarHide);
+
+  // Botão global para ocultar/reexibir as tendências de todos os gráficos.
+  let trendsVisible = true;
+  const trendButton = document.createElement('button');
+  trendButton.type = 'button';
+  trendButton.id = 'sf-toggle-trends';
+  trendButton.textContent = 'Ocultar linhas de tendência';
+  trendButton.title = 'Ocultar ou mostrar as linhas de tendência em todos os gráficos';
+  trendButton.style.cssText = 'background:rgba(25,45,60,.96);color:#ffffff;border:1px solid rgba(54,207,201,.9);border-radius:7px;padding:8px 6px;font-size:10px;font-weight:700;line-height:1.25;cursor:pointer;white-space:normal;box-shadow:0 2px 9px rgba(0,0,0,.28)';
+  trendButton.addEventListener('click', async function () {
+    trendsVisible = !trendsVisible;
+    const tasks = CHARTS.map(function (chart) {
+      const indices = (chart.trendLinks || []).map(function (link) { return link.trendIndex; });
+      return indices.length ? Plotly.restyle(chart.gd, {visible: trendsVisible}, indices) : Promise.resolve();
+    });
+    try { await Promise.all(tasks); } catch (error) { console.error('Falha ao alternar tendências:', error); }
+    trendButton.textContent = trendsVisible ? 'Ocultar linhas de tendência' : 'Mostrar linhas de tendência';
+    trendButton.setAttribute('aria-pressed', String(trendsVisible));
+  });
+  toolbar.appendChild(trendButton);
 
   const correctionButton = document.createElement('button');
   correctionButton.type = 'button'; correctionButton.textContent = 'Ativar Modo de Correção';
@@ -4321,10 +4475,14 @@ return Plotly;
         });
         update.text = [nextText];
       }
+      if (shouldShowValueLabels(trace)) {
+        update.text = [values.map(function (value) { return formatValueLabel(trace, value); })];
+      }
       updates.push(Plotly.restyle(gd, update, [traceIndex]));
     });
     await Promise.all(updates);
     await rebuildAnnotations(chart, records);
+    await recalculateTrendLines(chart);
   }
   async function rebuildAllCharts() { await Promise.all(CHARTS.map(rebuildChart)); }
 
@@ -4496,17 +4654,38 @@ return Plotly;
     handle.addEventListener('pointerup',function(){dragging=false;}); handle.addEventListener('pointercancel',function(){dragging=false;});
   })();
 
-  function initializePlots() {
-    const missing = CHARTS.filter(function (chart) { chart.gd = $(chart.id); return !chart.gd || !chart.gd._fullLayout || !chart.gd.on; });
-    if (missing.length) { window.setTimeout(initializePlots, 180); return; }
-    CHARTS.forEach(function (chart) {
+  async function initializePlots() {
+    // Alguns indicadores podem estar sem dados e, nesse caso, o gerador cria
+    // um cartão informativo em vez de um gráfico Plotly. Esses cartões não
+    // devem bloquear a inicialização dos demais gráficos.
+    const existingCharts = CHARTS.filter(function (chart) {
+      chart.gd = $(chart.id);
+      return !!chart.gd;
+    });
+    if (!existingCharts.length) { window.setTimeout(initializePlots, 180); return; }
+
+    const pendingCharts = existingCharts.filter(function (chart) {
+      return !chart.gd._fullLayout || !chart.gd.on;
+    });
+    if (pendingCharts.length) { window.setTimeout(initializePlots, 180); return; }
+
+    existingCharts.forEach(function (chart) {
       chart.originalHovermode = (chart.gd._fullLayout && chart.gd._fullLayout.hovermode) || (chart.gd.layout && chart.gd.layout.hovermode) || 'x unified';
       chart.gd.on('plotly_click', function (event) { handlePlotClick(chart, event); });
     });
+    // Salva as séries originais antes de acrescentar as linhas calculadas.
     captureOriginals(); updateViewButtons();
-    Promise.resolve(loadCorrections()).then(loadEvents);
+    try {
+      await Promise.all(existingCharts.map(addTrendLines));
+      trendButton.textContent = trendsVisible ? 'Ocultar linhas de tendência' : 'Mostrar linhas de tendência';
+      await loadCorrections();
+      await loadEvents();
+      console.info('Tendências do Restaurante inicializadas em ' + existingCharts.length + ' gráficos.');
+    } catch (error) {
+      console.error('Falha ao preparar os gráficos do Restaurante:', error);
+    }
   }
-  window.setTimeout(initializePlots, 0);
+  window.setTimeout(function () { initializePlots(); }, 0);
 })();
 </script>
 </body>
