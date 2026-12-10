@@ -197,7 +197,7 @@ GERENCIA_SLUGS = {
 ADMIN_SLUGS = set(DASHBOARDS)
 
 # Inicialmente habilitado somente no Açougue Loja 1.
-CORRECTION_ENABLED_SLUGS = {'acougue-loja-1', 'acougue-loja-2'}
+CORRECTION_ENABLED_SLUGS = {'acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3'}
 
 LOGIN_FAILURES: dict[tuple[str, str], tuple[int, float]] = {}
 MAX_LOGIN_FAILURES = 5
