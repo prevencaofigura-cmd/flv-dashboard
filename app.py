@@ -729,6 +729,140 @@ def correction_number(value, field_name: str, optional: bool = True):
     return number
 
 
+# === EVENTOS DOS DASHBOARDS — SUPERMERCADO FIGURA ===
+def ensure_dashboard_events_table(connection):
+    """Cria a tabela de eventos sob demanda, sem alterar a tabela de correções."""
+    connection.execute(
+        """CREATE TABLE IF NOT EXISTS dashboard_events (
+            id BIGSERIAL PRIMARY KEY,
+            dashboard_slug TEXT NOT NULL,
+            title TEXT NOT NULL,
+            x_value TEXT NOT NULL,
+            x_label TEXT NOT NULL,
+            y_value DOUBLE PRECISION NOT NULL,
+            series_name TEXT NOT NULL DEFAULT '',
+            targets TEXT NOT NULL DEFAULT '[\"graph1\"]',
+            created_by_role TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )"""
+    )
+    connection.execute(
+        "CREATE INDEX IF NOT EXISTS idx_dashboard_events_slug ON dashboard_events(dashboard_slug)"
+    )
+
+
+@app.route("/api/events/<slug>", methods=["GET"])
+def listar_eventos_dashboard(slug: str):
+    denial = correction_api_guard(slug)
+    if denial is not None:
+        return denial
+    with database_connection() as connection:
+        ensure_dashboard_events_table(connection)
+        rows = connection.execute(
+            """SELECT id, title, x_value, x_label, y_value, series_name,
+                      targets, created_by_role, created_at
+               FROM dashboard_events WHERE dashboard_slug = %s
+               ORDER BY created_at DESC, id DESC""",
+            (slug,),
+        ).fetchall()
+    events = []
+    for row in rows:
+        try:
+            targets = json.loads(row["targets"] or '["graph1"]')
+        except (TypeError, ValueError):
+            targets = ["graph1"]
+        events.append({
+            "id": row["id"], "title": row["title"],
+            "x_value": row["x_value"], "x_label": row["x_label"],
+            "y_value": row["y_value"], "series_name": row["series_name"],
+            "targets": targets,
+            "created_by_role": row["created_by_role"],
+            "created_at": row["created_at"].isoformat() if row["created_at"] else None,
+        })
+    return jsonify({"events": events, "csrf_token": csrf_value()})
+
+
+@app.route("/api/events/<slug>", methods=["POST"])
+def salvar_evento_dashboard(slug: str):
+    denial = correction_api_guard(slug)
+    if denial is not None:
+        return denial
+    check_csrf()
+    if not CORRECTION_PASSWORD:
+        return jsonify({"error": "Configure CORRECTION_PASSWORD nas variáveis de ambiente do Render."}), 503
+    payload = request.get_json(silent=True) or {}
+    if not correction_password_valid(payload):
+        return jsonify({"error": "Senha incorreta. O evento não foi salvo."}), 403
+
+    title = str(payload.get("title", "")).strip()[:120]
+    x_value = str(payload.get("x_value", "")).strip()[:200]
+    x_label = str(payload.get("x_label", "")).strip()[:200]
+    series_name = str(payload.get("series_name", "")).strip()[:200]
+    y_value = correction_number(payload.get("y_value"), "y_value", optional=False)
+    targets = payload.get("targets", ["graph1"])
+    allowed_targets = {"graph1", "graph2", "graph3", "graph4"}
+    if not isinstance(targets, list):
+        return jsonify({"error": "Selecione os gráficos nos quais o evento deve aparecer."}), 400
+    targets = list(dict.fromkeys(str(item) for item in targets))
+    if any(item not in allowed_targets for item in targets):
+        return jsonify({"error": "Um dos gráficos selecionados é inválido."}), 400
+    if "graph1" not in targets:
+        targets.insert(0, "graph1")
+    if not title or not x_value or not x_label:
+        return jsonify({"error": "Selecione um ponto do primeiro gráfico e informe a descrição do evento."}), 400
+
+    with database_connection() as connection:
+        ensure_dashboard_events_table(connection)
+        cursor = connection.execute(
+            """INSERT INTO dashboard_events
+               (dashboard_slug, title, x_value, x_label, y_value, series_name,
+                targets, created_by_role, created_at)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW())
+               RETURNING id""",
+            (slug, title, x_value, x_label, y_value, series_name,
+             json.dumps(targets, ensure_ascii=False), current_role()),
+        )
+        row = cursor.fetchone()
+        event_id = row["id"] if row else None
+
+    record_event(
+        "evento",
+        f"Evento '{title}' marcado no painel {DASHBOARDS[slug]['title']}",
+        area=current_role(),
+        resource=DASHBOARDS[slug]["file"],
+    )
+    return jsonify({"ok": True, "id": event_id})
+
+
+@app.route("/api/events/<slug>/<int:event_id>", methods=["DELETE"])
+def excluir_evento_dashboard(slug: str, event_id: int):
+    denial = correction_api_guard(slug)
+    if denial is not None:
+        return denial
+    check_csrf()
+    if not CORRECTION_PASSWORD:
+        return jsonify({"error": "Configure CORRECTION_PASSWORD nas variáveis de ambiente do Render."}), 503
+    payload = request.get_json(silent=True) or {}
+    if not correction_password_valid(payload):
+        return jsonify({"error": "Senha incorreta. O evento não foi excluído."}), 403
+    with database_connection() as connection:
+        ensure_dashboard_events_table(connection)
+        result = connection.execute(
+            "DELETE FROM dashboard_events WHERE dashboard_slug = %s AND id = %s",
+            (slug, event_id),
+        )
+        if result.rowcount == 0:
+            return jsonify({"error": "Evento não encontrado."}), 404
+    record_event(
+        "evento",
+        f"Evento {event_id} removido do painel {DASHBOARDS[slug]['title']}",
+        area=current_role(),
+        resource=DASHBOARDS[slug]["file"],
+    )
+    return jsonify({"ok": True})
+
+# === FIM DOS EVENTOS DOS DASHBOARDS ===
+
 @app.route("/api/corrections/<slug>", methods=["GET"])
 def listar_correcoes(slug: str):
     denial = correction_api_guard(slug)
