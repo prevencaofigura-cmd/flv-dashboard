@@ -25,7 +25,7 @@
       <h1>Comparativo Mensal entre Lojas</h1>
       <div class="subtitle">Acompanhe a evolução mensal de venda, perda em reais e percentual de perda das três lojas em FLV, Açougue e Padaria.</div>
     </div>
-    <div class="updated">Última geração: 09/12/2026 11:15:43</div>
+    <div class="updated">Última geração: 11/12/2026 17:33:12</div>
   </header>
 
   <section class="controls" aria-label="Filtros do comparativo">
@@ -34,8 +34,8 @@
   </section>
 
   <section class="kpis">
-    <div class="kpi"><div class="kpi-label">Venda acumulada — 12 meses</div><div class="kpi-value" id="kpi-venda">—</div><div class="kpi-note">Soma das vendas das três lojas no período exibido</div></div>
-    <div class="kpi"><div class="kpi-label">Perda acumulada — 12 meses</div><div class="kpi-value" id="kpi-perda">—</div><div class="kpi-note">Quebra + desvio + devolução monetários identificados</div></div>
+    <div class="kpi"><div class="kpi-label">Venda acumulada — ano corrente</div><div class="kpi-value" id="kpi-venda">—</div><div class="kpi-note">Soma das vendas das três lojas no período exibido</div></div>
+    <div class="kpi"><div class="kpi-label">Perda acumulada — ano corrente</div><div class="kpi-value" id="kpi-perda">—</div><div class="kpi-note">Quebra + desvio + devolução monetários identificados</div></div>
     <div class="kpi"><div class="kpi-label">Perda percentual consolidada</div><div class="kpi-value" id="kpi-percentual">—</div><div class="kpi-note">Perda acumulada ÷ (venda + perda acumuladas)</div></div>
   </section>
 
@@ -51,7 +51,7 @@
         </div>
       </div>
       <div class="month-options" id="opcoes-meses"></div>
-      <div class="month-filter-note">Marque um ou mais meses. A seleção afeta somente o gráfico 01; o gráfico 02 continua exibindo todo o histórico de 12 meses.</div>
+      <div class="month-filter-note">Marque um ou mais meses. A seleção afeta somente o gráfico 01; o gráfico 02 exibe janeiro até o mês atual.</div>
     </div>
     <div id="grafico-valores" class="chart"></div>
     <div id="empty-valores" class="empty">Selecione ao menos um mês para exibir a comparação.</div>
@@ -64,7 +64,7 @@
     <div id="empty-percentual" class="empty">Não há dados para o setor selecionado.</div>
   </section>
 
-  <footer class="foot">Supermercado Figura • Comparativo gerado a partir dos CSVs existentes nas pastas Dados\Loja 1, Dados\Loja 2 e Dados\Loja 3. Colunas quantitativas como KG, QT e UN não são utilizadas como valores em reais. Meses sem arquivos aparecem no eixo, mas ficam sem ponto no gráfico.</footer>
+<footer class="foot">Supermercado Figura • Comparativo gerado a partir dos CSVs existentes nas pastas Dados\Loja 1, Dados\Loja 2 e Dados\Loja 3. Colunas quantitativas como KG, QT e UN não são utilizadas como valores em reais. Meses sem arquivos aparecem no eixo, mas ficam sem ponto no gráfico.</footer>
 </main>
 <script>
 const DADOS = {"FLV":{"1":[{"loja":"Loja 1","venda":41478.75,"perda":6124.14,"percentual":12.8651,"arquivos":4},{"loja":"Loja 2","venda":15995.31,"perda":3742.91,"percentual":18.9628,"arquivos":4},{"loja":"Loja 3","venda":199025.39,"perda":15526.3,"percentual":7.2366,"arquivos":4}],"2":[{"loja":"Loja 1","venda":40425.19,"perda":3547.54,"percentual":8.0676,"arquivos":4},{"loja":"Loja 2","venda":15495.89,"perda":2292.62,"percentual":12.8882,"arquivos":4},{"loja":"Loja 3","venda":100859.29,"perda":8365.87,"percentual":7.6593,"arquivos":4}],"3":[{"loja":"Loja 1","venda":43432.54,"perda":3240.98,"percentual":6.9439,"arquivos":4},{"loja":"Loja 2","venda":16723.46,"perda":2664.09,"percentual":13.7412,"arquivos":4},{"loja":"Loja 3","venda":118154.21,"perda":7217.22,"percentual":5.7567,"arquivos":4}],"4":[{"loja":"Loja 1","venda":51319.39,"perda":4393.14,"percentual":7.8854,"arquivos":4},{"loja":"Loja 2","venda":17572.8,"perda":2279.28,"percentual":11.4813,"arquivos":4},{"loja":"Loja 3","venda":122400.25,"perda":5131.57,"percentual":4.0238,"arquivos":4}],"5":[{"loja":"Loja 1","venda":55601.98,"perda":10860.49,"percentual":16.3408,"arquivos":4},{"loja":"Loja 2","venda":17657.18,"perda":1896.69,"percentual":9.6998,"arquivos":4},{"loja":"Loja 3","venda":126973.37,"perda":8334.52,"percentual":6.1597,"arquivos":4}],"6":[{"loja":"Loja 1","venda":46959.32,"perda":3893.01,"percentual":7.6555,"arquivos":4},{"loja":"Loja 2","venda":14685.36,"perda":2079.5,"percentual":12.4039,"arquivos":4},{"loja":"Loja 3","venda":118230.83,"perda":3659.16,"percentual":3.002,"arquivos":4}],"7":[{"loja":"Loja 1","venda":46647.18,"perda":3891.35,"percentual":7.6998,"arquivos":4},{"loja":"Loja 2","venda":15467.83,"perda":1840.07,"percentual":10.6314,"arquivos":4},{"loja":"Loja 3","venda":120620.55,"perda":3312.12,"percentual":2.6725,"arquivos":4}],"8":[{"loja":"Loja 1","venda":46999.92,"perda":4043.83,"percentual":7.9223,"arquivos":4},{"loja":"Loja 2","venda":15093.38,"perda":1517.71,"percentual":9.1367,"arquivos":4},{"loja":"Loja 3","venda":123536.32,"perda":3895.96,"percentual":3.0573,"arquivos":4}],"9":[{"loja":"Loja 1","venda":49984.81,"perda":4332.25,"percentual":7.9759,"arquivos":4},{"loja":"Loja 2","venda":16913.43,"perda":1819.31,"percentual":9.7119,"arquivos":4},{"loja":"Loja 3","venda":134994.99,"perda":4101.86,"percentual":2.9489,"arquivos":4}],"10":[{"loja":"Loja 1","venda":50192.76,"perda":4353.52,"percentual":7.9813,"arquivos":4},{"loja":"Loja 2","venda":18663.73,"perda":1986.24,"percentual":9.6186,"arquivos":4},{"loja":"Loja 3","venda":157578.52,"perda":5673.7,"percentual":3.4754,"arquivos":4}],"11":[{"loja":"Loja 1","venda":49917.84,"perda":3952.75,"percentual":7.3375,"arquivos":4},{"loja":"Loja 2","venda":18063.33,"perda":2781.88,"percentual":13.3454,"arquivos":4},{"loja":"Loja 3","venda":146891.53,"perda":7590.65,"percentual":4.9136,"arquivos":4}],"12":[{"loja":"Loja 1","venda":10334.26,"perda":1268.57,"percentual":10.9333,"arquivos":1},{"loja":"Loja 2","venda":4511.45,"perda":505.06,"percentual":10.068,"arquivos":1},{"loja":"Loja 3","venda":34104.67,"perda":1447.05,"percentual":4.0703,"arquivos":1}]},"Açougue":{"1":[{"loja":"Loja 1","venda":205352.39,"perda":6117.22,"percentual":2.8927,"arquivos":4},{"loja":"Loja 2","venda":58575.04,"perda":6501.99,"percentual":9.9912,"arquivos":4},{"loja":"Loja 3","venda":281754.41,"perda":11740.97,"percentual":4.0004,"arquivos":4}],"2":[{"loja":"Loja 1","venda":193591.23,"perda":11181.2,"percentual":5.4603,"arquivos":4},{"loja":"Loja 2","venda":53273.13,"perda":1605.18,"percentual":2.925,"arquivos":4},{"loja":"Loja 3","venda":270528.81,"perda":13822.67,"percentual":4.8611,"arquivos":4}],"3":[{"loja":"Loja 1","venda":213160.84,"perda":6551.28,"percentual":2.9818,"arquivos":4},{"loja":"Loja 2","venda":55509.57,"perda":2791.6,"percentual":4.7882,"arquivos":4},{"loja":"Loja 3","venda":289773.3,"perda":11985.75,"percentual":3.972,"arquivos":4}],"4":[{"loja":"Loja 1","venda":242305.3,"perda":6197.82,"percentual":2.4941,"arquivos":4},{"loja":"Loja 2","venda":63722.21,"perda":576.68,"percentual":0.8969,"arquivos":4},{"loja":"Loja 3","venda":345054.9,"perda":11324.45,"percentual":3.1776,"arquivos":4}],"5":[{"loja":"Loja 1","venda":229299.41,"perda":2733.2,"percentual":1.1779,"arquivos":4},{"loja":"Loja 2","venda":64021.69,"perda":7407.3,"percentual":10.3702,"arquivos":4},{"loja":"Loja 3","venda":336300.7,"perda":8435.66,"percentual":2.447,"arquivos":4}],"6":[{"loja":"Loja 1","venda":212421.52,"perda":10606.77,"percentual":4.7558,"arquivos":4},{"loja":"Loja 2","venda":56377.85,"perda":2501.75,"percentual":4.2489,"arquivos":4},{"loja":"Loja 3","venda":328653.45,"perda":16412.81,"percentual":4.7564,"arquivos":4}],"7":[{"loja":"Loja 1","venda":226017.42,"perda":18866.73,"percentual":7.7043,"arquivos":4},{"loja":"Loja 2","venda":55103.56,"perda":3591.98,"percentual":6.1197,"arquivos":4},{"loja":"Loja 3","venda":355002.89,"perda":16187.34,"percentual":4.3609,"arquivos":4}],"8":[{"loja":"Loja 1","venda":253464.28,"perda":15097.13,"percentual":5.6215,"arquivos":4},{"loja":"Loja 2","venda":56292.59,"perda":9636.93,"percentual":14.617,"arquivos":4},{"loja":"Loja 3","venda":380455.01,"perda":34773.57,"percentual":8.3746,"arquivos":4}],"9":[{"loja":"Loja 1","venda":219887.66,"perda":21890.23,"percentual":9.0539,"arquivos":4},{"loja":"Loja 2","venda":54511.57,"perda":3973.21,"percentual":6.7936,"arquivos":4},{"loja":"Loja 3","venda":368132.96,"perda":41898.52,"percentual":10.2184,"arquivos":4}],"10":[{"loja":"Loja 1","venda":250597.61,"perda":28892.33,"percentual":10.3375,"arquivos":4},{"loja":"Loja 2","venda":61451.99,"perda":11985.67,"percentual":16.3209,"arquivos":4},{"loja":"Loja 3","venda":425219.79,"perda":15794.34,"percentual":3.5814,"arquivos":4}],"11":[{"loja":"Loja 1","venda":243424.82,"perda":19187.6,"percentual":7.3064,"arquivos":4},{"loja":"Loja 2","venda":64817.9,"perda":6764.54,"percentual":9.45,"arquivos":4},{"loja":"Loja 3","venda":320154.95,"perda":82206.07,"percentual":20.4309,"arquivos":4}],"12":[{"loja":"Loja 1","venda":52042.61,"perda":2251.95,"percentual":4.1477,"arquivos":1},{"loja":"Loja 2","venda":14442.66,"perda":2130.95,"percentual":12.8575,"arquivos":1},{"loja":"Loja 3","venda":93275.18,"perda":4743.04,"percentual":4.8389,"arquivos":1}]},"Padaria":{"1":[{"loja":"Loja 1","venda":123740.59,"perda":2479.79,"percentual":1.9647,"arquivos":4},{"loja":"Loja 2","venda":27976.24,"perda":4477.55,"percentual":13.7967,"arquivos":4},{"loja":"Loja 3","venda":153538.22,"perda":4457.46,"percentual":2.8213,"arquivos":4}],"2":[{"loja":"Loja 1","venda":106665.84,"perda":1804.01,"percentual":1.6631,"arquivos":4},{"loja":"Loja 2","venda":20766.2,"perda":892.43,"percentual":4.1204,"arquivos":4},{"loja":"Loja 3","venda":142732.52,"perda":2396.01,"percentual":1.651,"arquivos":4}],"3":[{"loja":"Loja 1","venda":124274.71,"perda":2712.34,"percentual":2.1359,"arquivos":4},{"loja":"Loja 2","venda":19851.83,"perda":1102.32,"percentual":5.2606,"arquivos":4},{"loja":"Loja 3","venda":170411.06,"perda":2170.94,"percentual":1.2579,"arquivos":4}],"4":[{"loja":"Loja 1","venda":134413.6,"perda":3018.86,"percentual":2.1966,"arquivos":4},{"loja":"Loja 2","venda":21446.43,"perda":878.6,"percentual":3.9355,"arquivos":4},{"loja":"Loja 3","venda":172484.91,"perda":2634.06,"percentual":1.5042,"arquivos":4}],"5":[{"loja":"Loja 1","venda":151485.42,"perda":1930.44,"percentual":1.2583,"arquivos":4},{"loja":"Loja 2","venda":22503.68,"perda":1258.76,"percentual":5.2973,"arquivos":4},{"loja":"Loja 3","venda":196768.77,"perda":2956.49,"percentual":1.4803,"arquivos":4}],"6":[{"loja":"Loja 1","venda":132886.56,"perda":1606.23,"percentual":1.1943,"arquivos":4},{"loja":"Loja 2","venda":21145.62,"perda":682.3,"percentual":3.1258,"arquivos":4},{"loja":"Loja 3","venda":194466.64,"perda":2477.04,"percentual":1.2577,"arquivos":4}],"7":[{"loja":"Loja 1","venda":134239.73,"perda":2029.58,"percentual":1.4894,"arquivos":4},{"loja":"Loja 2","venda":20787.9,"perda":528.76,"percentual":2.4805,"arquivos":4},{"loja":"Loja 3","venda":197295.86,"perda":1685.95,"percentual":0.8473,"arquivos":4}],"8":[{"loja":"Loja 1","venda":140603.06,"perda":1710.15,"percentual":1.2017,"arquivos":4},{"loja":"Loja 2","venda":19722.49,"perda":535.46,"percentual":2.6432,"arquivos":4},{"loja":"Loja 3","venda":189161.37,"perda":2057.85,"percentual":1.0762,"arquivos":4}],"9":[{"loja":"Loja 1","venda":119421.25,"perda":1492.83,"percentual":1.2346,"arquivos":4},{"loja":"Loja 2","venda":23092.12,"perda":406.0,"percentual":1.7278,"arquivos":4},{"loja":"Loja 3","venda":194891.49,"perda":1914.32,"percentual":0.9727,"arquivos":4}],"10":[{"loja":"Loja 1","venda":141880.91,"perda":1518.54,"percentual":1.059,"arquivos":4},{"loja":"Loja 2","venda":24574.49,"perda":626.97,"percentual":2.4878,"arquivos":4},{"loja":"Loja 3","venda":211759.95,"perda":2497.97,"percentual":1.1659,"arquivos":4}],"11":[{"loja":"Loja 1","venda":122798.08,"perda":1641.63,"percentual":1.3192,"arquivos":4},{"loja":"Loja 2","venda":21900.76,"perda":584.37,"percentual":2.5989,"arquivos":4},{"loja":"Loja 3","venda":144495.74,"perda":1069.2,"percentual":0.7345,"arquivos":4}],"12":[{"loja":"Loja 1","venda":30296.56,"perda":253.59,"percentual":0.8301,"arquivos":1},{"loja":"Loja 2","venda":5771.83,"perda":113.54,"percentual":1.9292,"arquivos":1},{"loja":"Loja 3","venda":43435.6,"perda":552.61,"percentual":1.2563,"arquivos":1}]}};
@@ -118,14 +118,9 @@ function obterMesesSelecionados(){
 // Usa sempre 12 posições. A janela termina no mês mais recente encontrado
 // para o setor e percorre os meses em ordem cronológica, inclusive na virada do ano.
 function obterMesesHistorico(setor){
-  const disponiveis = Object.keys(DADOS[setor] || {})
-    .map(Number)
-    .filter(m => Number.isInteger(m) && m >= 1 && m <= 12);
-  const ultimoMes = disponiveis.length
-    ? Math.max(...disponiveis)
-    : (new Date().getMonth() + 1);
-  const primeiroMes = (ultimoMes % 12) + 1;
-  return Array.from({length:12}, (_, i) => ((primeiroMes - 1 + i) % 12) + 1);
+  // Mostra sempre janeiro até o mês atual do ano corrente, sem rotação de 12 meses.
+  const mesAtual = new Date().getMonth() + 1;
+  return Array.from({length: mesAtual}, (_, indice) => indice + 1);
 }
 
 function obterRegistro(mes, loja){
@@ -141,6 +136,8 @@ function popularSetores(){
     setorSelect.appendChild(op);
   });
 }
+
+
 
 function atualizar(){
   const setor = setorSelect.value;
@@ -173,7 +170,7 @@ function atualizar(){
   const primeiroMes = rotulosMeses[0];
   const ultimoMes = rotulosMeses[rotulosMeses.length - 1];
   document.getElementById("periodo-historico").textContent =
-    `Histórico de 12 meses: ${primeiroMes} a ${ultimoMes} • meses sem dados permanecem no eixo.`;
+    `Período do ano: ${primeiroMes} a ${ultimoMes} • meses sem dados permanecem no eixo.`;
 
   // GRÁFICO 01 — usa somente os meses marcados no filtro.
   const registrosSelecionados = LOJAS.flatMap(loja =>
@@ -350,6 +347,414 @@ botaoLimparMeses.addEventListener("click",()=>{
   atualizar();
 });
 atualizar();
+</script>
+<script>
+/* SF_COMPARATIVO_INTERATIVO_V1 */
+(function () {
+  'use strict';
+  const SLUG = 'comparativo-mensal';
+  const API = '/api/corrections/' + SLUG;
+  const EVENT_API = '/api/events/' + SLUG;
+  const CHART_DEFS = [
+    {id: 'grafico-valores', label: 'Gráfico 01 — Venda e perda em R$'},
+    {id: 'grafico-percentual', label: 'Gráfico 02 — Percentual de perda'}
+  ];
+  const charts = CHART_DEFS.map(function (item) {
+    return Object.assign({}, item, {gd: null, ready: false, clickAttached: false, trendLinks: [], baseCount: 0, originalHovermode: 'closest'});
+  });
+  let csrfToken = '';
+  let savedCorrections = [];
+  let savedEvents = [];
+  let correctionUnlocked = false;
+  let eventUnlocked = false;
+  let correctionMode = false;
+  let eventSelectionMode = false;
+  let correctionViewEnabled = true;
+  let trendsVisible = true;
+  let selectedPoint = null;
+  let selectedEventPoint = null;
+  const drafts = new Map();
+  const originalY = new Map();
+  const originalText = new Map();
+  const originalCustomdata = new Map();
+  const $ = function (id) { return document.getElementById(id); };
+  const esc = function (value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]);
+    });
+  };
+  const activeSector = function () { return ($('setor') && $('setor').value) || ''; };
+  const tracesOf = function (chart) { return chart.gd && Array.isArray(chart.gd.data) ? chart.gd.data : []; };
+  const isTrendTrace = function (trace) { return !!(trace && trace.meta && trace.meta.sf_trend); };
+  const isEditableTrace = function (trace) {
+    return !!trace && !isTrendTrace(trace) && !(trace.meta && trace.meta.sf_event_marker) &&
+      ['scatter', 'scattergl', 'bar'].includes(trace.type) && trace.orientation !== 'h' &&
+      trace.x && trace.y && typeof trace.x.length === 'number' && trace.x.length > 0 &&
+      typeof trace.y.length === 'number' && trace.x.length === trace.y.length && !!trace.name;
+  };
+  const traceKey = function (chart, trace) {
+    return [chart.id, activeSector(), trace.name || ''].join('::');
+  };
+  const makeKey = function (trace, point) { return trace + '||' + String(point); };
+  const pointLabel = function (value) { return String(value == null ? '' : value).replace(/<br\s*\/?\s*>/gi, ' ').trim(); };
+  const fmt = function (value, maximum) {
+    return Number(value).toLocaleString('pt-BR', {maximumFractionDigits: maximum == null ? 2 : maximum});
+  };
+  const money = function (value) {
+    return Number(value).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+  };
+  function showCorrectionStatus(message, error) {
+    const el = $('sf-cmp-correction-status'); if (!el) return;
+    el.textContent = message; el.style.color = error ? '#ff9b9b' : '#8ef0c4';
+  }
+  function showEventStatus(message, error) {
+    const el = $('sf-cmp-event-status'); if (!el) return;
+    el.textContent = message; el.style.color = error ? '#ff9b9b' : '#ffd166';
+    if (eventSelectionMode && $('sf-cmp-event-hint-text')) $('sf-cmp-event-hint-text').textContent = message;
+  }
+  async function apiRequest(url, options) {
+    const opts = Object.assign({credentials:'same-origin'}, options || {});
+    opts.headers = Object.assign({'Content-Type':'application/json'}, opts.headers || {});
+    if (csrfToken && opts.method && opts.method !== 'GET') opts.headers['X-CSRF-Token'] = csrfToken;
+    const response = await fetch(url, opts);
+    let data = {};
+    try { data = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(data.error || ('Falha na comunicação com o servidor (' + response.status + ').'));
+    if (data.csrf_token) csrfToken = data.csrf_token;
+    return data;
+  }
+  function formatCorrectedValue(trace, value) {
+    const name = String(trace.name || '').toLowerCase();
+    if (name.includes('venda') || name.includes('perda')) return money(value);
+    if (name.includes('percentual') || name.includes('%')) return fmt(value, 2) + '%';
+    if (name.includes('dias')) return String(Math.floor(Number(value) + 0.5)) + ' dias';
+    return fmt(value, 2);
+  }
+  function formatCorrectedText(trace, value) {
+    const name = String(trace.name || '').toLowerCase();
+    if (name.includes('venda') || name.includes('perda')) return money(value);
+    if (name.includes('percentual') || name.includes('%')) return fmt(value, 2) + '%';
+    if (name.includes('dias')) return String(Math.floor(Number(value) + 0.5)) + ' dias';
+    return fmt(value, 2);
+  }
+  function captureOriginals(chart) {
+    const traces = tracesOf(chart);
+    chart.baseCount = traces.length;
+    traces.forEach(function (trace) {
+      if (!isEditableTrace(trace)) return;
+      const key = traceKey(chart, trace);
+      originalY.set(key, Array.from(trace.y, function (v) { return v == null ? NaN : Number(v); }));
+      if (trace.text && typeof trace.text.length === 'number' && trace.text.length === trace.y.length) originalText.set(key, Array.from(trace.text));
+      if (trace.customdata && typeof trace.customdata.length === 'number' && trace.customdata.length === trace.y.length) originalCustomdata.set(key, Array.from(trace.customdata));
+    });
+  }
+  function trendValuesFor(trace) {
+    const xs = Array.from(trace.x || []), ys = Array.from(trace.y || []), points = [];
+    for (let i = 0; i < Math.min(xs.length, ys.length); i++) {
+      const raw = ys[i];
+      // Valores nulos/vazios representam meses sem informação, não valor zero.
+      if (raw === null || raw === undefined || raw === "") continue;
+      const value = Number(raw);
+      if (Number.isFinite(value)) points.push({index:i, value:value});
+    }
+    if (points.length < 2) return null;
+    const meanX = points.reduce((sum,p)=>sum+p.index,0) / points.length;
+    const meanY = points.reduce((sum,p)=>sum+p.value,0) / points.length;
+    let numerator=0, denominator=0;
+    points.forEach(function (p) { numerator += (p.index-meanX)*(p.value-meanY); denominator += (p.index-meanX)*(p.index-meanX); });
+    if (!denominator) return null;
+    const slope = numerator / denominator, intercept = meanY - slope * meanX;
+    return xs.map(function (_, index) { return intercept + slope * index; });
+  }
+  function trendColor(trace) {
+    let color = (trace.line && trace.line.color) || (trace.marker && trace.marker.color) || '#ffd166';
+    if (Array.isArray(color)) color = color[0];
+    return typeof color === 'string' ? color : '#ffd166';
+  }
+  async function addTrendLines(chart) {
+    const base = tracesOf(chart).slice(0, chart.baseCount), additions = [], links = [];
+    base.forEach(function (trace, sourceIndex) {
+      if (!isEditableTrace(trace)) return;
+      const values = trendValuesFor(trace); if (!values) return;
+      const trendIndex = chart.baseCount + additions.length;
+      additions.push({type:'scatter', mode:'lines', x:Array.from(trace.x), y:values,
+        xaxis:trace.xaxis || 'x', yaxis:trace.yaxis || 'y',
+        name:'Tendência — ' + String(trace.name || 'Série'),
+        legendgroup:'sf-cmp-trend-' + chart.id + '-' + sourceIndex,
+        showlegend:true, hoverinfo:'skip', connectgaps:true, visible:trendsVisible,
+        line:{color:trendColor(trace), width:2.6, dash:'dash'},
+        meta:{sf_trend:true, sf_trend_source:String(trace.name || ''), sf_trend_source_index:sourceIndex}});
+      links.push({sourceIndex:sourceIndex, trendIndex:trendIndex});
+    });
+    chart.trendLinks = links;
+    if (additions.length) await Plotly.addTraces(chart.gd, additions);
+  }
+  async function recalculateTrendLines(chart) {
+    if (!chart.gd || !chart.trendLinks.length) return;
+    const tasks=[];
+    chart.trendLinks.forEach(function (link) {
+      const source=tracesOf(chart)[link.sourceIndex]; if (!source) return;
+      const values=trendValuesFor(source); if (!values) return;
+      tasks.push(Plotly.restyle(chart.gd,{y:[values]},[link.trendIndex]));
+    });
+    if (tasks.length) await Promise.all(tasks);
+  }
+  function activeRecords() {
+    const map = new Map();
+    savedCorrections.forEach(function (item) { map.set(makeKey(item.trace_key,item.point_key),item); });
+    drafts.forEach(function (item,key) { map.set(key,item); });
+    return Array.from(map.values());
+  }
+  async function rebuildAnnotations(chart, records) {
+    const layout=chart.gd.layout || {};
+    const existing=Array.from(layout.annotations || []).filter(a => !(a && a.name && String(a.name).startsWith('sf-cmp-correction-')));
+    const annotations=[];
+    records.forEach(function (record, idx) {
+      if (!record.note) return;
+      const traceIndex=tracesOf(chart).slice(0,chart.baseCount).findIndex(t=>isEditableTrace(t) && traceKey(chart,t)===record.trace_key);
+      if (traceIndex<0) return;
+      const trace=tracesOf(chart)[traceIndex];
+      const pointIndex=Array.from(trace.x).findIndex(x=>String(x)===String(record.point_key));
+      if (pointIndex<0) return;
+      let yValue=Number(trace.y[pointIndex]);
+      if (record.corrected_value !== null && record.corrected_value !== undefined && correctionViewEnabled) yValue=Number(record.corrected_value);
+      if (!Number.isFinite(yValue)) return;
+      annotations.push({name:'sf-cmp-correction-'+String(record.id||idx)+'-'+chart.id,
+        x:trace.x[pointIndex],y:yValue,xref:trace.xaxis||'x',yref:trace.yaxis||'y',
+        text:'📝 '+esc(record.note).slice(0,260),showarrow:true,arrowhead:2,ax:0,ay:-38,
+        bgcolor:'rgba(12,27,43,.94)',bordercolor:'#00d68f',borderwidth:1,borderpad:5,
+        font:{size:10,color:'#fff'},align:'left'});
+    });
+    await Plotly.relayout(chart.gd,{annotations:existing.concat(annotations)});
+  }
+  async function rebuildChart(chart) {
+    if (!chart.gd || !chart.gd._fullLayout) return;
+    const records=correctionViewEnabled ? activeRecords() : [];
+    const tasks=[];
+    tracesOf(chart).slice(0,chart.baseCount).forEach(function (trace,index) {
+      if (!isEditableTrace(trace)) return;
+      const key=traceKey(chart,trace), baseline=originalY.get(key) || Array.from(trace.y,Number);
+      const values=Array.from(baseline,Number);
+      records.forEach(function (record) {
+        if (record.trace_key!==key || record.corrected_value===null || record.corrected_value===undefined) return;
+        const pointIndex=Array.from(trace.x).findIndex(x=>String(x)===String(record.point_key));
+        if (pointIndex>=0) values[pointIndex]=Number(record.corrected_value);
+      });
+      const update={y:[values]};
+      const baseText=originalText.get(key);
+      if (baseText && baseText.length===values.length) {
+        const nextText=Array.from(baseText);
+        values.forEach(function (v,i) { if (Number(v)!==Number(baseline[i])) nextText[i]=formatCorrectedText(trace,v); });
+        update.text=[nextText];
+      }
+      const baseCustom=originalCustomdata.get(key);
+      if (baseCustom && baseCustom.length===values.length) {
+        const nextCustom=Array.from(baseCustom);
+        values.forEach(function (v,i) { if (Number(v)!==Number(baseline[i])) nextCustom[i]=formatCorrectedValue(trace,v); });
+        update.customdata=[nextCustom];
+      }
+      tasks.push(Plotly.restyle(chart.gd,update,[index]));
+    });
+    if (tasks.length) await Promise.all(tasks);
+    await rebuildAnnotations(chart,records);
+    await recalculateTrendLines(chart);
+  }
+  async function rebuildAllCharts() { await Promise.all(charts.map(rebuildChart)); }
+  async function rebuildEventMarkers(chart) {
+    if (!chart.gd || !chart.gd._fullLayout) return;
+    const layout=chart.gd.layout || {};
+    const shapes=Array.from(layout.shapes||[]).filter(s=>!(s&&s.name&&String(s.name).startsWith('sf-cmp-event-line-')));
+    const annotations=Array.from(layout.annotations||[]).filter(a=>!(a&&a.name&&String(a.name).startsWith('sf-cmp-event-label-')));
+    const lines=[],labels=[],slots=new Map();
+    savedEvents.forEach(function(item){
+      const targets=Array.isArray(item.targets)?item.targets:[]; if(!targets.includes(chart.id)) return;
+      let point=null;
+      for (const trace of tracesOf(chart).slice(0,chart.baseCount)) {
+        if(!isEditableTrace(trace)) continue;
+        const idx=Array.from(trace.x).findIndex(x=>String(x)===String(item.x_value));
+        if(idx>=0){point={x:trace.x[idx],xaxis:trace.xaxis||'x',yaxis:trace.yaxis||'y'};break;}
+      }
+      if(!point) return;
+      const slotKey=String(point.x),slot=slots.get(slotKey)||0;slots.set(slotKey,slot+1);
+      const y=Math.max(.16,Math.min(.84,.5+((slot%5)-2)*.13));
+      const key=String(item.id)+'-'+chart.id;
+      lines.push({type:'line',name:'sf-cmp-event-line-'+key,xref:point.xaxis,yref:(point.yaxis||'y')+' domain',x0:point.x,x1:point.x,y0:0,y1:1,layer:'above',line:{color:'#ffd166',width:2,dash:'dot'}});
+      labels.push({name:'sf-cmp-event-label-'+key,xref:point.xaxis,yref:(point.yaxis||'y')+' domain',x:point.x,y:y,
+        text:'<b>'+esc(item.title)+'</b>',showarrow:false,xanchor:'center',yanchor:'middle',align:'center',
+        bgcolor:'rgba(16,27,42,.96)',bordercolor:'#ffd166',borderwidth:1,borderpad:6,font:{size:10,color:'#ffd166'},captureevents:true});
+    });
+    await Plotly.relayout(chart.gd,{shapes:shapes.concat(lines),annotations:annotations.concat(labels)});
+  }
+  async function rebuildAllEventMarkers(){await Promise.all(charts.map(rebuildEventMarkers));}
+  function updateCorrectionViewButtons(){
+    if(!$('sf-cmp-with-correction')) return;
+    $('sf-cmp-with-correction').style.background=correctionViewEnabled?'#087d59':'#263142';
+    $('sf-cmp-with-correction').style.color=correctionViewEnabled?'#fff':'#cbd6e2';
+    $('sf-cmp-without-correction').style.background=correctionViewEnabled?'#263142':'#315779';
+    $('sf-cmp-without-correction').style.color=correctionViewEnabled?'#cbd6e2':'#fff';
+  }
+  function renderDrafts(){
+    const el=$('sf-cmp-draft-list'); if(!el) return;
+    if(!drafts.size){el.textContent='Nenhuma alteração temporária.';return;}
+    el.innerHTML=Array.from(drafts.values()).map(item=>'<div style="padding:7px 0;border-bottom:1px solid #304258"><b>'+esc(item.graph_label)+' — '+esc(item.series_name)+'</b><br>'+esc(item.x_label)+' • '+(item.corrected_value==null?'somente observação':'novo valor: '+esc(item.corrected_value))+(item.note?'<br>'+esc(item.note).slice(0,130):'')+'</div>').join('');
+  }
+  function renderSaved(){
+    const el=$('sf-cmp-saved-list'); if(!el) return;
+    if(!savedCorrections.length){el.textContent='Nenhuma correção permanente salva.';return;}
+    el.innerHTML=savedCorrections.map(item=>'<div style="padding:8px 0;border-bottom:1px solid #304258"><b>'+esc(item.series_name)+'</b> • '+esc(item.x_label)+(item.corrected_value==null?'':'<br><span style="color:#8ef0c4">Valor corrigido: '+esc(item.corrected_value)+'</span>')+(item.note?'<br>'+esc(item.note).slice(0,150):'')+'<br><button type="button" data-cmp-delete="'+Number(item.id)+'" style="margin-top:6px;background:#642929;color:white;border:1px solid #c55;border-radius:6px;padding:5px 8px">Excluir (senha)</button></div>').join('');
+    el.querySelectorAll('[data-cmp-delete]').forEach(button=>button.addEventListener('click',async function(){
+      const password=$('sf-cmp-correction-password').value;if(!password){showCorrectionStatus('Informe a senha para excluir.',true);return;}
+      if(!window.confirm('Excluir esta correção compartilhada para todos os usuários?'))return;
+      try{await apiRequest(API+'/'+Number(button.dataset.cmpDelete),{method:'DELETE',body:JSON.stringify({password:password})});$('sf-cmp-correction-password').value='';await loadCorrections();showCorrectionStatus('Correção excluída para todos os usuários.',false);}catch(error){showCorrectionStatus(error.message,true);}
+    }));
+  }
+  async function loadCorrections(){
+    try{const data=await apiRequest(API,{method:'GET'});savedCorrections=Array.isArray(data.corrections)?data.corrections:[];renderSaved();await rebuildAllCharts();}
+    catch(error){if($('sf-cmp-saved-list'))$('sf-cmp-saved-list').textContent='Não foi possível carregar. Abra o dashboard pelo Portal.';showCorrectionStatus(error.message,true);}
+  }
+  function chartForId(id){return charts.find(c=>c.id===id)||null;}
+  function resolvePoint(chart,point){
+    const trace=tracesOf(chart)[Number(point.curveNumber)];if(!isEditableTrace(trace))return null;
+    let index=Number.isInteger(Number(point.pointNumber))?Number(point.pointNumber):Number(point.pointIndex);
+    const xs=Array.from(trace.x||[]);
+    if(index<0||index>=xs.length||(point.x!=null&&String(xs[index])!==String(point.x))) index=point.x==null?-1:xs.findIndex(x=>String(x)===String(point.x));
+    if(index<0)return null;const y=Number(trace.y[index]);if(!Number.isFinite(y))return null;
+    return {chart:chart,trace:trace,traceIndex:Number(point.curveNumber),pointIndex:index,xValue:xs[index],yValue:y,trace_key:traceKey(chart,trace)};
+  }
+  function selectCorrectionPoint(resolved){
+    const key=resolved.trace_key,pointKey=String(resolved.xValue),existing=drafts.get(makeKey(key,pointKey))||savedCorrections.find(item=>item.trace_key===key&&item.point_key===pointKey);
+    const baseline=originalY.get(key)||Array.from(resolved.trace.y,Number);
+    selectedPoint={trace_key:key,point_key:pointKey,series_name:String(resolved.trace.name||''),x_label:pointLabel(resolved.xValue),original_value:existing&&existing.original_value!=null?Number(existing.original_value):Number(baseline[resolved.pointIndex]),corrected_value:existing?existing.corrected_value:null,graph_label:resolved.chart.label};
+    $('sf-cmp-selected-point').innerHTML='<b>'+esc(resolved.chart.label)+'</b><br>'+esc(resolved.trace.name)+'<br>Mês: '+esc(selectedPoint.x_label)+'<br>Valor exibido: '+esc(fmt(resolved.yValue,3));
+    $('sf-cmp-new-note').value=existing?(existing.note||''):'';$('sf-cmp-new-value').value='';$('sf-cmp-new-value').disabled=!correctionUnlocked;
+    showCorrectionStatus('Ponto selecionado. Inclua uma observação ou libere a edição do valor.',false);
+  }
+  function handlePlotClick(chart,event){
+    if(!event||!Array.isArray(event.points)||!event.points.length)return;
+    let resolved=null;for(let i=0;i<event.points.length;i++){resolved=resolvePoint(chart,event.points[i]);if(resolved)break;}
+    if(!resolved){if(eventSelectionMode)showEventStatus('Clique diretamente em uma linha, marcador ou barra.',true);else if(correctionMode)showCorrectionStatus('Não identifiquei o ponto selecionado.',true);return;}
+    if(eventSelectionMode){
+      selectedEventPoint={x_value:String(resolved.xValue),x_label:pointLabel(resolved.xValue),y_value:resolved.yValue,series_name:String(resolved.trace.name||''),source_graph:resolved.chart.label};
+      eventSelectionMode=false;$('sf-cmp-event-hint').style.display='none';
+      $('sf-cmp-event-selected').innerHTML='<b>'+esc(selectedEventPoint.source_graph)+' — '+esc(selectedEventPoint.series_name)+'</b><br>Mês: '+esc(selectedEventPoint.x_label)+'<br>Valor: '+esc(fmt(selectedEventPoint.y_value,3));
+      $('sf-cmp-event-panel').style.display='block';syncHovermode();showEventStatus('Ponto selecionado. Escolha os gráficos e salve o evento com a senha.',false);return;
+    }
+    if(correctionMode)selectCorrectionPoint(resolved);
+  }
+  function renderEvents(){
+    const el=$('sf-cmp-event-list');if(!el)return;
+    if(!savedEvents.length){el.textContent='Nenhum evento compartilhado neste dashboard.';return;}
+    const labels=Object.fromEntries(charts.map(c=>[c.id,c.label]));
+    el.innerHTML=savedEvents.map(item=>'<div style="padding:8px 0;border-bottom:1px solid #304258"><b style="color:#ffd166">'+esc(item.title)+'</b><br>'+esc(item.x_label)+'<br><span style="font-size:11px;color:#aabbd0">Exibição: '+esc((Array.isArray(item.targets)?item.targets:[]).map(id=>labels[id]||id).join(', ')||'nenhum gráfico')+'</span><br><button type="button" data-cmp-event-delete="'+Number(item.id)+'" style="margin-top:6px;background:#642929;color:white;border:1px solid #c55;border-radius:6px;padding:5px 8px">Excluir evento (senha)</button></div>').join('');
+    el.querySelectorAll('[data-cmp-event-delete]').forEach(button=>button.addEventListener('click',async function(){
+      const password=$('sf-cmp-event-password').value;if(!password){showEventStatus('Informe a senha para excluir o evento.',true);return;}
+      if(!window.confirm('Excluir este evento compartilhado para todos os usuários?'))return;
+      try{await apiRequest(EVENT_API+'/'+Number(button.dataset.cmpEventDelete),{method:'DELETE',body:JSON.stringify({password:password})});$('sf-cmp-event-password').value='';setEventUnlocked(false);await loadEvents();showEventStatus('Evento excluído para todos os usuários.',false);}catch(error){showEventStatus(error.message,true);}
+    }));
+  }
+  async function loadEvents(){
+    try{const data=await apiRequest(EVENT_API,{method:'GET'});savedEvents=Array.isArray(data.events)?data.events:[];renderEvents();await rebuildAllEventMarkers();}
+    catch(error){if($('sf-cmp-event-list'))$('sf-cmp-event-list').textContent='Não foi possível carregar. Abra o dashboard pelo Portal.';showEventStatus(error.message,true);}
+  }
+  function setEventUnlocked(value){eventUnlocked=!!value;$('sf-cmp-event-select').disabled=!eventUnlocked;$('sf-cmp-event-select').style.opacity=eventUnlocked?'1':'.55';$('sf-cmp-event-unlock-status').textContent=eventUnlocked?'Senha confirmada. Seleção liberada nesta sessão.':'Marcação bloqueada até confirmar a senha.';}
+  function stopEventSelection(){eventSelectionMode=false;$('sf-cmp-event-hint').style.display='none';syncHovermode();}
+  function syncHovermode(){charts.forEach(c=>{if(c.gd&&c.gd._fullLayout){try{Plotly.relayout(c.gd,{hovermode:(correctionMode||eventSelectionMode)?'closest':c.originalHovermode});}catch(_){}}});}
+
+  // Barra flutuante recolhida por padrão, com seta lateral para restaurar.
+  const toolbar=document.createElement('div');toolbar.id='sf-cmp-toolbar';toolbar.style.cssText='position:fixed;left:10px;top:42%;transform:translateY(-50%);z-index:2147483000;display:none;flex-direction:column;gap:6px;width:164px;max-width:48vw;padding:7px;border-radius:10px;background:rgba(8,16,28,.96);border:1px solid rgba(160,190,220,.48);backdrop-filter:blur(7px);box-shadow:0 5px 24px rgba(0,0,0,.42)';
+  const hideToolbar=document.createElement('button');hideToolbar.type='button';hideToolbar.textContent='‹  Ocultar botões';hideToolbar.style.cssText='background:#253447;color:#dce8f5;border:1px solid #596b80;border-radius:7px;padding:6px;font-size:10px;font-weight:700;cursor:pointer';
+  const showToolbar=document.createElement('button');showToolbar.type='button';showToolbar.textContent='›';showToolbar.title='Mostrar novamente os botões';showToolbar.style.cssText='display:flex;position:fixed;left:0;top:42%;transform:translateY(-50%);z-index:2147483001;width:32px;height:72px;align-items:center;justify-content:center;background:rgba(8,16,28,.98);color:white;border:1px solid rgba(160,190,220,.78);border-left:0;border-radius:0 9px 9px 0;box-shadow:0 4px 18px rgba(0,0,0,.55);font:700 27px Arial;cursor:pointer';
+  hideToolbar.addEventListener('click',()=>{toolbar.style.display='none';showToolbar.style.display='flex';});showToolbar.addEventListener('click',()=>{toolbar.style.display='flex';showToolbar.style.display='none';});toolbar.appendChild(hideToolbar);
+  const trendButton=document.createElement('button');trendButton.type='button';trendButton.textContent='Ocultar linhas de tendência';trendButton.style.cssText='background:#192d3c;color:white;border:1px solid #36cfc9;border-radius:7px;padding:8px 6px;font-size:10px;font-weight:700;cursor:pointer';
+  trendButton.addEventListener('click',async()=>{trendsVisible=!trendsVisible;const tasks=charts.map(c=>{const ids=c.trendLinks.map(x=>x.trendIndex);return ids.length?Plotly.restyle(c.gd,{visible:trendsVisible},ids):Promise.resolve();});try{await Promise.all(tasks);}catch(e){console.error(e);}trendButton.textContent=trendsVisible?'Ocultar linhas de tendência':'Mostrar linhas de tendência';});toolbar.appendChild(trendButton);
+  const correctionButton=document.createElement('button');correctionButton.type='button';correctionButton.textContent='Ativar Modo de Correção';correctionButton.style.cssText='background:#124131;color:white;border:1px solid #00d68f;border-radius:7px;padding:8px 6px;font-size:11px;font-weight:700;cursor:pointer';toolbar.appendChild(correctionButton);
+  const viewGroup=document.createElement('div');viewGroup.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:8px;background:#07101b;border:1px solid #7896b4';
+  const withButton=document.createElement('button');withButton.id='sf-cmp-with-correction';withButton.type='button';withButton.textContent='Com correção';
+  const withoutButton=document.createElement('button');withoutButton.id='sf-cmp-without-correction';withoutButton.type='button';withoutButton.textContent='Sem correção';
+  [withButton,withoutButton].forEach(b=>b.style.cssText='padding:7px 3px;border-radius:6px;font-size:9px;font-weight:700;cursor:pointer;background:#263142;color:#cbd6e2;border:1px solid #52657a');viewGroup.appendChild(withButton);viewGroup.appendChild(withoutButton);toolbar.appendChild(viewGroup);
+  withButton.addEventListener('click',()=>{correctionViewEnabled=true;updateCorrectionViewButtons();rebuildAllCharts();});withoutButton.addEventListener('click',()=>{correctionViewEnabled=false;updateCorrectionViewButtons();rebuildAllCharts();});
+  const eventsButton=document.createElement('button');eventsButton.type='button';eventsButton.textContent='Eventos';eventsButton.style.cssText='background:#5d4214;color:#fff4d6;border:1px solid #ffc34b;border-radius:7px;padding:8px 6px;font-size:11px;font-weight:700;cursor:pointer';toolbar.appendChild(eventsButton);document.body.appendChild(toolbar);document.body.appendChild(showToolbar);
+
+  const correctionPanel=document.createElement('section');correctionPanel.id='sf-cmp-correction-panel';correctionPanel.style.cssText='display:none;position:fixed;z-index:100001;top:18px;right:18px;width:min(390px,calc(100vw - 32px));max-height:88vh;overflow:auto;background:#101b2a;color:#edf6ff;border:1px solid #00d68f;border-radius:14px;box-shadow:0 12px 42px rgba(0,0,0,.55);padding:15px;font:13px Arial,sans-serif;box-sizing:border-box';
+  correctionPanel.innerHTML=`<div id="sf-cmp-correction-drag" style="display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:move;padding-bottom:9px;border-bottom:1px solid #294438"><b style="font-size:16px;color:#8ef0c4">MODO DE CORREÇÃO — COMPARATIVO MENSAL</b><button id="sf-cmp-close-correction" type="button">Fechar</button></div>
+  <p style="color:#aabbd0;line-height:1.45">Clique em uma barra ou linha para selecionar o ponto. As alterações salvas ficam compartilhadas com os usuários do portal. As alterações permanentes e exclusões exigem senha.</p>
+  <div id="sf-cmp-selected-point" style="padding:9px;background:#17283b;border-radius:8px;margin-bottom:10px">Nenhum ponto selecionado.</div>
+  <label>Senha para liberar alteração de valores</label><div style="display:flex;gap:6px;margin-top:5px"><input id="sf-cmp-correction-password" type="password" placeholder="Senha" style="min-width:0;flex:1"><button id="sf-cmp-unlock-value" type="button">Liberar</button></div>
+  <div id="sf-cmp-unlock-status" style="font-size:11px;color:#aabbd0;margin:6px 0">Edição de valores bloqueada.</div>
+  <label>Novo valor (opcional)</label><input id="sf-cmp-new-value" type="number" step="any" disabled placeholder="Liberar com senha para editar" style="width:100%;margin:5px 0 10px">
+  <label>Observação deste ponto</label><textarea id="sf-cmp-new-note" rows="3" maxlength="1200" placeholder="Descreva a conferência ou ajuste" style="width:100%;margin-top:5px;resize:vertical"></textarea>
+  <button id="sf-cmp-apply-draft" type="button" style="width:100%;margin-top:9px;background:#126b70;color:white;padding:9px;border:0;border-radius:7px;font-weight:bold">Aplicar temporariamente</button>
+  <div style="margin-top:13px;border-top:1px solid #304258;padding-top:10px"><b>Alterações temporárias</b><div id="sf-cmp-draft-list" style="margin-top:6px;color:#aabbd0">Nenhuma alteração temporária.</div><button id="sf-cmp-save-drafts" type="button" style="width:100%;margin-top:8px;background:#167b50;color:white;padding:9px;border:1px solid #2dcc8a;border-radius:7px;font-weight:bold">Salvar definitivamente (senha)</button><button id="sf-cmp-discard-drafts" type="button" style="width:100%;margin-top:6px;background:#34455b;color:white;padding:8px;border:1px solid #667b95;border-radius:7px">Descartar temporárias</button></div>
+  <div style="margin-top:13px;border-top:1px solid #304258;padding-top:10px"><b>Correções compartilhadas</b><div id="sf-cmp-saved-list" style="margin-top:6px;color:#aabbd0">Carregando...</div><button id="sf-cmp-restore-all" type="button" style="width:100%;margin-top:8px;background:#6f2525;color:white;padding:8px;border:1px solid #d95c5c;border-radius:7px">Restaurar dados originais (excluir todas)</button></div>
+  <div id="sf-cmp-correction-status" style="margin-top:10px;min-height:18px;color:#8ef0c4"></div>`;document.body.appendChild(correctionPanel);
+
+  const eventPanel=document.createElement('section');eventPanel.id='sf-cmp-event-panel';eventPanel.style.cssText='display:none;position:fixed;z-index:100002;top:18px;right:18px;width:min(410px,calc(100vw - 32px));max-height:88vh;overflow:auto;background:#101b2a;color:#edf6ff;border:1px solid #ffc34b;border-radius:14px;box-shadow:0 12px 42px rgba(0,0,0,.55);padding:15px;font:13px Arial,sans-serif;box-sizing:border-box';
+  const targetsHTML=charts.map(c=>'<label style="display:flex;gap:8px;align-items:center;margin:7px 0;color:#e7f0fa"><input type="checkbox" data-cmp-event-target="'+esc(c.id)+'" checked> '+esc(c.label)+'</label>').join('');
+  eventPanel.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:9px;border-bottom:1px solid rgba(255,195,75,.25)"><b style="font-size:16px;color:#ffd166">EVENTOS — COMPARATIVO MENSAL</b><button id="sf-cmp-close-events" type="button">Fechar</button></div>
+  <p style="color:#aabbd0;line-height:1.45">Informe a senha, libere a seleção e clique em uma barra ou linha. O evento será marcado nos gráficos selecionados que tenham o mês escolhido.</p>
+  <label>Senha para marcar, salvar ou excluir evento</label><input id="sf-cmp-event-password" type="password" placeholder="Senha" style="width:100%;margin:5px 0">
+  <button id="sf-cmp-event-unlock" type="button" style="width:100%;background:#7a571c;color:white;border:1px solid #ffc34b;padding:9px;border-radius:7px;font-weight:bold">Liberar marcação com senha</button>
+  <div id="sf-cmp-event-unlock-status" style="font-size:11px;color:#aabbd0;margin:6px 0">Marcação bloqueada até confirmar a senha.</div>
+  <button id="sf-cmp-event-select" type="button" disabled style="width:100%;background:#30445a;color:white;padding:9px;border:1px solid #6b8198;border-radius:7px;opacity:.55">Selecionar ponto em qualquer gráfico</button>
+  <div id="sf-cmp-event-selected" style="padding:9px;background:#17283b;border-radius:7px;margin-top:8px">Nenhum ponto selecionado.</div>
+  <label style="display:block;margin-top:10px">Nome / descrição do evento</label><input id="sf-cmp-event-title" type="text" maxlength="120" placeholder="Ex.: alteração de equipe, manutenção, promoção" style="width:100%;margin:5px 0">
+  <details open style="margin-top:9px"><summary style="cursor:pointer;color:#ffd166;font-weight:bold">Gráficos onde o evento será exibido</summary><div style="padding:7px 9px;background:#0d1725;border-radius:7px;margin-top:7px"><div style="display:flex;gap:7px;margin-bottom:8px"><button id="sf-cmp-event-all" type="button">Marcar todos</button><button id="sf-cmp-event-none" type="button">Desmarcar todos</button></div>${targetsHTML}</div></details>
+  <button id="sf-cmp-event-save" type="button" style="width:100%;margin-top:10px;background:#9a6b18;color:white;border:1px solid #ffd166;padding:10px;border-radius:7px;font-weight:bold">Salvar evento (senha)</button>
+  <div style="margin-top:13px;border-top:1px solid #304258;padding-top:10px"><b>Eventos compartilhados</b><div id="sf-cmp-event-list" style="margin-top:6px;color:#aabbd0">Carregando eventos...</div></div><div id="sf-cmp-event-status" style="margin-top:10px;min-height:18px;color:#ffd166"></div>`;document.body.appendChild(eventPanel);
+  const eventHint=document.createElement('div');eventHint.id='sf-cmp-event-hint';eventHint.style.cssText='display:none;position:fixed;z-index:100003;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);align-items:center;gap:12px;padding:10px 14px;background:rgba(16,27,42,.97);color:#fff4d6;border:1px solid #ffc34b;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.38);font:600 13px Arial,sans-serif';eventHint.innerHTML='<span id="sf-cmp-event-hint-text">Seleção ativa: clique em uma barra ou linha.</span><button id="sf-cmp-event-cancel" type="button">Cancelar</button>';document.body.appendChild(eventHint);
+
+  correctionButton.addEventListener('click',()=>{correctionMode=!correctionMode;if(correctionMode){stopEventSelection();eventPanel.style.display='none';}correctionPanel.style.display=correctionMode?'block':'none';correctionButton.textContent=correctionMode?'Fechar Modo de Correção':'Ativar Modo de Correção';syncHovermode();});
+  $('sf-cmp-close-correction').addEventListener('click',()=>{correctionMode=false;correctionPanel.style.display='none';correctionButton.textContent='Ativar Modo de Correção';syncHovermode();});
+  eventsButton.addEventListener('click',()=>{const open=eventPanel.style.display!=='block';if(open){correctionMode=false;correctionPanel.style.display='none';correctionButton.textContent='Ativar Modo de Correção';}else stopEventSelection();eventPanel.style.display=open?'block':'none';syncHovermode();});
+  $('sf-cmp-close-events').addEventListener('click',()=>{stopEventSelection();eventPanel.style.display='none';});
+  $('sf-cmp-event-all').addEventListener('click',()=>eventPanel.querySelectorAll('[data-cmp-event-target]').forEach(el=>el.checked=true));
+  $('sf-cmp-event-none').addEventListener('click',()=>eventPanel.querySelectorAll('[data-cmp-event-target]').forEach(el=>el.checked=false));
+  $('sf-cmp-unlock-value').addEventListener('click',async()=>{const password=$('sf-cmp-correction-password').value;if(!password){showCorrectionStatus('Informe a senha para liberar a edição.',true);return;}try{await apiRequest(API+'/verify',{method:'POST',body:JSON.stringify({password:password})});correctionUnlocked=true;$('sf-cmp-new-value').disabled=false;$('sf-cmp-unlock-status').textContent='Edição de valores liberada temporariamente.';showCorrectionStatus('Senha confirmada. Você pode alterar valores temporariamente.',false);}catch(error){correctionUnlocked=false;$('sf-cmp-new-value').disabled=true;showCorrectionStatus(error.message,true);}});
+  $('sf-cmp-apply-draft').addEventListener('click',()=>{if(!selectedPoint){showCorrectionStatus('Primeiro selecione um ponto do gráfico.',true);return;}const note=$('sf-cmp-new-note').value.trim(),typed=$('sf-cmp-new-value').value.trim();let corrected=selectedPoint.corrected_value;if(typed!==''){if(!correctionUnlocked){showCorrectionStatus('A alteração de valor exige liberar a edição com senha.',true);return;}const parsed=Number(typed);if(!Number.isFinite(parsed)){showCorrectionStatus('Informe um valor numérico válido.',true);return;}corrected=parsed;}if(corrected==null&&!note){showCorrectionStatus('Informe um novo valor ou uma observação.',true);return;}const record={trace_key:selectedPoint.trace_key,point_key:selectedPoint.point_key,series_name:selectedPoint.series_name,x_label:selectedPoint.x_label,original_value:selectedPoint.original_value,corrected_value:corrected,note:note,graph_label:selectedPoint.graph_label};drafts.set(makeKey(record.trace_key,record.point_key),record);renderDrafts();rebuildAllCharts();$('sf-cmp-new-value').value='';showCorrectionStatus('Alteração aplicada somente nesta visualização. Para compartilhar, salve com senha.',false);});
+  $('sf-cmp-discard-drafts').addEventListener('click',()=>{if(!drafts.size){showCorrectionStatus('Não há alterações temporárias.',true);return;}if(!window.confirm('Descartar todas as alterações temporárias desta visualização?'))return;drafts.clear();renderDrafts();rebuildAllCharts();showCorrectionStatus('Alterações temporárias descartadas.',false);});
+  $('sf-cmp-save-drafts').addEventListener('click',async()=>{if(!drafts.size){showCorrectionStatus('Não há alterações temporárias para salvar.',true);return;}const password=$('sf-cmp-correction-password').value;if(!password){showCorrectionStatus('Informe a senha para salvar definitivamente.',true);return;}try{const corrections=Array.from(drafts.values()).map(item=>{const copy=Object.assign({},item);delete copy.graph_label;return copy;});await apiRequest(API,{method:'POST',body:JSON.stringify({password:password,corrections:corrections})});drafts.clear();$('sf-cmp-correction-password').value='';correctionUnlocked=false;$('sf-cmp-new-value').disabled=true;$('sf-cmp-unlock-status').textContent='Edição de valores bloqueada.';renderDrafts();await loadCorrections();showCorrectionStatus('Correções salvas e compartilhadas com todos os usuários.',false);}catch(error){showCorrectionStatus(error.message,true);}});
+  $('sf-cmp-restore-all').addEventListener('click',async()=>{const password=$('sf-cmp-correction-password').value;if(!password){showCorrectionStatus('Informe a senha para restaurar os dados.',true);return;}if(!window.confirm('Isso excluirá todas as correções permanentes deste Comparativo Mensal para todos os usuários. Continuar?'))return;try{const result=await apiRequest(API,{method:'DELETE',body:JSON.stringify({password:password})});drafts.clear();savedCorrections=[];renderDrafts();renderSaved();await rebuildAllCharts();$('sf-cmp-correction-password').value='';correctionUnlocked=false;$('sf-cmp-new-value').disabled=true;showCorrectionStatus('Dados originais restaurados. Correções removidas: '+result.deleted,false);}catch(error){showCorrectionStatus(error.message,true);}});
+  $('sf-cmp-event-unlock').addEventListener('click',async()=>{const password=$('sf-cmp-event-password').value;if(!password){showEventStatus('Informe a senha para liberar a marcação.',true);return;}try{await apiRequest(API+'/verify',{method:'POST',body:JSON.stringify({password:password})});setEventUnlocked(true);showEventStatus('Senha confirmada. Clique em um ponto de qualquer gráfico.',false);}catch(error){setEventUnlocked(false);showEventStatus(error.message,true);}});
+  $('sf-cmp-event-select').addEventListener('click',()=>{if(!eventUnlocked){showEventStatus('Libere a marcação com senha antes de selecionar.',true);return;}selectedEventPoint=null;eventSelectionMode=true;eventPanel.style.display='none';eventHint.style.display='flex';$('sf-cmp-event-selected').textContent='Nenhum ponto selecionado.';$('sf-cmp-event-hint-text').textContent='Seleção ativa: clique em uma barra ou linha de qualquer gráfico.';syncHovermode();});
+  $('sf-cmp-event-cancel').addEventListener('click',()=>{stopEventSelection();eventPanel.style.display='block';showEventStatus('Seleção cancelada.',false);});
+  $('sf-cmp-event-save').addEventListener('click',async()=>{if(!eventUnlocked){showEventStatus('A marcação exige liberação prévia com senha.',true);return;}if(!selectedEventPoint){showEventStatus('Primeiro selecione um ponto em qualquer gráfico.',true);return;}const password=$('sf-cmp-event-password').value,title=$('sf-cmp-event-title').value.trim();if(!password){showEventStatus('Informe a senha para salvar.',true);return;}if(!title){showEventStatus('Informe o nome ou descrição do evento.',true);return;}const targets=Array.from(eventPanel.querySelectorAll('[data-cmp-event-target]:checked')).map(input=>input.getAttribute('data-cmp-event-target'));if(!targets.length){showEventStatus('Marque ao menos um gráfico para exibir o evento.',true);return;}try{await apiRequest(EVENT_API,{method:'POST',body:JSON.stringify({password:password,title:title,x_value:selectedEventPoint.x_value,x_label:selectedEventPoint.x_label,y_value:selectedEventPoint.y_value,series_name:selectedEventPoint.series_name,targets:targets})});$('sf-cmp-event-password').value='';$('sf-cmp-event-title').value='';$('sf-cmp-event-selected').textContent='Nenhum ponto selecionado.';selectedEventPoint=null;stopEventSelection();setEventUnlocked(false);await loadEvents();showEventStatus('Evento salvo e compartilhado com os usuários do Comparativo Mensal.',false);}catch(error){showEventStatus(error.message,true);}});
+
+  // Arrastar painel de correção pelo cabeçalho.
+  (function(){const handle=$('sf-cmp-correction-drag');let dragging=false,sx=0,sy=0,left=0,top=0;handle.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;dragging=true;const r=correctionPanel.getBoundingClientRect();sx=e.clientX;sy=e.clientY;left=r.left;top=r.top;handle.setPointerCapture(e.pointerId);});handle.addEventListener('pointermove',function(e){if(!dragging)return;const maxL=Math.max(0,window.innerWidth-correctionPanel.offsetWidth),maxT=Math.max(0,window.innerHeight-60);correctionPanel.style.left=Math.min(maxL,Math.max(0,left+e.clientX-sx))+'px';correctionPanel.style.right='auto';correctionPanel.style.top=Math.min(maxT,Math.max(0,top+e.clientY-sy))+'px';});handle.addEventListener('pointerup',()=>dragging=false);handle.addEventListener('pointercancel',()=>dragging=false);})();
+
+  async function afterReact(chart){
+    chart.gd=$(chart.id);if(!chart.gd||!chart.gd._fullLayout||!chart.gd.data||!chart.gd.data.length){chart.ready=false;return;}
+    chart.originalHovermode=(chart.gd._fullLayout&&chart.gd._fullLayout.hovermode)||(chart.gd.layout&&chart.gd.layout.hovermode)||'closest';
+    chart.trendLinks=[];captureOriginals(chart);
+    if(!chart.clickAttached){chart.gd.on('plotly_click',event=>handlePlotClick(chart,event));chart.clickAttached=true;}
+    await addTrendLines(chart);
+    await rebuildChart(chart);
+    await rebuildEventMarkers(chart);
+    chart.ready=true;
+  }
+  // Intercepta futuras chamadas de Plotly.react feitas pelos filtros do dashboard.
+  // Assim, tendências, correções e eventos são reaplicados sempre que o setor ou os meses mudarem.
+  if(!Plotly.__sfComparativoReactWrapped){
+    const originalReact=Plotly.react;
+    Plotly.react=function(gdOrId,data,layout,config){
+      const id=typeof gdOrId==='string'?gdOrId:(gdOrId&&gdOrId.id);
+      const result=originalReact.apply(this,arguments);
+      const chart=chartForId(id);
+      if(!chart)return result;
+      return Promise.resolve(result).then(async function(){try{await afterReact(chart);}catch(error){console.error('Falha ao reaplicar recursos no '+chart.id,error);}return chart.gd;});
+    };
+    Plotly.__sfComparativoReactWrapped=true;
+    const originalPurge=Plotly.purge;
+    Plotly.purge=function(gdOrId){const id=typeof gdOrId==='string'?gdOrId:(gdOrId&&gdOrId.id);const result=originalPurge.apply(this,arguments);const chart=chartForId(id);if(chart){chart.ready=false;chart.gd=null;chart.trendLinks=[];chart.clickAttached=false;}return result;};
+  }
+  async function initializeExisting(){
+    for(const chart of charts){chart.gd=$(chart.id);if(chart.gd&&chart.gd._fullLayout&&!chart.ready){try{await afterReact(chart);}catch(error){console.error(error);}}}
+    if(charts.some(c=>c.ready)&&!window.__sfCmpDataLoaded){window.__sfCmpDataLoaded=true;await loadCorrections();await loadEvents();console.info('Correções, eventos e tendências do Comparativo Mensal inicializados.');}
+    if(!charts.some(c=>c.ready))window.setTimeout(initializeExisting,180);
+  }
+  window.setTimeout(initializeExisting,0);
+})();
+
 </script>
 </body>
 </html>
