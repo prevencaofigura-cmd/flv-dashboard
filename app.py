@@ -197,7 +197,7 @@ GERENCIA_SLUGS = {
 ADMIN_SLUGS = set(DASHBOARDS)
 
 # Inicialmente habilitado somente no Açougue Loja 1.
-CORRECTION_ENABLED_SLUGS = {'acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante'}
+CORRECTION_ENABLED_SLUGS = {'acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante'}
 
 LOGIN_FAILURES: dict[tuple[str, str], tuple[int, float]] = {}
 MAX_LOGIN_FAILURES = 5
@@ -1018,6 +1018,10 @@ def salvar_evento_dashboard(slug: str):
             'gt-saldo',
             'gt-saidas'
         }
+    elif slug == "entrada-de-trocas":
+        allowed_targets = {
+            'entrada-trocas-grafico'
+        }
     else:
         allowed_targets = {"graph1", "graph2", "graph3", "graph4"}
     if not isinstance(targets, list):
@@ -1025,7 +1029,7 @@ def salvar_evento_dashboard(slug: str):
     targets = list(dict.fromkeys(str(item) for item in targets))
     if any(item not in allowed_targets for item in targets):
         return jsonify({"error": "Um dos gráficos selecionados é inválido."}), 400
-    if slug not in {'controle-de-estoque', 'gestao-de-troca', 'restaurante'} and "graph1" not in targets:
+    if slug not in {'controle-de-estoque', 'entrada-de-trocas', 'gestao-de-troca', 'restaurante'} and "graph1" not in targets:
         targets.insert(0, "graph1")
     if not title or not x_value or not x_label:
         return jsonify({"error": "Selecione um ponto do primeiro gráfico e informe a descrição do evento."}), 400
