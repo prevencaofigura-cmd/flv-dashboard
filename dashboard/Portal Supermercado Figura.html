@@ -16,7 +16,73 @@
     .hero-logo{display:block;width:100%;height:auto;max-width:172px;object-fit:contain;filter:drop-shadow(0 8px 13px rgba(0,0,0,.2))}
     @media(max-width:650px){.hero-logo-wrap{width:116px}.hero-logo{max-width:116px}}
     @media(max-width:390px){.hero-logo-wrap{width:92px}.hero-logo{max-width:92px}}
-  </style>
+  
+/* POSICIONAMENTO DEFINITIVO DA LOGO FIGURA - INICIO */
+/* A mascote fica ancorada no lado direito do painel principal, sem depender
+   do nome/classe usada pelo bloco de texto no HTML. */
+.hero {
+    position: relative !important;
+    padding-right: 224px !important;
+    min-height: 190px;
+}
+.hero .hero-logo-wrap {
+    position: absolute !important;
+    top: 50% !important;
+    right: 32px !important;
+    transform: translateY(-50%) !important;
+    width: 160px !important;
+    max-width: 160px !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    z-index: 2 !important;
+}
+.hero .hero-logo {
+    display: block !important;
+    width: 100% !important;
+    max-width: 160px !important;
+    height: auto !important;
+    object-fit: contain !important;
+}
+
+/* Em telas menores, preserva a logo à direita e reserva espaço para ela. */
+@media (max-width: 650px) {
+    .hero {
+        padding-right: 132px !important;
+        min-height: 160px;
+    }
+    .hero .hero-logo-wrap {
+        right: 16px !important;
+        width: 100px !important;
+        max-width: 100px !important;
+    }
+    .hero .hero-logo {
+        max-width: 100px !important;
+    }
+}
+@media (max-width: 390px) {
+    .hero {
+        padding-right: 96px !important;
+        min-height: 150px;
+    }
+    .hero .hero-logo-wrap {
+        right: 12px !important;
+        width: 72px !important;
+        max-width: 72px !important;
+    }
+    .hero .hero-logo {
+        max-width: 72px !important;
+    }
+    .hero h1 {
+        font-size: 23px !important;
+    }
+    .hero p {
+        font-size: 12px !important;
+    }
+}
+/* POSICIONAMENTO DEFINITIVO DA LOGO FIGURA - FIM */
+</style>
 </head>
 <body>
   <main class="shell">
