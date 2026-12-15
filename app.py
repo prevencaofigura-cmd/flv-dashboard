@@ -7,6 +7,7 @@ import ipaddress
 import json
 import math
 import os
+import re
 import secrets
 import psycopg
 from psycopg.rows import dict_row
@@ -187,6 +188,27 @@ DASHBOARDS = {
         "description": "Acompanhamento das entradas de trocas e movimentações registradas.",
         "icon": "📥",
     },
+    "rentabilidade-loja-1": {
+        "file": "Rentabilidade Loja 1.html",
+        "title": "Rentabilidade — Loja 1",
+        "category": "RENTABILIDADE",
+        "description": "Acompanhamento semanal do percentual de rentabilidade final por seção.",
+        "icon": "📈",
+    },
+    "rentabilidade-loja-2": {
+        "file": "Rentabilidade Loja 2.html",
+        "title": "Rentabilidade — Loja 2",
+        "category": "RENTABILIDADE",
+        "description": "Acompanhamento semanal do percentual de rentabilidade final por seção.",
+        "icon": "📈",
+    },
+    "rentabilidade-loja-3": {
+        "file": "Rentabilidade Loja 3.html",
+        "title": "Rentabilidade — Loja 3",
+        "category": "RENTABILIDADE",
+        "description": "Acompanhamento semanal do percentual de rentabilidade final por seção.",
+        "icon": "📈",
+    },
 }
 
 GERENCIA_SLUGS = {
@@ -196,8 +218,13 @@ GERENCIA_SLUGS = {
 }
 ADMIN_SLUGS = set(DASHBOARDS)
 
-# Inicialmente habilitado somente no Açougue Loja 1.
-CORRECTION_ENABLED_SLUGS = {'acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante'}
+# Painéis que usam o mesmo mecanismo de correções persistentes e eventos.
+RENTABILIDADE_SLUGS = {
+    "rentabilidade-loja-1",
+    "rentabilidade-loja-2",
+    "rentabilidade-loja-3",
+}
+CORRECTION_ENABLED_SLUGS = {'acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante', *RENTABILIDADE_SLUGS}
 
 LOGIN_FAILURES: dict[tuple[str, str], tuple[int, float]] = {}
 MAX_LOGIN_FAILURES = 5
@@ -1022,14 +1049,30 @@ def salvar_evento_dashboard(slug: str):
         allowed_targets = {
             'entrada-trocas-grafico'
         }
+    elif slug in RENTABILIDADE_SLUGS:
+        # Os dashboards de Rentabilidade têm um gráfico por seção. Aceita IDs
+        # previsíveis para gráficos/seções, sem permitir seletores arbitrários.
+        allowed_targets = set()
     else:
         allowed_targets = {"graph1", "graph2", "graph3", "graph4"}
     if not isinstance(targets, list):
         return jsonify({"error": "Selecione os gráficos nos quais o evento deve aparecer."}), 400
     targets = list(dict.fromkeys(str(item) for item in targets))
-    if any(item not in allowed_targets for item in targets):
+    if slug in RENTABILIDADE_SLUGS:
+        def valid_rentabilidade_target(item: str) -> bool:
+            return bool(re.fullmatch(
+                r"(?:graph|grafico|secao|rentabilidade)[-_]?[a-z0-9][a-z0-9_-]{0,100}",
+                item,
+                flags=re.IGNORECASE,
+            ))
+        invalid_targets = [item for item in targets if not valid_rentabilidade_target(item)]
+    else:
+        invalid_targets = [item for item in targets if item not in allowed_targets]
+    if invalid_targets:
         return jsonify({"error": "Um dos gráficos selecionados é inválido."}), 400
-    if slug not in {'controle-de-estoque', 'entrada-de-trocas', 'gestao-de-troca', 'restaurante'} and "graph1" not in targets:
+    if slug in RENTABILIDADE_SLUGS and not targets:
+        return jsonify({"error": "Selecione ao menos um gráfico de seção para o evento."}), 400
+    if slug not in {'controle-de-estoque', 'entrada-de-trocas', 'gestao-de-troca', 'restaurante', *RENTABILIDADE_SLUGS} and "graph1" not in targets:
         targets.insert(0, "graph1")
     if not title or not x_value or not x_label:
         return jsonify({"error": "Selecione um ponto do primeiro gráfico e informe a descrição do evento."}), 400
