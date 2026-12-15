@@ -209,6 +209,13 @@ DASHBOARDS = {
         "description": "Acompanhamento semanal do percentual de rentabilidade final por seção.",
         "icon": "📈",
     },
+    "rentabilidade-comparativo": {
+        "file": "Rentabilidade Comparativo.html",
+        "title": "RENTABILIDADE",
+        "category": "RENTABILIDADE",
+        "description": "Compare a rentabilidade final de cada seção entre as Lojas 1, 2 e 3, com histórico dos últimos 12 meses.",
+        "icon": "📈",
+    },
 }
 
 GERENCIA_SLUGS = {
@@ -218,12 +225,15 @@ GERENCIA_SLUGS = {
 }
 ADMIN_SLUGS = set(DASHBOARDS)
 
-# Painéis que usam o mesmo mecanismo de correções persistentes e eventos.
-RENTABILIDADE_SLUGS = {
+# Painéis de Rentabilidade: os HTMLs individuais continuam cadastrados e
+# publicados, mas somente o comparativo geral aparece como card na Área Administrativa.
+RENTABILIDADE_LOJA_SLUGS = {
     "rentabilidade-loja-1",
     "rentabilidade-loja-2",
     "rentabilidade-loja-3",
 }
+RENTABILIDADE_COMPARATIVO_SLUG = "rentabilidade-comparativo"
+RENTABILIDADE_SLUGS = RENTABILIDADE_LOJA_SLUGS | {RENTABILIDADE_COMPARATIVO_SLUG}
 CORRECTION_ENABLED_SLUGS = {'acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante', *RENTABILIDADE_SLUGS}
 
 LOGIN_FAILURES: dict[tuple[str, str], tuple[int, float]] = {}
@@ -524,7 +534,9 @@ def render_area(role: str):
     updates = load_dashboard_updates()
     items = []
     for slug, data in DASHBOARDS.items():
-        if slug in slugs:
+        # Mantém os três HTMLs individuais no catálogo e no /health, mas mostra
+        # somente um card: RENTABILIDADE, que abre o comparativo das três lojas.
+        if slug in slugs and slug not in RENTABILIDADE_LOJA_SLUGS:
             items.append(
                 {
                     "slug": slug,
@@ -1075,7 +1087,7 @@ def salvar_evento_dashboard(slug: str):
     if slug not in {'controle-de-estoque', 'entrada-de-trocas', 'gestao-de-troca', 'restaurante', *RENTABILIDADE_SLUGS} and "graph1" not in targets:
         targets.insert(0, "graph1")
     if not title or not x_value or not x_label:
-        return jsonify({"error": "Selecione um ponto do primeiro gráfico e informe a descrição do evento."}), 400
+        return jsonify({"error": "Selecione um ponto de um gráfico e informe a descrição do evento."}), 400
 
     with database_connection() as connection:
         ensure_dashboard_events_table(connection)
@@ -1304,6 +1316,17 @@ def restaurar_correcoes(slug: str):
         resource=DASHBOARDS[slug]["file"],
     )
     return jsonify({"ok": True, "deleted": deleted})
+
+
+@app.route("/rentabilidade")
+def rentabilidade():
+    """Atalho para abrir diretamente o comparativo geral de Rentabilidade."""
+    role = current_role()
+    if role is None:
+        return redirect(url_for("portal"))
+    if role != "administrativa":
+        abort(403)
+    return redirect(url_for("abrir_dashboard", slug=RENTABILIDADE_COMPARATIVO_SLUG))
 
 
 @app.route("/dashboards/<slug>")
