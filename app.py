@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Iterator
 from zoneinfo import ZoneInfo
 
+from presentation import PRESENTATION_TEMPLATE, build_presentation_catalog
+
 from flask import (
     Flask,
     abort,
@@ -259,8 +261,8 @@ AREA_TEMPLATE = r"""<!doctype html>
 <title>{{ area_title }} — Supermercado Figura</title>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#101d30;--line:rgba(180,205,230,.15);--text:#edf4fb;--muted:#9aadc2;--accent:#43d3c2}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1180px,calc(100% - 36px));margin:auto;padding:30px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:10px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;align-items:center}.link,.logout{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:28px 0 14px}.search{width:min(330px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d1a2b;color:var(--text)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c0d0df;background:#0d1a2b;cursor:pointer;font-size:12px}.filter.active{background:var(--accent);border-color:var(--accent);color:#06151b}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-height:190px;display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#122238,#0c192a)}.card:hover{border-color:#43d3c288;transform:translateY(-2px)}.head{display:flex;justify-content:space-between;align-items:center}.icon{font-size:22px}.tag{font-size:10px;color:#91dbd1;background:#43d3c21a;padding:6px 9px;border-radius:99px}.card h2{font-size:16px;margin:18px 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.updated{display:flex;align-items:center;gap:6px;margin-top:12px;color:#91a9bf;font-size:11px;line-height:1.4}.updated .clock{font-size:12px}.card-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:15px}.open,.download{color:#a6e8de;font-size:12px;font-weight:700;text-decoration:none}.download{color:#b9c9db}.empty{display:none;color:var(--muted);padding:24px;text-align:center}.foot{margin-top:28px;color:#71869d;font-size:11px}.monitor-link{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:24px 0 8px;border:1px solid #43d3c255;border-radius:15px;background:linear-gradient(110deg,#123447,#102238);color:var(--text);text-decoration:none}.monitor-link strong{display:block;margin-bottom:5px}.monitor-link span{font-size:12px;color:#a9c0d2;line-height:1.5}.monitor-link .arrow{font-size:22px;color:var(--accent)}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 26px)}.actions{width:100%;justify-content:space-between}.monitor-link{align-items:flex-start}}
-</style></head><body><main class="shell"><header class="top"><div><div class="brand">SUPERMERCADO FIGURA • CENTRAL DE INDICADORES</div><h1>{{ area_title }}</h1><div class="sub">{{ area_description }}</div></div><div class="actions"><a class="link" href="/">Portal inicial</a><form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit">Sair</button></form></div></header>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1180px,calc(100% - 36px));margin:auto;padding:30px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:10px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;align-items:center}.link,.logout,.presentation-link{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.presentation-link{display:inline-flex;align-items:center;gap:7px;border-color:#43d3c288;background:linear-gradient(120deg,#17445a,#123044);color:#dffff9;font-weight:800;box-shadow:0 5px 18px #0002}.presentation-link:hover{border-color:var(--accent);transform:translateY(-1px)}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:28px 0 14px}.search{width:min(330px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d1a2b;color:var(--text)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c0d0df;background:#0d1a2b;cursor:pointer;font-size:12px}.filter.active{background:var(--accent);border-color:var(--accent);color:#06151b}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-height:190px;display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#122238,#0c192a)}.card:hover{border-color:#43d3c288;transform:translateY(-2px)}.head{display:flex;justify-content:space-between;align-items:center}.icon{font-size:22px}.tag{font-size:10px;color:#91dbd1;background:#43d3c21a;padding:6px 9px;border-radius:99px}.card h2{font-size:16px;margin:18px 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.updated{display:flex;align-items:center;gap:6px;margin-top:12px;color:#91a9bf;font-size:11px;line-height:1.4}.updated .clock{font-size:12px}.card-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:15px}.open,.download{color:#a6e8de;font-size:12px;font-weight:700;text-decoration:none}.download{color:#b9c9db}.empty{display:none;color:var(--muted);padding:24px;text-align:center}.foot{margin-top:28px;color:#71869d;font-size:11px}.monitor-link{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:24px 0 8px;border:1px solid #43d3c255;border-radius:15px;background:linear-gradient(110deg,#123447,#102238);color:var(--text);text-decoration:none}.monitor-link strong{display:block;margin-bottom:5px}.monitor-link span{font-size:12px;color:#a9c0d2;line-height:1.5}.monitor-link .arrow{font-size:22px;color:var(--accent)}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 26px)}.actions{width:100%;justify-content:space-between}.monitor-link{align-items:flex-start}}
+</style></head><body><main class="shell"><header class="top"><div><div class="brand">SUPERMERCADO FIGURA • CENTRAL DE INDICADORES</div><h1>{{ area_title }}</h1><div class="sub">{{ area_description }}</div></div><div class="actions">{% if monitoring_enabled %}<a class="presentation-link" href="{{ url_for('apresentacao') }}">▣ &nbsp; APRESENTAÇÃO</a>{% endif %}<a class="link" href="/">Portal inicial</a><form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit">Sair</button></form></div></header>
 {% if monitoring_enabled %}<a class="monitor-link" href="{{ url_for('monitoramento') }}"><div><strong>◷ &nbsp; MONITORAMENTO DE ACESSOS E DOWNLOADS</strong><span>Consulte quem acessou, quais dashboards foram visualizados ou baixados, horários, IPs e localização aproximada quando habilitada.</span></div><span class="arrow">→</span></a>{% endif %}
 <div class="toolbar"><strong>{{ dashboards|length }} dashboards disponíveis</strong><input id="search" class="search" type="search" placeholder="Buscar por painel ou setor" aria-label="Buscar dashboards"></div>
 <div class="filters"><button class="filter active" data-filter="Todos">Todos</button>{% for category in categories %}<button class="filter" data-filter="{{ category }}">{{ category }}</button>{% endfor %}</div>
@@ -353,6 +355,20 @@ def initialize_database() -> None:
         )
         connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_dashboard_corrections_slug ON dashboard_corrections(dashboard_slug)"
+        )
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS saved_presentations (
+                id BIGSERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                slide_ids JSONB NOT NULL,
+                interval_seconds INTEGER NOT NULL DEFAULT 20,
+                mode TEXT NOT NULL DEFAULT 'automatic',
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )"""
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_saved_presentations_updated_at ON saved_presentations(updated_at DESC)"
         )
 
 initialize_database()
@@ -709,6 +725,160 @@ def area(area: str):
         abort(403)
     record_event("acesso", f"Área {area.title()} aberta", area=area)
     return render_area(role)
+
+
+# === MODO APRESENTAÇÃO — EXCLUSIVO DA ÁREA ADMINISTRATIVA ===
+def presentation_api_guard():
+    role = current_role()
+    if role is None:
+        return jsonify({"error": "Sua sessão expirou. Entre novamente pelo Portal."}), 401
+    if role != "administrativa":
+        return jsonify({"error": "O Modo Apresentação está disponível somente na Área Administrativa."}), 403
+    return None
+
+
+def load_saved_presentations() -> list[dict]:
+    with database_connection() as connection:
+        rows = connection.execute(
+            """SELECT id, name, slide_ids, interval_seconds, mode, created_at
+               FROM saved_presentations
+               ORDER BY updated_at DESC, id DESC"""
+        ).fetchall()
+    result = []
+    for row in rows:
+        slide_ids = row.get("slide_ids") or []
+        if isinstance(slide_ids, str):
+            try:
+                slide_ids = json.loads(slide_ids)
+            except json.JSONDecodeError:
+                slide_ids = []
+        if not isinstance(slide_ids, list):
+            slide_ids = []
+        result.append({
+            "id": int(row["id"]),
+            "name": str(row["name"]),
+            "slide_ids": [str(value) for value in slide_ids],
+            "interval_seconds": int(row.get("interval_seconds") or 20),
+            "mode": row.get("mode") if row.get("mode") in {"automatic", "manual"} else "automatic",
+            "created_at": localize_timestamp(row.get("created_at")),
+        })
+    return result
+
+
+@app.route("/administrativa/apresentacao")
+def apresentacao():
+    denial = presentation_api_guard()
+    if denial is not None:
+        if current_role() is None:
+            return redirect(url_for("portal"))
+        abort(403)
+
+    groups = build_presentation_catalog(
+        DASHBOARDS,
+        DASHBOARD_DIR,
+        excluded_slugs=RENTABILIDADE_LOJA_SLUGS,
+    )
+    saved = load_saved_presentations()
+    total_slides = sum(int(group.get("count", 0)) for group in groups)
+    record_event(
+        "acesso",
+        f"Modo Apresentação aberto ({total_slides} gráficos disponíveis)",
+        area="administrativa",
+        resource="Modo Apresentação",
+    )
+    return render_template_string(
+        PRESENTATION_TEMPLATE,
+        groups=groups,
+        total_slides=total_slides,
+        saved_presentations=saved,
+        csrf_token=csrf_value(),
+    )
+
+
+@app.route("/api/presentations", methods=["POST"])
+def api_presentations():
+    denial = presentation_api_guard()
+    if denial is not None:
+        return denial
+    check_csrf()
+    payload = request.get_json(silent=True) or {}
+    name = str(payload.get("name") or "").strip()[:80]
+    slide_ids = payload.get("slide_ids")
+    mode = str(payload.get("mode") or "automatic")
+    try:
+        interval_seconds = int(payload.get("interval_seconds", 20))
+    except (TypeError, ValueError):
+        interval_seconds = 20
+
+    if not name:
+        return jsonify({"error": "Informe um nome para a apresentação."}), 400
+    if mode not in {"automatic", "manual"}:
+        return jsonify({"error": "Modo de apresentação inválido."}), 400
+    if interval_seconds not in {10, 15, 20, 30, 45, 60}:
+        return jsonify({"error": "Escolha um intervalo válido entre 10 e 60 segundos."}), 400
+    if not isinstance(slide_ids, list) or not slide_ids or len(slide_ids) > 500:
+        return jsonify({"error": "Selecione entre 1 e 500 gráficos."}), 400
+    slide_ids = [str(value) for value in slide_ids]
+    if len(set(slide_ids)) != len(slide_ids):
+        return jsonify({"error": "A apresentação contém gráficos repetidos."}), 400
+
+    groups = build_presentation_catalog(
+        DASHBOARDS,
+        DASHBOARD_DIR,
+        excluded_slugs=RENTABILIDADE_LOJA_SLUGS,
+    )
+    valid_ids = {
+        slide.get("id")
+        for group in groups
+        for slide in group.get("slides", [])
+    }
+    if any(slide_id not in valid_ids for slide_id in slide_ids):
+        return jsonify({"error": "A seleção contém um gráfico que não está mais disponível. Atualize a página e tente novamente."}), 400
+
+    with database_connection() as connection:
+        row = connection.execute(
+            """INSERT INTO saved_presentations
+               (name, slide_ids, interval_seconds, mode, created_at, updated_at)
+               VALUES (%s, %s::jsonb, %s, %s, NOW(), NOW())
+               RETURNING id""",
+            (name, json.dumps(slide_ids, ensure_ascii=False), interval_seconds, mode),
+        ).fetchone()
+    record_event(
+        "acesso",
+        f"Apresentação salva: {name}",
+        area="administrativa",
+        resource="Modo Apresentação",
+    )
+    return jsonify({
+        "id": int(row["id"]),
+        "name": name,
+        "slide_ids": slide_ids,
+        "interval_seconds": interval_seconds,
+        "mode": mode,
+    }), 201
+
+
+@app.route("/api/presentations/<int:presentation_id>", methods=["DELETE"])
+def api_delete_presentation(presentation_id: int):
+    denial = presentation_api_guard()
+    if denial is not None:
+        return denial
+    check_csrf()
+    with database_connection() as connection:
+        result = connection.execute(
+            "DELETE FROM saved_presentations WHERE id = %s",
+            (presentation_id,),
+        )
+        deleted = result.rowcount
+    if not deleted:
+        return jsonify({"error": "Apresentação não encontrada."}), 404
+    record_event(
+        "acesso",
+        f"Apresentação salva excluída: {presentation_id}",
+        area="administrativa",
+        resource="Modo Apresentação",
+    )
+    return jsonify({"ok": True})
 
 
 # === MODO DE CORREÇÃO SUPERMERCADO FIGURA ===
