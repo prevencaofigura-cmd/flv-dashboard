@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <title>Portal de Indicadores | Supermercado Figura</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07111f;--panel:#101d30;--border:rgba(180,205,230,.14);--text:#edf4fb;--muted:#9aadc2;--accent:#43d3c2;--blue:#74a8ff;--shadow:0 18px 42px rgba(0,0,0,.22)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),radial-gradient(ellipse at 100% 15%,rgba(39,157,143,.13),transparent 30%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}
+    .shell{width:min(1050px,calc(100% - 36px));margin:0 auto;padding:38px 0 50px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.brand{display:flex;align-items:center;gap:13px}.mark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,rgba(67,211,194,.22),rgba(116,168,255,.2));border:1px solid rgba(116,210,220,.3);font-size:22px}.brand-name{font-weight:800;letter-spacing:.04em}.brand-sub{color:var(--muted);font-size:12px;margin-top:4px}.status{color:#a9e9dd;border:1px solid rgba(67,211,194,.25);background:rgba(67,211,194,.08);border-radius:999px;padding:8px 12px;font-size:12px}
+    .hero{padding:34px 36px;border:1px solid var(--border);border-radius:24px;background:linear-gradient(115deg,rgba(20,36,58,.96),rgba(12,27,45,.9));box-shadow:var(--shadow)}.eyebrow{text-transform:uppercase;color:var(--accent);letter-spacing:.16em;font-size:11px;font-weight:800}h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:12px 0 10px;letter-spacing:-.035em}.hero p{color:var(--muted);margin:0;max-width:700px;line-height:1.65;font-size:15px}.section-title{font-size:18px;font-weight:750;margin:30px 0 15px}.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.area{display:flex;flex-direction:column;min-height:265px;padding:24px;border:1px solid var(--border);border-radius:20px;background:linear-gradient(145deg,rgba(18,34,54,.97),rgba(12,25,42,.97));text-decoration:none;color:var(--text);transition:transform .18s,border-color .18s}.area:hover{transform:translateY(-3px);border-color:rgba(67,211,194,.5)}.area.admin:hover{border-color:rgba(116,168,255,.55)}.area-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.icon{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:rgba(67,211,194,.11);border:1px solid rgba(67,211,194,.2);font-size:23px}.admin .icon{background:rgba(116,168,255,.11);border-color:rgba(116,168,255,.2)}.tag{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:#91dbd1;background:rgba(67,211,194,.08);border:1px solid rgba(67,211,194,.16);border-radius:999px;padding:6px 9px}.admin .tag{color:#b9d0ff;background:rgba(116,168,255,.08);border-color:rgba(116,168,255,.17)}h2{font-size:20px;margin:20px 0 8px}.area p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.includes{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}.includes span{font-size:11px;color:#c7d6e5;padding:6px 9px;border-radius:8px;background:rgba(5,14,25,.42);border:1px solid var(--border)}.enter{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:22px;color:#a6e8de;font-size:13px;font-weight:750}.admin .enter{color:#b9d0ff}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px;color:#71869d;font-size:11px}
+    @media(max-width:650px){.shell{padding-top:22px}.top{margin-bottom:22px}.status{display:none}.hero{padding:25px 22px}.areas{grid-template-columns:1fr}.area{min-height:245px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark">▦</div><div><div class="brand-name">SUPERMERCADO FIGURA</div><div class="brand-sub">Central de gestão e indicadores</div></div></div>
+      <div class="status">● Acesso protegido</div>
+    </header>
+    <section class="hero">
+      <div class="eyebrow">Gestão em um só lugar</div>
+      <h1>Portal de Indicadores</h1>
+      <p>Selecione sua área de acesso para consultar os dashboards autorizados. Cada área possui uma senha própria.</p>
+    </section>
+    <h2 class="section-title">Escolha sua área de acesso</h2>
+    <section class="areas">
+      <a class="area" href="/login/gerencia">
+        <div class="area-head"><div class="icon">▣</div><span class="tag">Acesso gerencial</span></div>
+        <h2>ÁREA GERÊNCIA</h2>
+        <p>Acesso aos indicadores das três lojas para FLV, Açougue, Padaria e Frente de Caixa.</p>
+        <div class="includes"><span>FLV · 3 lojas</span><span>Açougue · 3 lojas</span><span>Padaria · 3 lojas</span><span>Frente de Caixa</span></div>
+        <div class="enter"><span>Acessar com senha</span><span>↗</span></div>
+      </a>
+      <a class="area admin" href="/login/administrativa">
+        <div class="area-head"><div class="icon">▤</div><span class="tag">Acesso completo</span></div>
+        <h2>ÁREA ADMINISTRATIVA</h2>
+        <p>Acesso a todos os dashboards publicados no portal do Supermercado Figura.</p>
+        <div class="includes"><span>Todos os setores</span><span>Todos os dashboards</span><span>12 painéis</span></div>
+        <div class="enter"><span>Acessar com senha</span><span>↗</span></div>
+      </a>
+    </section>
+    <footer class="foot"><span>Supermercado Figura · Portal interno de indicadores</span><span>O acesso aos painéis é protegido por senha.</span></footer>
+  </main>
+</body>
+</html>
