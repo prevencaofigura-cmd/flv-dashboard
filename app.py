@@ -261,9 +261,13 @@ AREA_TEMPLATE = r"""<!doctype html>
 <title>{{ area_title }} — Supermercado Figura</title>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--panel:#101d30;--line:rgba(180,205,230,.15);--text:#edf4fb;--muted:#9aadc2;--accent:#43d3c2}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1180px,calc(100% - 36px));margin:auto;padding:30px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:10px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;align-items:center}.link,.logout,.presentation-link{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.presentation-link{display:inline-flex;align-items:center;gap:7px;border-color:#43d3c288;background:linear-gradient(120deg,#17445a,#123044);color:#dffff9;font-weight:800;box-shadow:0 5px 18px #0002}.presentation-link:hover{border-color:var(--accent);transform:translateY(-1px)}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:28px 0 14px}.search{width:min(330px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d1a2b;color:var(--text)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c0d0df;background:#0d1a2b;cursor:pointer;font-size:12px}.filter.active{background:var(--accent);border-color:var(--accent);color:#06151b}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-height:190px;display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#122238,#0c192a)}.card:hover{border-color:#43d3c288;transform:translateY(-2px)}.head{display:flex;justify-content:space-between;align-items:center}.icon{font-size:22px}.tag{font-size:10px;color:#91dbd1;background:#43d3c21a;padding:6px 9px;border-radius:99px}.card h2{font-size:16px;margin:18px 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.updated{display:flex;align-items:center;gap:6px;margin-top:12px;color:#91a9bf;font-size:11px;line-height:1.4}.updated .clock{font-size:12px}.card-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:15px}.open,.download{color:#a6e8de;font-size:12px;font-weight:700;text-decoration:none}.download{color:#b9c9db}.empty{display:none;color:var(--muted);padding:24px;text-align:center}.foot{margin-top:28px;color:#71869d;font-size:11px}.monitor-link{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:24px 0 8px;border:1px solid #43d3c255;border-radius:15px;background:linear-gradient(110deg,#123447,#102238);color:var(--text);text-decoration:none}.monitor-link strong{display:block;margin-bottom:5px}.monitor-link span{font-size:12px;color:#a9c0d2;line-height:1.5}.monitor-link .arrow{font-size:22px;color:var(--accent)}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 26px)}.actions{width:100%;justify-content:space-between}.monitor-link{align-items:flex-start}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1180px,calc(100% - 36px));margin:auto;padding:30px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}.muted{color:var(--muted)}h1{font-size:clamp(26px,4vw,38px);margin:10px 0}.sub{color:var(--muted);line-height:1.6}.actions{display:flex;gap:10px;align-items:center}.link,.logout,.presentation-link{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px}.logout{cursor:pointer}.presentation-link{display:inline-flex;align-items:center;gap:7px;border-color:#43d3c288;background:linear-gradient(120deg,#17445a,#123044);color:#dffff9;font-weight:800;box-shadow:0 5px 18px #0002}.presentation-link:hover{border-color:var(--accent);transform:translateY(-1px)}.toolbar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:28px 0 14px}.search{width:min(330px,100%);padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#0d1a2b;color:var(--text)}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{border:1px solid var(--line);border-radius:99px;padding:8px 12px;color:#c0d0df;background:#0d1a2b;cursor:pointer;font-size:12px}.filter.active{background:var(--accent);border-color:var(--accent);color:#06151b}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-height:190px;display:flex;flex-direction:column;text-decoration:none;color:var(--text);padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#122238,#0c192a)}.card:hover{border-color:#43d3c288;transform:translateY(-2px)}.head{display:flex;justify-content:space-between;align-items:center}.icon{font-size:22px}.tag{font-size:10px;color:#91dbd1;background:#43d3c21a;padding:6px 9px;border-radius:99px}.card h2{font-size:16px;margin:18px 0 7px}.card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}.updated{display:flex;align-items:center;gap:6px;margin-top:12px;color:#91a9bf;font-size:11px;line-height:1.4}.updated .clock{font-size:12px}.card-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:auto;padding-top:15px}.open,.download{color:#a6e8de;font-size:12px;font-weight:700;text-decoration:none}.download{color:#b9c9db}.empty{display:none;color:var(--muted);padding:24px;text-align:center}.foot{margin-top:28px;color:#71869d;font-size:11px}.monitor-link{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px;margin:24px 0 8px;border:1px solid #43d3c255;border-radius:15px;background:linear-gradient(110deg,#123447,#102238);color:var(--text);text-decoration:none}.monitor-link strong{display:block;margin-bottom:5px}.monitor-link span{font-size:12px;color:#a9c0d2;line-height:1.5}.monitor-link .arrow{font-size:22px;color:var(--accent)}.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.module-card{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 19px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(120deg,#122b40,#101d30);color:var(--text);text-decoration:none}.module-card:hover{border-color:#43d3c288;transform:translateY(-1px)}.module-card strong{display:block;margin-bottom:5px}.module-card span{font-size:12px;color:#a9c0d2;line-height:1.5}.module-card .module-count{font-size:22px;font-weight:800;color:#baf5ed;white-space:nowrap}.module-card.alerts{border-color:#e7a94b55}.module-card.alerts .module-count{color:#ffd28a}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid{grid-template-columns:1fr}.shell{width:calc(100% - 26px)}.actions{width:100%;justify-content:space-between}.monitor-link{align-items:flex-start}}
 </style></head><body><main class="shell"><header class="top"><div><div class="brand">SUPERMERCADO FIGURA • CENTRAL DE INDICADORES</div><h1>{{ area_title }}</h1><div class="sub">{{ area_description }}</div></div><div class="actions">{% if monitoring_enabled %}<a class="presentation-link" href="{{ url_for('apresentacao') }}">▣ &nbsp; APRESENTAÇÃO</a>{% endif %}<a class="link" href="/">Portal inicial</a><form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit">Sair</button></form></div></header>
 {% if monitoring_enabled %}<a class="monitor-link" href="{{ url_for('monitoramento') }}"><div><strong>◷ &nbsp; MONITORAMENTO DE ACESSOS E DOWNLOADS</strong><span>Consulte quem acessou, quais dashboards foram visualizados ou baixados, horários, IPs e localização aproximada quando habilitada.</span></div><span class="arrow">→</span></a>{% endif %}
+<section class="module-grid">
+<a class="module-card alerts" href="{{ url_for('central_alertas') }}"><div><strong>🔔 CENTRAL DE ALERTAS</strong><span>Ocorrências, prioridades, reconhecimento e acompanhamento.</span></div><div class="module-count">{{ alert_stats.open }}</div></a>
+<a class="module-card" href="{{ url_for('planos_de_acao') }}"><div><strong>✓ PLANO DE AÇÃO</strong><span>Responsáveis, prazos, andamento e conclusão das ações.</span></div><div class="module-count">{{ plan_stats.open }}</div></a>
+</section>
 <div class="toolbar"><strong>{{ dashboards|length }} dashboards disponíveis</strong><input id="search" class="search" type="search" placeholder="Buscar por painel ou setor" aria-label="Buscar dashboards"></div>
 <div class="filters"><button class="filter active" data-filter="Todos">Todos</button>{% for category in categories %}<button class="filter" data-filter="{{ category }}">{{ category }}</button>{% endfor %}</div>
 <section id="grid" class="grid">{% for item in dashboards %}<article class="card" data-category="{{ item.category }}" data-title="{{ item.title }} {{ item.category }}"><div class="head"><span class="icon">{{ item.icon }}</span><span class="tag">{{ item.category }}</span></div><h2>{{ item.title }}</h2><p>{{ item.description }}</p><div class="updated"><span class="clock">◷</span><span>Última atualização: {{ item.last_updated }}</span></div><div class="card-actions"><a class="open" href="{{ url_for('abrir_dashboard', slug=item.slug) }}">Abrir dashboard →</a><a class="download" href="{{ url_for('baixar_dashboard', slug=item.slug) }}">Baixar HTML ↓</a></div></article>{% endfor %}</section><div id="empty" class="empty">Nenhum dashboard corresponde à busca.</div><footer class="foot">Supermercado Figura • Área de acesso restrito</footer></main>
@@ -369,6 +373,66 @@ def initialize_database() -> None:
         )
         connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_saved_presentations_updated_at ON saved_presentations(updated_at DESC)"
+        )
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS portal_alerts (
+                id BIGSERIAL PRIMARY KEY,
+                title TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                severity TEXT NOT NULL DEFAULT 'media',
+                status TEXT NOT NULL DEFAULT 'aberto',
+                visibility TEXT NOT NULL DEFAULT 'ambas',
+                store TEXT NOT NULL DEFAULT 'Todas',
+                sector TEXT NOT NULL DEFAULT 'Geral',
+                dashboard_slug TEXT,
+                due_date DATE,
+                requires_action BOOLEAN NOT NULL DEFAULT FALSE,
+                created_by_role TEXT,
+                updated_by_role TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                resolved_at TIMESTAMPTZ
+            )"""
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_portal_alerts_visibility_status ON portal_alerts(visibility, status, created_at DESC)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_portal_alerts_due_date ON portal_alerts(due_date)"
+        )
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS portal_alert_acknowledgements (
+                alert_id BIGINT NOT NULL REFERENCES portal_alerts(id) ON DELETE CASCADE,
+                role TEXT NOT NULL,
+                acknowledged_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                PRIMARY KEY (alert_id, role)
+            )"""
+        )
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS portal_action_plans (
+                id BIGSERIAL PRIMARY KEY,
+                title TEXT NOT NULL,
+                problem TEXT NOT NULL DEFAULT '',
+                action TEXT NOT NULL,
+                owner TEXT NOT NULL DEFAULT '',
+                due_date DATE,
+                priority TEXT NOT NULL DEFAULT 'media',
+                status TEXT NOT NULL DEFAULT 'planejado',
+                visibility TEXT NOT NULL DEFAULT 'ambas',
+                store TEXT NOT NULL DEFAULT 'Todas',
+                sector TEXT NOT NULL DEFAULT 'Geral',
+                dashboard_slug TEXT,
+                related_alert_id BIGINT REFERENCES portal_alerts(id) ON DELETE SET NULL,
+                completion_notes TEXT NOT NULL DEFAULT '',
+                created_by_role TEXT,
+                updated_by_role TEXT,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                completed_at TIMESTAMPTZ
+            )"""
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_portal_action_plans_visibility_status ON portal_action_plans(visibility, status, due_date)"
         )
 
 initialize_database()
@@ -561,6 +625,7 @@ def render_area(role: str):
                 }
             )
     categories = sorted({item["category"] for item in items})
+    alert_stats, plan_stats = management_module_stats(role)
     return render_template_string(
         AREA_TEMPLATE,
         area_title=title,
@@ -568,6 +633,8 @@ def render_area(role: str):
         dashboards=items,
         categories=categories,
         monitoring_enabled=(role == "administrativa"),
+        alert_stats=alert_stats,
+        plan_stats=plan_stats,
         csrf_token=csrf_value(),
     )
 
@@ -725,6 +792,491 @@ def area(area: str):
         abort(403)
     record_event("acesso", f"Área {area.title()} aberta", area=area)
     return render_area(role)
+
+
+
+# === CENTRAL DE ALERTAS E PLANO DE AÇÃO — SUPERMERCADO FIGURA ===
+ALERT_SEVERITIES = {"critica", "alta", "media", "baixa"}
+ALERT_STATUSES = {"aberto", "em_andamento", "resolvido", "arquivado"}
+PLAN_PRIORITIES = {"alta", "media", "baixa"}
+PLAN_STATUSES = {"planejado", "em_andamento", "aguardando", "concluido", "cancelado"}
+MANAGEMENT_SCOPES = {"gerencia", "administrativa", "ambas"}
+MANAGEMENT_STORES = {"Todas", "Loja 1", "Loja 2", "Loja 3"}
+MANAGEMENT_SECTORS = {
+    "Geral", "FLV", "Açougue", "Padaria", "Frente de Caixa", "Estoque",
+    "Trocas", "Restaurante", "Rentabilidade", "Administrativo"
+}
+
+MANAGEMENT_TEMPLATE = r"""<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page_title }} — Supermercado Figura</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d30;--line:rgba(180,205,230,.15);--text:#edf4fb;--muted:#9aadc2;--accent:#43d3c2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 12% 0%,rgba(48,111,150,.22),transparent 36%),var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif}.shell{width:min(1280px,calc(100% - 36px));margin:auto;padding:28px 0 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.brand{font-size:12px;font-weight:800;letter-spacing:.13em;color:var(--accent)}h1{font-size:clamp(26px,4vw,38px);margin:9px 0}.sub{color:var(--muted);line-height:1.55}.actions,.tabs,.inline-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.link,.logout,.tab,.btn{border:1px solid var(--line);border-radius:10px;padding:10px 13px;color:#d5e4f2;background:#101d30;text-decoration:none;font-size:12px;cursor:pointer}.logout{cursor:pointer}.tab.active,.btn.primary{background:var(--accent);border-color:var(--accent);color:#06151b;font-weight:800}.tabs{margin:22px 0 16px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:18px 0}.stat,.panel,.record{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#122238,#0c192a)}.stat{padding:15px}.stat-label{font-size:12px;color:var(--muted)}.stat-value{font-size:26px;font-weight:800;margin-top:6px}.panel{padding:18px;margin:16px 0}.panel h2{font-size:17px;margin:0 0 13px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:#bdcddd}.field input,.field select,.field textarea,.filters input,.filters select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#091827;color:var(--text);font:inherit;font-size:13px}.field textarea{min-height:85px;resize:vertical}.check{display:flex;align-items:center;gap:9px;font-size:12px;color:#c5d4e2}.filters{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:13px;border:1px solid var(--line);border-radius:13px;background:#0e1b2c;margin:16px 0}.filters input{width:min(250px,100%)}.filters select{width:auto;min-width:140px}.record-list{display:grid;gap:12px}.record{padding:17px}.record-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.record h3{font-size:16px;margin:0 0 7px}.muted{color:var(--muted);font-size:12px;line-height:1.55}.description{white-space:pre-wrap;color:#d6e2ed;font-size:13px;line-height:1.6;margin:12px 0}.pills{display:flex;gap:6px;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:99px;background:#26364a;color:#d3e3ef;font-size:10px;font-weight:700}.pill.critica,.pill.alta,.pill.overdue{background:#592c32;color:#ffd1d1}.pill.media,.pill.em_andamento,.pill.aguardando{background:#574327;color:#ffe0a8}.pill.baixa,.pill.resolvido,.pill.concluido{background:#1e4b43;color:#c2f5e9}.pill.arquivado,.pill.cancelado{background:#344154;color:#ced9e4}.record-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}.record-actions form{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.record-actions select,.record-actions input,.record-actions textarea{padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#091827;color:var(--text);font-size:12px}.record-actions textarea{min-width:230px;min-height:38px}.btn.small{padding:8px 10px}.btn.danger{border-color:#a84b55;color:#ffc4c9;background:#411f28}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}.note{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;color:#9eb2c7;font-size:11px;line-height:1.6}details summary{cursor:pointer;color:#b8eee6;font-weight:800;font-size:13px}details[open] summary{margin-bottom:15px}.foot{margin-top:24px;color:#71869d;font-size:11px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){.shell{width:calc(100% - 24px)}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.record-actions form{width:100%}.filters>*{width:100%!important}.tabs{display:grid;grid-template-columns:1fr 1fr}.tab{text-align:center}}
+</style></head><body><main class="shell">
+<header class="top"><div><div class="brand">SUPERMERCADO FIGURA • {{ area_label }}</div><h1>{{ page_title }}</h1><div class="sub">{{ page_description }}</div></div><div class="actions"><a class="link" href="{{ url_for('area', area=role) }}">← Voltar à área</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="logout" type="submit">Sair</button></form></div></header>
+<nav class="tabs"><a class="tab {{ 'active' if mode == 'alerts' else '' }}" href="{{ url_for('central_alertas') }}">🔔 Central de Alertas</a><a class="tab {{ 'active' if mode == 'plans' else '' }}" href="{{ url_for('planos_de_acao') }}">✓ Plano de Ação</a></nav>
+{% for message in get_flashed_messages() %}<div class="note">{{ message }}</div>{% endfor %}
+<section class="stats"><div class="stat"><div class="stat-label">Alertas abertos</div><div class="stat-value">{{ stats.alerts_open }}</div></div><div class="stat"><div class="stat-label">Alertas críticos / altos</div><div class="stat-value">{{ stats.alerts_urgent }}</div></div><div class="stat"><div class="stat-label">Planos em andamento</div><div class="stat-value">{{ stats.plans_in_progress }}</div></div><div class="stat"><div class="stat-label">Planos vencidos</div><div class="stat-value">{{ stats.plans_overdue }}</div></div></section>
+{% if mode == 'alerts' %}
+<section class="panel"><details><summary>＋ Registrar novo alerta</summary><form method="post" action="{{ url_for('criar_alerta') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="form-grid">
+<div class="field"><label for="a-title">Título do alerta *</label><input id="a-title" name="title" maxlength="140" required placeholder="Ex.: Perda acima da meta no setor"></div>
+<div class="field"><label for="a-severity">Prioridade *</label><select id="a-severity" name="severity"><option value="baixa">Baixa</option><option value="media" selected>Média</option><option value="alta">Alta</option><option value="critica">Crítica</option></select></div>
+<div class="field"><label for="a-sector">Setor</label><select id="a-sector" name="sector">{% for value in sectors %}<option>{{ value }}</option>{% endfor %}</select></div>
+<div class="field"><label for="a-store">Loja</label><select id="a-store" name="store">{% for value in stores %}<option>{{ value }}</option>{% endfor %}</select></div>
+<div class="field"><label for="a-dashboard">Dashboard relacionado</label><select id="a-dashboard" name="dashboard_slug"><option value="">Não vincular</option>{% for item in dashboards %}<option value="{{ item.slug }}">{{ item.title }}</option>{% endfor %}</select></div>
+<div class="field"><label for="a-due">Prazo / data para retorno</label><input id="a-due" name="due_date" type="date"></div>
+{% if role == 'administrativa' %}<div class="field"><label for="a-visibility">Quem poderá visualizar</label><select id="a-visibility" name="visibility"><option value="ambas">Gerencial e Administrativa</option><option value="gerencia">Somente Gerencial</option><option value="administrativa">Somente Administrativa</option></select></div>{% else %}<input type="hidden" name="visibility" value="gerencia"><div class="field"><label>Visibilidade</label><input value="Área Gerencial" disabled></div>{% endif %}
+<div class="field full"><label for="a-description">Descrição / situação identificada</label><textarea id="a-description" name="description" maxlength="3000" placeholder="Descreva o que aconteceu, onde e qual indicador merece atenção."></textarea></div>
+<div class="field full"><label class="check"><input type="checkbox" name="requires_action" value="1"> Este alerta precisa gerar um plano de ação.</label></div>
+<div class="field full"><button class="btn primary" type="submit">Registrar alerta</button></div></div></form></details></section>
+<form class="filters" method="get"><input name="q" value="{{ filters.q }}" placeholder="Pesquisar alerta, setor, loja..."><select name="status"><option value="todos">Todos os status</option>{% for value,label in alert_status_labels.items() %}<option value="{{ value }}" {{ 'selected' if filters.status == value else '' }}>{{ label }}</option>{% endfor %}</select><select name="severity"><option value="todas">Todas as prioridades</option>{% for value,label in severity_labels.items() %}<option value="{{ value }}" {{ 'selected' if filters.severity == value else '' }}>{{ label }}</option>{% endfor %}</select><button class="btn" type="submit">Filtrar</button><a class="link" href="{{ url_for('central_alertas') }}">Limpar</a></form>
+<section class="record-list">{% for alert in alerts %}<article class="record"><div class="record-top"><div><h3>{{ alert.title }}</h3><div class="muted">{{ alert.created_at_local }} • {{ alert.store }} • {{ alert.sector }}{% if alert.dashboard_title %} • {{ alert.dashboard_title }}{% endif %}</div></div><div class="pills"><span class="pill {{ alert.severity }}">{{ severity_labels[alert.severity] }}</span><span class="pill {{ alert.status }}">{{ alert_status_labels[alert.status] }}</span><span class="pill">{{ scope_labels[alert.visibility] }}</span>{% if alert.overdue %}<span class="pill overdue">Prazo vencido</span>{% endif %}</div></div>
+{% if alert.description %}<div class="description">{{ alert.description }}</div>{% endif %}
+<div class="muted">Criado pela área {{ role_labels.get(alert.created_by_role, 'não identificada') }}{% if alert.due_date_label %} • Prazo: {{ alert.due_date_label }}{% endif %}{% if alert.requires_action %} • Requer plano de ação{% endif %} • Reconhecimento nesta área: {{ 'Sim' if alert.acknowledged else 'Não' }}</div>
+<div class="record-actions">{% if not alert.acknowledged %}<form method="post" action="{{ url_for('reconhecer_alerta', alert_id=alert.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small" type="submit">Marcar como ciente</button></form>{% endif %}<a class="link" href="{{ url_for('planos_de_acao', alerta=alert.id) }}">Criar plano de ação</a><form method="post" action="{{ url_for('atualizar_status_alerta', alert_id=alert.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><select name="status">{% for value,label in alert_status_labels.items() %}{% if role == 'administrativa' or value != 'arquivado' %}<option value="{{ value }}" {{ 'selected' if alert.status == value else '' }}>{{ label }}</option>{% endif %}{% endfor %}</select><button class="btn small" type="submit">Atualizar status</button></form>{% if role == 'administrativa' %}<form method="post" action="{{ url_for('excluir_alerta', alert_id=alert.id) }}" onsubmit="return confirm('Excluir este alerta? Esta ação não pode ser desfeita.');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small danger" type="submit">Excluir</button></form>{% endif %}</div></article>{% else %}<div class="empty">Nenhum alerta encontrado para os filtros selecionados.</div>{% endfor %}</section>
+{% else %}
+<section class="panel"><details open><summary>＋ Registrar novo plano de ação</summary><form method="post" action="{{ url_for('criar_plano_acao') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><div class="form-grid">
+<div class="field"><label for="p-title">Título da ação *</label><input id="p-title" name="title" maxlength="140" required placeholder="Ex.: Reduzir perdas de FLV"></div>
+<div class="field"><label for="p-owner">Responsável</label><input id="p-owner" name="owner" maxlength="120" placeholder="Nome ou função responsável"></div>
+<div class="field"><label for="p-priority">Prioridade</label><select id="p-priority" name="priority"><option value="media" selected>Média</option><option value="alta">Alta</option><option value="baixa">Baixa</option></select></div>
+<div class="field"><label for="p-due">Prazo para conclusão</label><input id="p-due" name="due_date" type="date"></div>
+<div class="field"><label for="p-sector">Setor</label><select id="p-sector" name="sector">{% for value in sectors %}<option>{{ value }}</option>{% endfor %}</select></div>
+<div class="field"><label for="p-store">Loja</label><select id="p-store" name="store">{% for value in stores %}<option>{{ value }}</option>{% endfor %}</select></div>
+<div class="field"><label for="p-dashboard">Dashboard relacionado</label><select id="p-dashboard" name="dashboard_slug"><option value="">Não vincular</option>{% for item in dashboards %}<option value="{{ item.slug }}">{{ item.title }}</option>{% endfor %}</select></div>
+<div class="field"><label for="p-alert">Alerta relacionado</label><select id="p-alert" name="related_alert_id"><option value="">Nenhum</option>{% for item in alert_options %}<option value="{{ item.id }}" {{ 'selected' if selected_alert_id == item.id else '' }}>{{ item.title }}</option>{% endfor %}</select></div>
+{% if role == 'administrativa' %}<div class="field"><label for="p-visibility">Quem poderá visualizar</label><select id="p-visibility" name="visibility"><option value="ambas">Gerencial e Administrativa</option><option value="gerencia">Somente Gerencial</option><option value="administrativa">Somente Administrativa</option></select></div>{% else %}<input type="hidden" name="visibility" value="gerencia"><div class="field"><label>Visibilidade</label><input value="Área Gerencial" disabled></div>{% endif %}
+<div class="field full"><label for="p-problem">Problema / causa identificada</label><textarea id="p-problem" name="problem" maxlength="3000" placeholder="Descreva o problema ou a causa que será tratada."></textarea></div>
+<div class="field full"><label for="p-action">Ação que será executada *</label><textarea id="p-action" name="action" maxlength="3000" required placeholder="Descreva o que será feito para corrigir ou prevenir o problema."></textarea></div>
+<div class="field full"><button class="btn primary" type="submit">Cadastrar plano de ação</button></div></div></form></details></section>
+<form class="filters" method="get"><select name="status"><option value="todos">Todos os status</option>{% for value,label in plan_status_labels.items() %}<option value="{{ value }}" {{ 'selected' if filters.status == value else '' }}>{{ label }}</option>{% endfor %}</select><select name="priority"><option value="todas">Todas as prioridades</option>{% for value,label in severity_labels.items() if value in ['alta','media','baixa'] %}<option value="{{ value }}" {{ 'selected' if filters.priority == value else '' }}>{{ label }}</option>{% endfor %}</select><input name="q" value="{{ filters.q }}" placeholder="Pesquisar plano, responsável..."><button class="btn" type="submit">Filtrar</button><a class="link" href="{{ url_for('planos_de_acao') }}">Limpar</a></form>
+<section class="record-list">{% for plan in plans %}<article class="record"><div class="record-top"><div><h3>{{ plan.title }}</h3><div class="muted">{{ plan.store }} • {{ plan.sector }}{% if plan.dashboard_title %} • {{ plan.dashboard_title }}{% endif %}{% if plan.alert_title %} • Alerta: {{ plan.alert_title }}{% endif %}</div></div><div class="pills"><span class="pill {{ plan.priority }}">Prioridade {{ severity_labels[plan.priority] }}</span><span class="pill {{ plan.status }}">{{ plan_status_labels[plan.status] }}</span><span class="pill">{{ scope_labels[plan.visibility] }}</span>{% if plan.overdue %}<span class="pill overdue">Atrasado</span>{% endif %}</div></div>
+{% if plan.problem %}<div class="description"><strong>Problema:</strong> {{ plan.problem }}</div>{% endif %}<div class="description"><strong>Ação:</strong> {{ plan.action }}</div><div class="muted">Responsável: {{ plan.owner or 'Não definido' }} • Prazo: {{ plan.due_date_label or 'Não definido' }} • Criado em {{ plan.created_at_local }}</div>
+<form class="record-actions" method="post" action="{{ url_for('atualizar_plano_acao', plan_id=plan.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label class="muted">Status <select name="status">{% for value,label in plan_status_labels.items() %}<option value="{{ value }}" {{ 'selected' if plan.status == value else '' }}>{{ label }}</option>{% endfor %}</select></label><label class="muted">Responsável <input name="owner" value="{{ plan.owner }}" maxlength="120"></label><label class="muted">Prazo <input name="due_date" type="date" value="{{ plan.due_date_iso }}"></label><label class="muted">Observação de andamento <input name="completion_notes" value="{{ plan.completion_notes }}" maxlength="1200" placeholder="Atualização / resultado"></label><button class="btn small primary" type="submit">Salvar atualização</button></form>
+{% if role == 'administrativa' %}<div class="record-actions"><form method="post" action="{{ url_for('excluir_plano_acao', plan_id=plan.id) }}" onsubmit="return confirm('Excluir este plano de ação?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small danger" type="submit">Excluir plano</button></form></div>{% endif %}</article>{% else %}<div class="empty">Nenhum plano de ação encontrado para os filtros selecionados.</div>{% endfor %}</section>
+{% endif %}
+<div class="note">Os registros são compartilhados pelo banco do Portal. A Área Gerencial visualiza itens destinados à Gerência e itens compartilhados; a Área Administrativa possui visão completa. A primeira versão permite registrar e acompanhar alertas manualmente. A criação automática a partir dos indicadores será ativada após conectarmos as fontes de dados e definirmos as regras de cada indicador.</div><footer class="foot">Supermercado Figura • {{ page_title }} • Acesso restrito</footer></main></body></html>"""
+
+
+def management_visible_scopes(role: str) -> tuple[str, ...]:
+    return ("gerencia", "ambas") if role == "gerencia" else ("gerencia", "administrativa", "ambas")
+
+
+def management_module_stats(role: str) -> tuple[dict, dict]:
+    scopes = management_visible_scopes(role)
+    placeholders = ",".join(["%s"] * len(scopes))
+    with database_connection() as connection:
+        alert = connection.execute(
+            f"""SELECT
+                COUNT(*) FILTER (WHERE status IN ('aberto','em_andamento')) AS open_count,
+                COUNT(*) FILTER (WHERE severity IN ('critica','alta') AND status IN ('aberto','em_andamento')) AS urgent_count
+                FROM portal_alerts WHERE visibility IN ({placeholders})""",
+            scopes,
+        ).fetchone()
+        plan = connection.execute(
+            f"""SELECT
+                COUNT(*) FILTER (WHERE status IN ('planejado','em_andamento','aguardando')) AS open_count,
+                COUNT(*) FILTER (WHERE status='em_andamento') AS in_progress_count,
+                COUNT(*) FILTER (WHERE due_date < (NOW() AT TIME ZONE 'America/Sao_Paulo')::date AND status NOT IN ('concluido','cancelado')) AS overdue_count
+                FROM portal_action_plans WHERE visibility IN ({placeholders})""",
+            scopes,
+        ).fetchone()
+    return (
+        {"open": int(alert["open_count"] or 0), "urgent": int(alert["urgent_count"] or 0)},
+        {"open": int(plan["open_count"] or 0), "in_progress": int(plan["in_progress_count"] or 0), "overdue": int(plan["overdue_count"] or 0)},
+    )
+
+
+def management_page_stats(role: str) -> dict:
+    alert_stats, plan_stats = management_module_stats(role)
+    return {
+        "alerts_open": alert_stats["open"],
+        "alerts_urgent": alert_stats["urgent"],
+        "plans_in_progress": plan_stats["in_progress"],
+        "plans_overdue": plan_stats["overdue"],
+    }
+
+
+def management_access_role():
+    role = current_role()
+    if role is None:
+        return None
+    return role
+
+
+def is_scope_visible(role: str, visibility: str) -> bool:
+    return visibility in management_visible_scopes(role)
+
+
+def validate_dashboard_scope(slug: str, role: str) -> str | None:
+    slug = (slug or "").strip()
+    if not slug:
+        return None
+    if slug not in DASHBOARDS:
+        abort(400, description="Dashboard relacionado inválido.")
+    if role == "gerencia" and slug not in GERENCIA_SLUGS:
+        abort(403)
+    return slug
+
+
+def parse_optional_date(value: str):
+    value = (value or "").strip()
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        abort(400, description="Informe uma data válida.")
+
+
+def management_dashboard_choices(role: str) -> list[dict]:
+    allowed = GERENCIA_SLUGS if role == "gerencia" else ADMIN_SLUGS
+    return [
+        {"slug": slug, "title": value["title"]}
+        for slug, value in DASHBOARDS.items()
+        if slug in allowed and slug not in RENTABILIDADE_LOJA_SLUGS
+    ]
+
+
+def list_visible_alerts(role: str, status: str = "todos", severity: str = "todas", query: str = "", limit: int = 300) -> list[dict]:
+    scopes = management_visible_scopes(role)
+    placeholders = ",".join(["%s"] * len(scopes))
+    conditions = [f"a.visibility IN ({placeholders})"]
+    params: list = list(scopes)
+    if status in ALERT_STATUSES:
+        conditions.append("a.status = %s")
+        params.append(status)
+    if severity in ALERT_SEVERITIES:
+        conditions.append("a.severity = %s")
+        params.append(severity)
+    if query:
+        conditions.append("(a.title ILIKE %s OR a.description ILIKE %s OR a.sector ILIKE %s OR a.store ILIKE %s)")
+        term = f"%{query}%"
+        params.extend([term, term, term, term])
+    params.append(limit)
+    with database_connection() as connection:
+        rows = connection.execute(
+            f"""SELECT a.*,
+                       ack.acknowledged_at IS NOT NULL AS acknowledged
+                FROM portal_alerts a
+                LEFT JOIN portal_alert_acknowledgements ack ON ack.alert_id=a.id AND ack.role=%s
+                WHERE {' AND '.join(conditions)}
+                ORDER BY CASE a.severity WHEN 'critica' THEN 1 WHEN 'alta' THEN 2 WHEN 'media' THEN 3 ELSE 4 END,
+                         CASE a.status WHEN 'aberto' THEN 1 WHEN 'em_andamento' THEN 2 WHEN 'resolvido' THEN 3 ELSE 4 END,
+                         a.created_at DESC LIMIT %s""",
+            [role, *params],
+        ).fetchall()
+    result = []
+    for row in rows:
+        item = dict(row)
+        item["dashboard_title"] = DASHBOARDS.get(item.get("dashboard_slug"), {}).get("title") if item.get("dashboard_slug") else None
+        item["created_at_local"] = localize_timestamp(item.get("created_at"))
+        item["due_date_label"] = item["due_date"].strftime("%d/%m/%Y") if item.get("due_date") else None
+        item["overdue"] = bool(item.get("due_date") and item["due_date"] < datetime.now(LOCAL_TIMEZONE).date() and item.get("status") not in {"resolvido", "arquivado"})
+        result.append(item)
+    return result
+
+
+def list_visible_action_plans(role: str, status: str = "todos", priority: str = "todas", query: str = "", limit: int = 300) -> list[dict]:
+    scopes = management_visible_scopes(role)
+    placeholders = ",".join(["%s"] * len(scopes))
+    conditions = [f"p.visibility IN ({placeholders})"]
+    params: list = list(scopes)
+    if status in PLAN_STATUSES:
+        conditions.append("p.status = %s")
+        params.append(status)
+    if priority in PLAN_PRIORITIES:
+        conditions.append("p.priority = %s")
+        params.append(priority)
+    if query:
+        conditions.append("(p.title ILIKE %s OR p.problem ILIKE %s OR p.action ILIKE %s OR p.owner ILIKE %s OR p.sector ILIKE %s)")
+        term = f"%{query}%"
+        params.extend([term, term, term, term, term])
+    params.append(limit)
+    with database_connection() as connection:
+        rows = connection.execute(
+            f"""SELECT p.*, a.title AS alert_title
+                FROM portal_action_plans p
+                LEFT JOIN portal_alerts a ON a.id=p.related_alert_id AND a.visibility IN ({placeholders})
+                WHERE {' AND '.join(conditions)}
+                ORDER BY CASE p.status WHEN 'em_andamento' THEN 1 WHEN 'planejado' THEN 2 WHEN 'aguardando' THEN 3 ELSE 4 END,
+                         CASE p.priority WHEN 'alta' THEN 1 WHEN 'media' THEN 2 ELSE 3 END,
+                         p.due_date NULLS LAST, p.created_at DESC LIMIT %s""",
+            [*scopes, *params],
+        ).fetchall()
+    result = []
+    for row in rows:
+        item = dict(row)
+        item["dashboard_title"] = DASHBOARDS.get(item.get("dashboard_slug"), {}).get("title") if item.get("dashboard_slug") else None
+        item["created_at_local"] = localize_timestamp(item.get("created_at"))
+        item["due_date_label"] = item["due_date"].strftime("%d/%m/%Y") if item.get("due_date") else None
+        item["due_date_iso"] = item["due_date"].isoformat() if item.get("due_date") else ""
+        item["overdue"] = bool(item.get("due_date") and item["due_date"] < datetime.now(LOCAL_TIMEZONE).date() and item.get("status") not in {"concluido", "cancelado"})
+        result.append(item)
+    return result
+
+
+def render_management_page(mode: str):
+    role = management_access_role()
+    if role is None:
+        return redirect(url_for("portal"))
+    stats = management_page_stats(role)
+    common = {
+        "mode": mode,
+        "role": role,
+        "area_label": "ÁREA GERENCIAL" if role == "gerencia" else "ÁREA ADMINISTRATIVA",
+        "page_title": "Central de Alertas" if mode == "alerts" else "Plano de Ação",
+        "page_description": (
+            "Registre situações que precisam de atenção, acompanhe prioridades e marque o reconhecimento dos alertas."
+            if mode == "alerts" else
+            "Transforme problemas em ações acompanhadas, com responsáveis, prazos e registro de andamento."
+        ),
+        "stats": stats,
+        "csrf_token": csrf_value(),
+        "dashboards": management_dashboard_choices(role),
+        "sectors": sorted(MANAGEMENT_SECTORS),
+        "stores": ["Todas", "Loja 1", "Loja 2", "Loja 3"],
+        "scope_labels": {"gerencia": "Gerencial", "administrativa": "Administrativa", "ambas": "Compartilhado"},
+        "role_labels": {"gerencia": "Gerencial", "administrativa": "Administrativa"},
+        "severity_labels": {"critica": "Crítica", "alta": "Alta", "media": "Média", "baixa": "Baixa"},
+        "alert_status_labels": {"aberto": "Aberto", "em_andamento": "Em andamento", "resolvido": "Resolvido", "arquivado": "Arquivado"},
+        "plan_status_labels": {"planejado": "Planejado", "em_andamento": "Em andamento", "aguardando": "Aguardando", "concluido": "Concluído", "cancelado": "Cancelado"},
+    }
+    if mode == "alerts":
+        status = request.args.get("status", "todos")
+        severity = request.args.get("severity", "todas")
+        query = request.args.get("q", "").strip()[:100]
+        common.update({
+            "alerts": list_visible_alerts(role, status, severity, query),
+            "filters": {"status": status, "severity": severity, "q": query},
+            "alert_status_labels": {"aberto": "Aberto", "em_andamento": "Em andamento", "resolvido": "Resolvido", "arquivado": "Arquivado"},
+        })
+    else:
+        status = request.args.get("status", "todos")
+        priority = request.args.get("priority", "todas")
+        query = request.args.get("q", "").strip()[:100]
+        selected_alert_id = request.args.get("alerta", "").strip()
+        try:
+            selected_alert_id = int(selected_alert_id) if selected_alert_id else None
+        except ValueError:
+            selected_alert_id = None
+        visible_alerts = list_visible_alerts(role, status="todos", limit=300)
+        common.update({
+            "plans": list_visible_action_plans(role, status, priority, query),
+            "filters": {"status": status, "priority": priority, "q": query},
+            "alert_options": visible_alerts,
+            "selected_alert_id": selected_alert_id,
+        })
+    record_event("acesso", "Central de Alertas aberta" if mode == "alerts" else "Plano de Ação aberto", area=role, resource="Central de Alertas" if mode == "alerts" else "Plano de Ação")
+    return render_template_string(MANAGEMENT_TEMPLATE, **common)
+
+
+@app.route("/alertas")
+def central_alertas():
+    return render_management_page("alerts")
+
+
+@app.route("/planos-de-acao")
+def planos_de_acao():
+    return render_management_page("plans")
+
+
+@app.route("/alertas/criar", methods=["POST"])
+def criar_alerta():
+    role = management_access_role()
+    if role is None:
+        return redirect(url_for("portal"))
+    check_csrf()
+    title = request.form.get("title", "").strip()[:140]
+    description = request.form.get("description", "").strip()[:3000]
+    severity = request.form.get("severity", "media")
+    if not title or severity not in ALERT_SEVERITIES:
+        abort(400, description="Informe um título e uma prioridade válida para o alerta.")
+    visibility = request.form.get("visibility", "gerencia") if role == "administrativa" else "gerencia"
+    if visibility not in MANAGEMENT_SCOPES:
+        abort(400, description="Visibilidade inválida.")
+    sector = request.form.get("sector", "Geral")
+    store = request.form.get("store", "Todas")
+    if sector not in MANAGEMENT_SECTORS or store not in MANAGEMENT_STORES:
+        abort(400, description="Setor ou loja inválidos.")
+    dashboard_slug = validate_dashboard_scope(request.form.get("dashboard_slug", ""), role)
+    if visibility in {"gerencia", "ambas"} and dashboard_slug and dashboard_slug not in GERENCIA_SLUGS:
+        abort(400, description="Um alerta compartilhado com a Gerência só pode apontar para dashboards disponíveis nessa área.")
+    due_date = parse_optional_date(request.form.get("due_date", ""))
+    requires_action = request.form.get("requires_action") == "1"
+    with database_connection() as connection:
+        row = connection.execute(
+            """INSERT INTO portal_alerts
+               (title, description, severity, status, visibility, store, sector, dashboard_slug, due_date, requires_action, created_by_role, updated_by_role)
+               VALUES (%s,%s,%s,'aberto',%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+            (title, description, severity, visibility, store, sector, dashboard_slug, due_date, requires_action, role, role),
+        ).fetchone()
+    record_event("alerta", f"Alerta criado: {title}", area=role, resource="Central de Alertas")
+    flash("Alerta registrado com sucesso.")
+    target = "planos_de_acao" if requires_action else "central_alertas"
+    return redirect(url_for(target, alerta=row["id"] if requires_action else None))
+
+
+@app.route("/alertas/<int:alert_id>/reconhecer", methods=["POST"])
+def reconhecer_alerta(alert_id: int):
+    role = management_access_role()
+    if role is None:
+        return redirect(url_for("portal"))
+    check_csrf()
+    scopes = management_visible_scopes(role)
+    with database_connection() as connection:
+        alert = connection.execute("SELECT id, visibility, title FROM portal_alerts WHERE id=%s", (alert_id,)).fetchone()
+        if not alert:
+            abort(404)
+        if not is_scope_visible(role, alert["visibility"]):
+            abort(403)
+        connection.execute(
+            """INSERT INTO portal_alert_acknowledgements(alert_id, role, acknowledged_at)
+               VALUES (%s,%s,NOW()) ON CONFLICT(alert_id, role) DO UPDATE SET acknowledged_at=NOW()""",
+            (alert_id, role),
+        )
+    record_event("alerta", f"Alerta reconhecido: {alert['title']}", area=role, resource="Central de Alertas")
+    flash("Alerta marcado como ciente nesta área.")
+    return redirect(url_for("central_alertas"))
+
+
+@app.route("/alertas/<int:alert_id>/status", methods=["POST"])
+def atualizar_status_alerta(alert_id: int):
+    role = management_access_role()
+    if role is None:
+        return redirect(url_for("portal"))
+    check_csrf()
+    status = request.form.get("status", "")
+    allowed = ALERT_STATUSES if role == "administrativa" else ALERT_STATUSES - {"arquivado"}
+    if status not in allowed:
+        abort(400, description="Status de alerta inválido.")
+    scopes = management_visible_scopes(role)
+    placeholders = ",".join(["%s"] * len(scopes))
+    with database_connection() as connection:
+        row = connection.execute(
+            f"""UPDATE portal_alerts SET status=%s, updated_by_role=%s, updated_at=NOW(),
+                   resolved_at=CASE WHEN %s='resolvido' THEN NOW() ELSE NULL END
+                WHERE id=%s AND visibility IN ({placeholders}) RETURNING title""",
+            [status, role, status, alert_id, *scopes],
+        ).fetchone()
+    if not row:
+        abort(404)
+    record_event("alerta", f"Status do alerta atualizado: {row['title']} → {status}", area=role, resource="Central de Alertas")
+    flash("Status do alerta atualizado.")
+    return redirect(url_for("central_alertas"))
+
+
+@app.route("/alertas/<int:alert_id>/excluir", methods=["POST"])
+def excluir_alerta(alert_id: int):
+    if current_role() != "administrativa":
+        if current_role() is None:
+            return redirect(url_for("portal"))
+        abort(403)
+    check_csrf()
+    with database_connection() as connection:
+        row = connection.execute("DELETE FROM portal_alerts WHERE id=%s RETURNING title", (alert_id,)).fetchone()
+    if not row:
+        abort(404)
+    record_event("alerta", f"Alerta excluído: {row['title']}", area="administrativa", resource="Central de Alertas")
+    flash("Alerta excluído.")
+    return redirect(url_for("central_alertas"))
+
+
+@app.route("/planos-de-acao/criar", methods=["POST"])
+def criar_plano_acao():
+    role = management_access_role()
+    if role is None:
+        return redirect(url_for("portal"))
+    check_csrf()
+    title = request.form.get("title", "").strip()[:140]
+    action = request.form.get("action", "").strip()[:3000]
+    problem = request.form.get("problem", "").strip()[:3000]
+    owner = request.form.get("owner", "").strip()[:120]
+    priority = request.form.get("priority", "media")
+    if not title or not action or priority not in PLAN_PRIORITIES:
+        abort(400, description="Informe o título, a ação e uma prioridade válida.")
+    visibility = request.form.get("visibility", "gerencia") if role == "administrativa" else "gerencia"
+    if visibility not in MANAGEMENT_SCOPES:
+        abort(400, description="Visibilidade inválida.")
+    sector = request.form.get("sector", "Geral")
+    store = request.form.get("store", "Todas")
+    if sector not in MANAGEMENT_SECTORS or store not in MANAGEMENT_STORES:
+        abort(400, description="Setor ou loja inválidos.")
+    due_date = parse_optional_date(request.form.get("due_date", ""))
+    dashboard_slug = validate_dashboard_scope(request.form.get("dashboard_slug", ""), role)
+    if visibility in {"gerencia", "ambas"} and dashboard_slug and dashboard_slug not in GERENCIA_SLUGS:
+        abort(400, description="Um plano compartilhado com a Gerência só pode apontar para dashboards disponíveis nessa área.")
+    related_raw = request.form.get("related_alert_id", "").strip()
+    related_alert_id = None
+    if related_raw:
+        try:
+            related_alert_id = int(related_raw)
+        except ValueError:
+            abort(400, description="Alerta relacionado inválido.")
+        with database_connection() as connection:
+            alert = connection.execute("SELECT id, visibility FROM portal_alerts WHERE id=%s", (related_alert_id,)).fetchone()
+        if not alert or not is_scope_visible(role, alert["visibility"]):
+            abort(403, description="Você não pode vincular um alerta que não está disponível na sua área.")
+        if visibility in {"gerencia", "ambas"} and alert["visibility"] not in {"gerencia", "ambas"}:
+            abort(400, description="Um plano compartilhado com a Gerência não pode ser vinculado a um alerta administrativo restrito.")
+    with database_connection() as connection:
+        row = connection.execute(
+            """INSERT INTO portal_action_plans
+               (title, problem, action, owner, due_date, priority, status, visibility, store, sector, dashboard_slug, related_alert_id, created_by_role, updated_by_role)
+               VALUES (%s,%s,%s,%s,%s,%s,'planejado',%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+            (title, problem, action, owner, due_date, priority, visibility, store, sector, dashboard_slug, related_alert_id, role, role),
+        ).fetchone()
+    record_event("plano_acao", f"Plano de ação criado: {title}", area=role, resource="Plano de Ação")
+    flash("Plano de ação cadastrado com sucesso.")
+    return redirect(url_for("planos_de_acao"))
+
+
+@app.route("/planos-de-acao/<int:plan_id>/atualizar", methods=["POST"])
+def atualizar_plano_acao(plan_id: int):
+    role = management_access_role()
+    if role is None:
+        return redirect(url_for("portal"))
+    check_csrf()
+    status = request.form.get("status", "")
+    if status not in PLAN_STATUSES:
+        abort(400, description="Status do plano inválido.")
+    owner = request.form.get("owner", "").strip()[:120]
+    due_date = parse_optional_date(request.form.get("due_date", ""))
+    completion_notes = request.form.get("completion_notes", "").strip()[:1200]
+    scopes = management_visible_scopes(role)
+    placeholders = ",".join(["%s"] * len(scopes))
+    with database_connection() as connection:
+        row = connection.execute(
+            f"""UPDATE portal_action_plans SET status=%s, owner=%s, due_date=%s,
+                   completion_notes=%s, updated_by_role=%s, updated_at=NOW(),
+                   completed_at=CASE WHEN %s='concluido' THEN NOW() ELSE NULL END
+                WHERE id=%s AND visibility IN ({placeholders}) RETURNING title""",
+            [status, owner, due_date, completion_notes, role, status, plan_id, *scopes],
+        ).fetchone()
+    if not row:
+        abort(404)
+    record_event("plano_acao", f"Plano atualizado: {row['title']} → {status}", area=role, resource="Plano de Ação")
+    flash("Plano de ação atualizado.")
+    return redirect(url_for("planos_de_acao"))
+
+
+@app.route("/planos-de-acao/<int:plan_id>/excluir", methods=["POST"])
+def excluir_plano_acao(plan_id: int):
+    if current_role() != "administrativa":
+        if current_role() is None:
+            return redirect(url_for("portal"))
+        abort(403)
+    check_csrf()
+    with database_connection() as connection:
+        row = connection.execute("DELETE FROM portal_action_plans WHERE id=%s RETURNING title", (plan_id,)).fetchone()
+    if not row:
+        abort(404)
+    record_event("plano_acao", f"Plano de ação excluído: {row['title']}", area="administrativa", resource="Plano de Ação")
+    flash("Plano de ação excluído.")
+    return redirect(url_for("planos_de_acao"))
+
+# === FIM DA CENTRAL DE ALERTAS E DO PLANO DE AÇÃO ===
 
 
 # === MODO APRESENTAÇÃO — EXCLUSIVO DA ÁREA ADMINISTRATIVA ===
