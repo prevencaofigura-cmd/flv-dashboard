@@ -58,6 +58,7 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
 GERENCIA_PASSWORD = os.environ.get("GERENCIA_PASSWORD", "")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
 CORRECTION_PASSWORD = os.environ.get("CORRECTION_PASSWORD", "").strip()
+INTELLIGENCE_API_TOKEN = os.environ.get("INTELLIGENCE_API_TOKEN", "").strip()
 
 missing_env = [
     name
@@ -399,6 +400,15 @@ def initialize_database() -> None:
         )
         connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_portal_alerts_due_date ON portal_alerts(due_date)"
+        )
+        # Chave exclusiva dos alertas automáticos. Alertas manuais permanecem
+        # com source_key NULL e não são afetados pelo índice parcial.
+        connection.execute(
+            "ALTER TABLE portal_alerts ADD COLUMN IF NOT EXISTS source_key TEXT"
+        )
+        connection.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS ux_portal_alerts_source_key "
+            "ON portal_alerts(source_key) WHERE source_key IS NOT NULL"
         )
         connection.execute(
             """CREATE TABLE IF NOT EXISTS portal_alert_acknowledgements (
@@ -2197,6 +2207,194 @@ def loja3():
         return denial
     record_event("acesso", "Dashboard visualizado", area=current_role(), resource=DASHBOARDS["flv-loja-3"]["file"])
     return send_from_directory(DASHBOARD_DIR, DASHBOARDS["flv-loja-3"]["file"])
+
+
+
+@app.route("/api/intelligence/ingest", methods=["POST"])
+def api_intelligence_ingest():
+    """Recebe alertas da Inteligência de Gestão usando token de serviço."""
+    def api_error(message: str, status: int):
+        return jsonify({"ok": False, "error": message}), status
+
+    if not INTELLIGENCE_API_TOKEN:
+        return api_error("Integração da Inteligência não configurada no servidor.", 503)
+
+    authorization = request.headers.get("Authorization", "")
+    scheme, separator, supplied_token = authorization.partition(" ")
+    if (
+        scheme.lower() != "bearer"
+        or not separator
+        or not supplied_token.strip()
+        or not hmac.compare_digest(supplied_token.strip(), INTELLIGENCE_API_TOKEN)
+    ):
+        response, status = api_error("Token de integração inválido ou ausente.", 401)
+        response.headers["WWW-Authenticate"] = "Bearer"
+        return response, status
+
+    if request.content_length is not None and request.content_length > 1_000_000:
+        return api_error("Solicitação excede o tamanho permitido.", 413)
+    if not request.is_json:
+        return api_error("Envie o conteúdo no formato application/json.", 415)
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return api_error("Corpo JSON inválido.", 400)
+
+    run_id = str(payload.get("run_id") or "").strip()
+    agent_version = str(payload.get("agent_version") or "").strip()[:40]
+    metrics_checked = payload.get("metrics_checked")
+    alerts = payload.get("alerts")
+    dry_run = payload.get("dry_run", False)
+
+    if not run_id or len(run_id) > 100:
+        return api_error("run_id ausente ou inválido.", 400)
+    if isinstance(metrics_checked, bool) or not isinstance(metrics_checked, int) or metrics_checked < 0:
+        return api_error("metrics_checked deve ser um inteiro não negativo.", 400)
+    if not isinstance(alerts, list) or len(alerts) > 300:
+        return api_error("alerts deve ser uma lista com até 300 registros.", 400)
+    if not isinstance(dry_run, bool):
+        return api_error("dry_run deve ser true ou false.", 400)
+
+    prepared = []
+    seen_keys = set()
+    for index, item in enumerate(alerts):
+        if not isinstance(item, dict):
+            return api_error(f"Alerta na posição {index} não é um objeto válido.", 400)
+
+        source_key = str(item.get("source_key") or "").strip()
+        title = str(item.get("title") or "").strip()
+        description = str(item.get("description") or "").strip()
+        suggested_action = str(item.get("suggested_action") or "").strip()
+        severity = str(item.get("severity") or "").strip()
+        visibility = str(item.get("visibility") or "").strip()
+        store = str(item.get("store") or "").strip()
+        sector = str(item.get("sector") or "").strip()
+        dashboard_slug = str(item.get("dashboard_slug") or "").strip() or None
+        metric_code = str(item.get("metric_code") or "").strip()
+        reference_period = str(item.get("reference_period") or "").strip()
+
+        if not source_key.startswith("inteligencia:") or len(source_key) > 250:
+            return api_error(f"source_key inválida no alerta {index}.", 400)
+        if source_key in seen_keys:
+            return api_error(f"source_key duplicada no lote: {source_key}.", 400)
+        seen_keys.add(source_key)
+        if not title or len(title) > 140:
+            return api_error(f"Título ausente ou acima de 140 caracteres no alerta {index}.", 400)
+        if severity not in ALERT_SEVERITIES:
+            return api_error(f"Prioridade inválida no alerta {index}.", 400)
+        if visibility not in MANAGEMENT_SCOPES:
+            return api_error(f"Visibilidade inválida no alerta {index}.", 400)
+        if store not in MANAGEMENT_STORES:
+            return api_error(f"Loja inválida no alerta {index}: {store}.", 400)
+        if sector not in MANAGEMENT_SECTORS:
+            return api_error(f"Setor inválido no alerta {index}: {sector}.", 400)
+        if not metric_code or len(metric_code) > 100:
+            return api_error(f"metric_code ausente ou inválido no alerta {index}.", 400)
+        if dashboard_slug:
+            if dashboard_slug not in DASHBOARDS:
+                return api_error(f"Dashboard inexistente no alerta {index}: {dashboard_slug}.", 400)
+            if visibility in {"gerencia", "ambas"} and dashboard_slug not in GERENCIA_SLUGS:
+                return api_error(
+                    f"Dashboard {dashboard_slug} não está disponível para a visibilidade {visibility}.", 400
+                )
+
+        def optional_number(value, field_name):
+            if value is None or value == "":
+                return None
+            if isinstance(value, bool):
+                raise ValueError(field_name)
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                raise ValueError(field_name)
+            if not math.isfinite(number):
+                raise ValueError(field_name)
+            return number
+
+        try:
+            observed_value = optional_number(item.get("observed_value"), "observed_value")
+            threshold_value = optional_number(item.get("threshold_value"), "threshold_value")
+        except ValueError as exc:
+            return api_error(f"Valor numérico inválido no alerta {index}: {exc}.", 400)
+
+        # A Central de Alertas utiliza description como texto principal.
+        # Incluímos nela a ação e os metadados do indicador sem alterar o template.
+        description_parts = []
+        if description:
+            description_parts.append(description)
+        if suggested_action:
+            description_parts.append("Ação sugerida: " + suggested_action)
+        description_parts.append("Indicador: " + metric_code)
+        if observed_value is not None:
+            description_parts.append("Valor observado: " + format(observed_value, ".6g"))
+        if threshold_value is not None:
+            description_parts.append("Limite: " + format(threshold_value, ".6g"))
+        if reference_period:
+            description_parts.append("Período de referência: " + reference_period[:120])
+        full_description = "\n\n".join(description_parts)[:3000]
+
+        prepared.append({
+            "source_key": source_key,
+            "title": title,
+            "description": full_description,
+            "severity": severity,
+            "visibility": visibility,
+            "store": store,
+            "sector": sector,
+            "dashboard_slug": dashboard_slug,
+        })
+
+    # dry_run verifica também a conectividade com o PostgreSQL, mas não grava.
+    created = 0
+    updated = 0
+    try:
+        with database_connection() as connection:
+            connection.execute("SELECT 1").fetchone()
+            if not dry_run:
+                for item in prepared:
+                    row = connection.execute(
+                        """INSERT INTO portal_alerts
+                           (source_key, title, description, severity, status, visibility,
+                            store, sector, dashboard_slug, due_date, requires_action,
+                            created_by_role, updated_by_role)
+                           VALUES (%s, %s, %s, %s, 'aberto', %s, %s, %s, %s,
+                                   NULL, FALSE, 'inteligencia_gestao', 'inteligencia_gestao')
+                           ON CONFLICT (source_key) WHERE source_key IS NOT NULL
+                           DO UPDATE SET
+                               title = EXCLUDED.title,
+                               description = EXCLUDED.description,
+                               severity = EXCLUDED.severity,
+                               visibility = EXCLUDED.visibility,
+                               store = EXCLUDED.store,
+                               sector = EXCLUDED.sector,
+                               dashboard_slug = EXCLUDED.dashboard_slug,
+                               updated_by_role = 'inteligencia_gestao',
+                               updated_at = NOW()
+                           RETURNING id, (xmax = 0) AS inserted""",
+                        (
+                            item["source_key"], item["title"], item["description"],
+                            item["severity"], item["visibility"], item["store"],
+                            item["sector"], item["dashboard_slug"],
+                        ),
+                    ).fetchone()
+                    if row and row["inserted"]:
+                        created += 1
+                    else:
+                        updated += 1
+    except Exception:
+        app.logger.exception("Falha ao receber lote da Inteligência de Gestão; run_id=%s", run_id)
+        return api_error("Falha ao registrar os alertas. Nenhuma alteração do lote foi confirmada.", 500)
+
+    return jsonify({
+        "ok": True,
+        "run_id": run_id,
+        "agent_version": agent_version,
+        "metrics_checked": metrics_checked,
+        "received": len(prepared),
+        "created": created,
+        "updated": updated,
+        "dry_run": dry_run,
+    }), 200
 
 
 @app.route("/health")
