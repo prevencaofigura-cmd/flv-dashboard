@@ -57,6 +57,8 @@ GEOLOCATION_ENABLED = os.environ.get("GEOLOCATION_ENABLED", "false").strip().low
 SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
 GERENCIA_PASSWORD = os.environ.get("GERENCIA_PASSWORD", "")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+# Senha independente da nova Área de Compra. Configure no Render como COMPRAS_PASSWORD.
+COMPRAS_PASSWORD = os.environ.get("COMPRAS_PASSWORD", "").strip()
 CORRECTION_PASSWORD = os.environ.get("CORRECTION_PASSWORD", "").strip()
 INTELLIGENCE_API_TOKEN = os.environ.get("INTELLIGENCE_API_TOKEN", "").strip()
 
@@ -227,6 +229,8 @@ GERENCIA_SLUGS = {
     if item["category"] in {"FLV", "Açougue", "Padaria", "Frente de Caixa", "Comparativo", "Trocas"}
 }
 ADMIN_SLUGS = set(DASHBOARDS)
+# A Área de Compra acessa exclusivamente estes dois painéis.
+COMPRAS_SLUGS = {"controle-de-estoque", "gestao-de-troca"}
 
 # Painéis de Rentabilidade: os HTMLs individuais continuam cadastrados e
 # publicados, mas somente o comparativo geral aparece como card na Área Administrativa.
@@ -450,7 +454,7 @@ initialize_database()
 
 def current_role() -> str | None:
     role = session.get("role")
-    return role if role in {"gerencia", "administrativa"} else None
+    return role if role in {"gerencia", "administrativa", "compras"} else None
 
 
 def require_dashboard_access(slug: str):
@@ -460,6 +464,8 @@ def require_dashboard_access(slug: str):
     if slug not in DASHBOARDS:
         abort(404)
     if role == "gerencia" and slug not in GERENCIA_SLUGS:
+        abort(403)
+    if role == "compras" and slug not in COMPRAS_SLUGS:
         abort(403)
     return None
 
@@ -616,6 +622,10 @@ def render_area(role: str):
         slugs = GERENCIA_SLUGS
         title = "ÁREA GERÊNCIA"
         description = "Acesso aos indicadores de FLV, Açougue, Padaria, Frente de Caixa e Entrada de Trocas."
+    elif role == "compras":
+        slugs = COMPRAS_SLUGS
+        title = "ÁREA DE COMPRA"
+        description = "Acesso ao Controle de Estoque, Gestão de Trocas, Central de Alertas e Planos de Ação."
     else:
         slugs = ADMIN_SLUGS
         title = "ÁREA ADMINISTRATIVA"
@@ -746,18 +756,30 @@ def portal():
 
 @app.route("/login/<area>", methods=["GET", "POST"])
 def login(area: str):
-    if area not in {"gerencia", "administrativa"}:
+    if area not in {"gerencia", "administrativa", "compras"}:
         abort(404)
+
+    if area == "compras" and not COMPRAS_PASSWORD:
+        abort(503, description="A Área de Compra ainda não está ativada. Configure a variável COMPRAS_PASSWORD nas Environment Variables do Render.")
 
     if current_role() == area and request.method == "GET":
         return redirect(url_for("area", area=area))
 
-    title = "ÁREA GERÊNCIA" if area == "gerencia" else "ÁREA ADMINISTRATIVA"
-    description = (
-        "Acesse os gráficos de FLV, Açougue, Padaria, Frente de Caixa e Entrada de Trocas."
-        if area == "gerencia"
-        else "Acesse todos os gráficos publicados no portal do Supermercado Figura."
-    )
+    area_details = {
+        "gerencia": (
+            "ÁREA GERÊNCIA",
+            "Acesse os gráficos de FLV, Açougue, Padaria, Frente de Caixa e Entrada de Trocas.",
+        ),
+        "administrativa": (
+            "ÁREA ADMINISTRATIVA",
+            "Acesse todos os gráficos publicados no portal do Supermercado Figura.",
+        ),
+        "compras": (
+            "ÁREA DE COMPRA",
+            "Acesse Controle de Estoque, Gestão de Trocas, Central de Alertas e Planos de Ação.",
+        ),
+    }
+    title, description = area_details[area]
 
     if request.method == "POST":
         check_csrf()
@@ -767,7 +789,11 @@ def login(area: str):
         if locked_until > now:
             abort(429, description="Muitas tentativas. Aguarde alguns minutos e tente novamente.")
 
-        expected_password = GERENCIA_PASSWORD if area == "gerencia" else ADMIN_PASSWORD
+        expected_password = {
+            "gerencia": GERENCIA_PASSWORD,
+            "administrativa": ADMIN_PASSWORD,
+            "compras": COMPRAS_PASSWORD,
+        }[area]
         supplied_password = request.form.get("password", "")
         if supplied_password and hmac.compare_digest(supplied_password, expected_password):
             LOGIN_FAILURES.pop(key, None)
@@ -796,7 +822,7 @@ def area(area: str):
     role = current_role()
     if role is None:
         return redirect(url_for("portal"))
-    if area not in {"gerencia", "administrativa"}:
+    if area not in {"gerencia", "administrativa", "compras"}:
         abort(404)
     if role != area:
         abort(403)
@@ -810,7 +836,7 @@ ALERT_SEVERITIES = {"critica", "alta", "media", "baixa"}
 ALERT_STATUSES = {"aberto", "em_andamento", "resolvido", "arquivado"}
 PLAN_PRIORITIES = {"alta", "media", "baixa"}
 PLAN_STATUSES = {"planejado", "em_andamento", "aguardando", "concluido", "cancelado"}
-MANAGEMENT_SCOPES = {"gerencia", "administrativa", "ambas"}
+MANAGEMENT_SCOPES = {"gerencia", "administrativa", "compras", "ambas"}
 MANAGEMENT_STORES = {"Todas", "Loja 1", "Loja 2", "Loja 3"}
 MANAGEMENT_SECTORS = {
     "Geral", "FLV", "Açougue", "Padaria", "Frente de Caixa", "Estoque",
@@ -837,7 +863,7 @@ MANAGEMENT_TEMPLATE = r"""<!doctype html>
 <div class="field"><label for="a-store">Loja</label><select id="a-store" name="store">{% for value in stores %}<option>{{ value }}</option>{% endfor %}</select></div>
 <div class="field"><label for="a-dashboard">Dashboard relacionado</label><select id="a-dashboard" name="dashboard_slug"><option value="">Não vincular</option>{% for item in dashboards %}<option value="{{ item.slug }}">{{ item.title }}</option>{% endfor %}</select></div>
 <div class="field"><label for="a-due">Prazo / data para retorno</label><input id="a-due" name="due_date" type="date"></div>
-{% if role == 'administrativa' %}<div class="field"><label for="a-visibility">Quem poderá visualizar</label><select id="a-visibility" name="visibility"><option value="ambas">Gerencial e Administrativa</option><option value="gerencia">Somente Gerencial</option><option value="administrativa">Somente Administrativa</option></select></div>{% else %}<input type="hidden" name="visibility" value="gerencia"><div class="field"><label>Visibilidade</label><input value="Área Gerencial" disabled></div>{% endif %}
+{% if role == 'administrativa' %}<div class="field"><label for="a-visibility">Quem poderá visualizar</label><select id="a-visibility" name="visibility"><option value="ambas">Gerencial e Administrativa</option><option value="gerencia">Somente Gerencial</option><option value="administrativa">Somente Administrativa</option><option value="compras">Somente Área de Compra</option></select></div>{% elif role == 'compras' %}<input type="hidden" name="visibility" value="compras"><div class="field"><label>Visibilidade</label><input value="Área de Compra" disabled></div>{% else %}<input type="hidden" name="visibility" value="gerencia"><div class="field"><label>Visibilidade</label><input value="Área Gerencial" disabled></div>{% endif %}
 <div class="field full"><label for="a-description">Descrição / situação identificada</label><textarea id="a-description" name="description" maxlength="3000" placeholder="Descreva o que aconteceu, onde e qual indicador merece atenção."></textarea></div>
 <div class="field full"><label class="check"><input type="checkbox" name="requires_action" value="1"> Este alerta precisa gerar um plano de ação.</label></div>
 <div class="field full"><button class="btn primary" type="submit">Registrar alerta</button></div></div></form></details></section>
@@ -856,7 +882,7 @@ MANAGEMENT_TEMPLATE = r"""<!doctype html>
 <div class="field"><label for="p-store">Loja</label><select id="p-store" name="store">{% for value in stores %}<option>{{ value }}</option>{% endfor %}</select></div>
 <div class="field"><label for="p-dashboard">Dashboard relacionado</label><select id="p-dashboard" name="dashboard_slug"><option value="">Não vincular</option>{% for item in dashboards %}<option value="{{ item.slug }}">{{ item.title }}</option>{% endfor %}</select></div>
 <div class="field"><label for="p-alert">Alerta relacionado</label><select id="p-alert" name="related_alert_id"><option value="">Nenhum</option>{% for item in alert_options %}<option value="{{ item.id }}" {{ 'selected' if selected_alert_id == item.id else '' }}>{{ item.title }}</option>{% endfor %}</select></div>
-{% if role == 'administrativa' %}<div class="field"><label for="p-visibility">Quem poderá visualizar</label><select id="p-visibility" name="visibility"><option value="ambas">Gerencial e Administrativa</option><option value="gerencia">Somente Gerencial</option><option value="administrativa">Somente Administrativa</option></select></div>{% else %}<input type="hidden" name="visibility" value="gerencia"><div class="field"><label>Visibilidade</label><input value="Área Gerencial" disabled></div>{% endif %}
+{% if role == 'administrativa' %}<div class="field"><label for="p-visibility">Quem poderá visualizar</label><select id="p-visibility" name="visibility"><option value="ambas">Gerencial e Administrativa</option><option value="gerencia">Somente Gerencial</option><option value="administrativa">Somente Administrativa</option><option value="compras">Somente Área de Compra</option></select></div>{% elif role == 'compras' %}<input type="hidden" name="visibility" value="compras"><div class="field"><label>Visibilidade</label><input value="Área de Compra" disabled></div>{% else %}<input type="hidden" name="visibility" value="gerencia"><div class="field"><label>Visibilidade</label><input value="Área Gerencial" disabled></div>{% endif %}
 <div class="field full"><label for="p-problem">Problema / causa identificada</label><textarea id="p-problem" name="problem" maxlength="3000" placeholder="Descreva o problema ou a causa que será tratada."></textarea></div>
 <div class="field full"><label for="p-action">Ação que será executada *</label><textarea id="p-action" name="action" maxlength="3000" required placeholder="Descreva o que será feito para corrigir ou prevenir o problema."></textarea></div>
 <div class="field full"><button class="btn primary" type="submit">Cadastrar plano de ação</button></div></div></form></details></section>
@@ -866,11 +892,15 @@ MANAGEMENT_TEMPLATE = r"""<!doctype html>
 <form class="record-actions" method="post" action="{{ url_for('atualizar_plano_acao', plan_id=plan.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><label class="muted">Status <select name="status">{% for value,label in plan_status_labels.items() %}<option value="{{ value }}" {{ 'selected' if plan.status == value else '' }}>{{ label }}</option>{% endfor %}</select></label><label class="muted">Responsável <input name="owner" value="{{ plan.owner }}" maxlength="120"></label><label class="muted">Prazo <input name="due_date" type="date" value="{{ plan.due_date_iso }}"></label><label class="muted">Observação de andamento <input name="completion_notes" value="{{ plan.completion_notes }}" maxlength="1200" placeholder="Atualização / resultado"></label><button class="btn small primary" type="submit">Salvar atualização</button></form>
 {% if role == 'administrativa' %}<div class="record-actions"><form method="post" action="{{ url_for('excluir_plano_acao', plan_id=plan.id) }}" onsubmit="return confirm('Excluir este plano de ação?');"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn small danger" type="submit">Excluir plano</button></form></div>{% endif %}</article>{% else %}<div class="empty">Nenhum plano de ação encontrado para os filtros selecionados.</div>{% endfor %}</section>
 {% endif %}
-<div class="note">Os registros são compartilhados pelo banco do Portal. A Área Gerencial visualiza itens destinados à Gerência e itens compartilhados; a Área Administrativa possui visão completa. A primeira versão permite registrar e acompanhar alertas manualmente. A criação automática a partir dos indicadores será ativada após conectarmos as fontes de dados e definirmos as regras de cada indicador.</div><footer class="foot">Supermercado Figura • {{ page_title }} • Acesso restrito</footer></main></body></html>"""
+<div class="note">Os registros são compartilhados pelo banco do Portal. A Área Gerencial visualiza itens destinados à Gerência e itens compartilhados; a Área de Compra visualiza os itens destinados a Compras; a Área Administrativa possui visão completa. A Inteligência de Gestão continua gerando prévias e alertas locais: a publicação no Portal, a alteração de status e a criação de planos de ação dependem de ação autorizada pelo usuário.</div><footer class="foot">Supermercado Figura • {{ page_title }} • Acesso restrito</footer></main></body></html>"""
 
 
 def management_visible_scopes(role: str) -> tuple[str, ...]:
-    return ("gerencia", "ambas") if role == "gerencia" else ("gerencia", "administrativa", "ambas")
+    if role == "gerencia":
+        return ("gerencia", "ambas")
+    if role == "compras":
+        return ("compras",)
+    return ("gerencia", "administrativa", "compras", "ambas")
 
 
 def management_module_stats(role: str) -> tuple[dict, dict]:
@@ -927,6 +957,8 @@ def validate_dashboard_scope(slug: str, role: str) -> str | None:
         abort(400, description="Dashboard relacionado inválido.")
     if role == "gerencia" and slug not in GERENCIA_SLUGS:
         abort(403)
+    if role == "compras" and slug not in COMPRAS_SLUGS:
+        abort(403)
     return slug
 
 
@@ -941,7 +973,7 @@ def parse_optional_date(value: str):
 
 
 def management_dashboard_choices(role: str) -> list[dict]:
-    allowed = GERENCIA_SLUGS if role == "gerencia" else ADMIN_SLUGS
+    allowed = GERENCIA_SLUGS if role == "gerencia" else COMPRAS_SLUGS if role == "compras" else ADMIN_SLUGS
     return [
         {"slug": slug, "title": value["title"]}
         for slug, value in DASHBOARDS.items()
@@ -1035,7 +1067,7 @@ def render_management_page(mode: str):
     common = {
         "mode": mode,
         "role": role,
-        "area_label": "ÁREA GERENCIAL" if role == "gerencia" else "ÁREA ADMINISTRATIVA",
+        "area_label": {"gerencia": "ÁREA GERENCIAL", "administrativa": "ÁREA ADMINISTRATIVA", "compras": "ÁREA DE COMPRA"}[role],
         "page_title": "Central de Alertas" if mode == "alerts" else "Plano de Ação",
         "page_description": (
             "Registre situações que precisam de atenção, acompanhe prioridades e marque o reconhecimento dos alertas."
@@ -1047,8 +1079,8 @@ def render_management_page(mode: str):
         "dashboards": management_dashboard_choices(role),
         "sectors": sorted(MANAGEMENT_SECTORS),
         "stores": ["Todas", "Loja 1", "Loja 2", "Loja 3"],
-        "scope_labels": {"gerencia": "Gerencial", "administrativa": "Administrativa", "ambas": "Compartilhado"},
-        "role_labels": {"gerencia": "Gerencial", "administrativa": "Administrativa"},
+        "scope_labels": {"gerencia": "Gerencial", "administrativa": "Administrativa", "compras": "Área de Compra", "ambas": "Gerencial e Administrativa"},
+        "role_labels": {"gerencia": "Gerencial", "administrativa": "Administrativa", "compras": "Área de Compra"},
         "severity_labels": {"critica": "Crítica", "alta": "Alta", "media": "Média", "baixa": "Baixa"},
         "alert_status_labels": {"aberto": "Aberto", "em_andamento": "Em andamento", "resolvido": "Resolvido", "arquivado": "Arquivado"},
         "plan_status_labels": {"planejado": "Planejado", "em_andamento": "Em andamento", "aguardando": "Aguardando", "concluido": "Concluído", "cancelado": "Cancelado"},
@@ -1103,7 +1135,7 @@ def criar_alerta():
     severity = request.form.get("severity", "media")
     if not title or severity not in ALERT_SEVERITIES:
         abort(400, description="Informe um título e uma prioridade válida para o alerta.")
-    visibility = request.form.get("visibility", "gerencia") if role == "administrativa" else "gerencia"
+    visibility = request.form.get("visibility", "ambas") if role == "administrativa" else role
     if visibility not in MANAGEMENT_SCOPES:
         abort(400, description="Visibilidade inválida.")
     sector = request.form.get("sector", "Geral")
@@ -1113,6 +1145,8 @@ def criar_alerta():
     dashboard_slug = validate_dashboard_scope(request.form.get("dashboard_slug", ""), role)
     if visibility in {"gerencia", "ambas"} and dashboard_slug and dashboard_slug not in GERENCIA_SLUGS:
         abort(400, description="Um alerta compartilhado com a Gerência só pode apontar para dashboards disponíveis nessa área.")
+    if visibility == "compras" and dashboard_slug and dashboard_slug not in COMPRAS_SLUGS:
+        abort(400, description="Um alerta da Área de Compra só pode apontar para Controle de Estoque ou Gestão de Trocas.")
     due_date = parse_optional_date(request.form.get("due_date", ""))
     requires_action = request.form.get("requires_action") == "1"
     with database_connection() as connection:
@@ -1206,7 +1240,7 @@ def criar_plano_acao():
     priority = request.form.get("priority", "media")
     if not title or not action or priority not in PLAN_PRIORITIES:
         abort(400, description="Informe o título, a ação e uma prioridade válida.")
-    visibility = request.form.get("visibility", "gerencia") if role == "administrativa" else "gerencia"
+    visibility = request.form.get("visibility", "ambas") if role == "administrativa" else role
     if visibility not in MANAGEMENT_SCOPES:
         abort(400, description="Visibilidade inválida.")
     sector = request.form.get("sector", "Geral")
@@ -1217,6 +1251,8 @@ def criar_plano_acao():
     dashboard_slug = validate_dashboard_scope(request.form.get("dashboard_slug", ""), role)
     if visibility in {"gerencia", "ambas"} and dashboard_slug and dashboard_slug not in GERENCIA_SLUGS:
         abort(400, description="Um plano compartilhado com a Gerência só pode apontar para dashboards disponíveis nessa área.")
+    if visibility == "compras" and dashboard_slug and dashboard_slug not in COMPRAS_SLUGS:
+        abort(400, description="Um plano da Área de Compra só pode apontar para Controle de Estoque ou Gestão de Trocas.")
     related_raw = request.form.get("related_alert_id", "").strip()
     related_alert_id = None
     if related_raw:
@@ -1229,7 +1265,9 @@ def criar_plano_acao():
         if not alert or not is_scope_visible(role, alert["visibility"]):
             abort(403, description="Você não pode vincular um alerta que não está disponível na sua área.")
         if visibility in {"gerencia", "ambas"} and alert["visibility"] not in {"gerencia", "ambas"}:
-            abort(400, description="Um plano compartilhado com a Gerência não pode ser vinculado a um alerta administrativo restrito.")
+            abort(400, description="Um plano compartilhado com a Gerência não pode ser vinculado a um alerta de outra área.")
+        if visibility == "compras" and alert["visibility"] != "compras":
+            abort(400, description="Um plano da Área de Compra só pode ser vinculado a alertas da própria Área de Compra.")
     with database_connection() as connection:
         row = connection.execute(
             """INSERT INTO portal_action_plans
@@ -1452,6 +1490,8 @@ def correction_api_guard(slug: str):
     if role is None:
         return jsonify({"error": "Sua sessão expirou. Entre novamente pelo Portal."}), 401
     if role == "gerencia" and slug not in GERENCIA_SLUGS:
+        return jsonify({"error": "Acesso não autorizado."}), 403
+    if role == "compras" and slug not in COMPRAS_SLUGS:
         return jsonify({"error": "Acesso não autorizado."}), 403
     return None
 
@@ -2296,6 +2336,10 @@ def api_intelligence_ingest():
             if visibility in {"gerencia", "ambas"} and dashboard_slug not in GERENCIA_SLUGS:
                 return api_error(
                     f"Dashboard {dashboard_slug} não está disponível para a visibilidade {visibility}.", 400
+                )
+            if visibility == "compras" and dashboard_slug not in COMPRAS_SLUGS:
+                return api_error(
+                    f"Dashboard {dashboard_slug} não está disponível para a Área de Compra.", 400
                 )
 
         def optional_number(value, field_name):
