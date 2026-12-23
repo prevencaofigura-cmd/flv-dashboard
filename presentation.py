@@ -531,7 +531,7 @@ button,input,select{font:inherit}.shell{width:min(1500px,calc(100% - 34px));marg
     <div class="toolbar"><input class="search" id="searchSlides" type="search" placeholder="Buscar por loja, setor ou nome do gráfico..."><button class="btn" id="selectAll">Selecionar todos</button><button class="btn" id="clearAll">Limpar seleção</button></div>
     <div class="groups" id="dashboardGroups">
       {% for group in groups %}
-      <details class="group" data-group="{{ group.title|e }}" {% if loop.index <= 3 %}open{% endif %}>
+      <details class="group" data-group="{{ group.title|e }}">
         <summary><input class="group-check" type="checkbox" data-group-check="{{ group.slug }}" aria-label="Selecionar todos os gráficos deste painel"><span class="group-name">{{ group.icon }} {{ group.title }}</span><span class="group-meta">{{ group.count }} gráficos</span></summary>
         <div class="options">
           {% for slide in group.slides %}
