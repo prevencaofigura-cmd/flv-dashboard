@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<meta name="sf-embalagens-chart-targets" content="overviewTrend,productQty,productCost,productWeekly,sacolasAverage">
+<title>Controle de Embalagens | Supermercado Figura</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:#121d2d;--panel2:#172437;--line:#25364d;--text:#edf3fa;--muted:#91a2b8;--blue:#55a6ff;--teal:#18c6a3;--gold:#f2b84b;--purple:#a78bfa;--red:#f07878;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 0%,#172a43 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+.shell{max-width:1540px;margin:0 auto;padding:26px 28px 42px}.topline{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}.brand{font-size:11px;letter-spacing:.18em;color:#9db2ca;font-weight:800;text-transform:uppercase}.updated{font-size:12px;color:var(--muted)}
+.hero{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:22px}.eyebrow{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--teal);font-weight:800;margin-bottom:9px}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 9px;font-weight:800;letter-spacing:-.035em}.hero p{margin:0;color:#a8b8ca;font-size:14px;line-height:1.6;max-width:760px}.hero-tag{border:1px solid #29435a;color:#b9d6eb;background:#14283a;padding:10px 14px;border-radius:999px;font-size:12px;white-space:nowrap}
+.notice{display:none;padding:12px 15px;border:1px solid #6d5830;background:#2b2518;color:#f5d99e;border-radius:12px;font-size:13px;margin:0 0 18px}.notice.show{display:block}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:rgba(18,29,45,.85);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:18px}.filter{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:12px}.filter select{appearance:none;background:#0e1928;color:var(--text);border:1px solid #33465f;border-radius:9px;padding:9px 34px 9px 11px;font-size:12px;outline:none;min-width:150px}.filter select:focus{border-color:var(--blue)}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 20px}.tab{border:1px solid #2a3a50;color:#a9b8ca;background:#111d2c;padding:10px 15px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:.18s}.tab:hover{border-color:#53708e;color:#fff}.tab.active{background:#173b4a;border-color:#1c9d89;color:#ccfff3;box-shadow:inset 0 0 0 1px #1c9d8955}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}.kpi{background:linear-gradient(145deg,#17263a,#111c2b);border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;min-height:112px;position:relative;overflow:hidden}.kpi:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-26px;top:-35px;background:var(--accent);opacity:.08}.kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}.kpi-value{font-size:clamp(22px,2.4vw,30px);font-weight:800;margin-top:12px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.kpi-sub{font-size:11px;color:#8396ac;margin-top:5px}
+.panel{background:linear-gradient(145deg,rgba(20,32,49,.98),rgba(15,25,39,.98));border:1px solid var(--line);border-radius:var(--radius);padding:17px 18px;min-width:0;box-shadow:0 10px 28px rgba(0,0,0,.12)}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:5px}.panel h2{font-size:15px;margin:0 0 5px;font-weight:800}.panel .sub{font-size:11px;color:var(--muted);margin:0;line-height:1.5}.chart{height:330px;width:100%}.chart.tall{height:380px}.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}.grid2.equal{grid-template-columns:1fr 1fr}.full{margin-bottom:14px}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 12px}.section-title h2{font-size:17px;margin:0}.section-title span{font-size:11px;color:var(--muted)}.unit-note{color:#8094ab;font-size:11px;margin:8px 1px 0}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:740px;font-size:12px}th{padding:12px 13px;color:#9db0c5;text-align:right;background:#101a29;font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}td{padding:11px 13px;text-align:right;border-bottom:1px solid #223249;color:#dce6f1;white-space:nowrap}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#1a2a3f}.muted{color:var(--muted)}.empty{padding:36px 14px;text-align:center;color:var(--muted);font-size:13px}.hidden{display:none!important}.footer{font-size:10px;color:#71849b;text-align:center;margin-top:28px;line-height:1.7}
+@media(max-width:950px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2,.grid2.equal{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.hero-tag{white-space:normal}}
+@media(max-width:560px){.shell{padding:18px 13px 30px}.topline{align-items:flex-start;flex-direction:column}.filters{align-items:stretch}.filter{justify-content:space-between;width:100%}.filter select{flex:1;max-width:65%}.kpis{gap:8px}.kpi{padding:13px;min-height:100px}.kpi-value{font-size:22px}.panel{padding:14px 12px}.chart{height:290px}.chart.tall{height:320px}.tab{padding:9px 11px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="topline"><div class="brand">Supermercado Figura · Inteligência Gerencial</div><div class="updated">Dashboard gerado em <span id="generatedAt">—</span></div></div>
+  <header class="hero"><div><div class="eyebrow">Gestão de materiais e custos</div><h1>Controle de Embalagens</h1><p>Acompanhamento do consumo e dos custos de sacolas, bobina térmica e bobina pacote, com visão consolidada e análise por loja e período.</p></div><div class="hero-tag">3 categorias · 3 lojas</div></header>
+  <div id="partialNotice" class="notice"></div>
+  <div class="filters">
+    <label class="filter">Período <select id="rangeSelect"><option value="12">Últimos 12 meses</option><option value="24">Últimos 24 meses</option><option value="all">Todo o histórico</option></select></label>
+    <label class="filter">Loja <select id="storeSelect"><option value="all">Todas as lojas</option><option value="L1">Loja 1</option><option value="L2">Loja 2</option><option value="L3">Loja 3</option></select></label>
+  </div>
+  <nav class="tabs" aria-label="Categorias de embalagens">
+    <button class="tab active" data-tab="overview">Visão geral</button>
+    <button class="tab" data-tab="sacolas">Sacolas</button>
+    <button class="tab" data-tab="termica">Bobina Térmica</button>
+    <button class="tab" data-tab="pacote">Bobina Pacote</button>
+  </nav>
+  <section id="overviewView">
+    <div class="kpis" id="overviewKpis"></div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><div><h2>Evolução mensal dos custos</h2><p class="sub">Comparativo do custo total de cada tipo de embalagem · R$</p></div></div><div id="overviewTrend" class="chart"></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>Distribuição dos custos</h2><p class="sub">Participação de cada embalagem no período selecionado</p></div></div><div id="overviewShare" class="chart"></div></div>
+    </div>
+    <div class="panel full"><div class="panel-head"><div><h2>Custo acumulado por loja e tipo</h2><p class="sub">Comparação no período selecionado · R$</p></div></div><div id="overviewStores" class="chart"></div></div>
+  </section>
+  <section id="productView" class="hidden">
+    <div class="kpis" id="productKpis"></div>
+    <div class="section-title"><h2 id="productTitle">—</h2><span id="productPeriodLabel"></span></div>
+    <div class="grid2 equal">
+      <div class="panel"><div class="panel-head"><div><h2>Consumo mensal por loja</h2><p class="sub">Quantidade registrada no mês · unidades conforme arquivo de origem</p></div></div><div id="productQty" class="chart"></div></div>
+      <div class="panel"><div class="panel-head"><div><h2>Custo mensal por loja</h2><p class="sub">Valor registrado no mês · R$</p></div></div><div id="productCost" class="chart"></div></div>
+    </div>
+    <div class="panel full" id="sacolasAveragePanel" style="display:none"><div class="panel-head"><div><h2>Média de sacolas por cupom</h2><p class="sub">Indicador mensal informado no CSV de Sacolas, separado por loja. Valores de erro ou sem cálculo permanecem sem ponto no gráfico.</p></div></div><div id="sacolasAverage" class="chart tall"></div></div>
+    <div class="panel full"><div class="panel-head"><div><h2>Movimentação por período</h2><p class="sub">Consumo semanal informado no arquivo · períodos de 1 a 7, 8 a 14, 15 a 21 e 22 a 31</p></div></div><div id="productWeekly" class="chart tall"></div><div class="unit-note">Períodos sem lançamento permanecem sem registro; não são convertidos em consumo zero.</div></div>
+    <div class="panel full"><div class="panel-head"><div><h2>Resumo mensal</h2><p class="sub">Totais mensais por loja, conforme os campos de totalização dos CSVs</p></div></div><div id="productTable" class="table-wrap"></div></div>
+  </section>
+  <div class="footer">Fonte: arquivos CSV da pasta Controle de Embalagens. Os totais mensais utilizam as colunas mensais da planilha; os gráficos por período utilizam os lançamentos semanais.<br>Campos vazios e erros de fórmula não são interpretados como valores zero.</div>
+</div>
+<script id="dashboardData" type="application/json">{"products":{"sacolas":{"key":"sacolas","label":"Sacolas","source":"Controle EMBAC - SACOLAS 2-5-2-1.csv","monthly":[{"sort":"2024-01","month":"Jan/24","stores":{"L1":{"qty":56994.0,"cost":4792.0,"avg_bags_per_coupon":2.0},"L2":{"qty":12000.0,"cost":900.0,"avg_bags_per_coupon":2.99},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":68994.0,"total_cost":5692.0},{"sort":"2024-02","month":"Fev/24","stores":{"L1":{"qty":37000.0,"cost":3141.0,"avg_bags_per_coupon":4.0},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":37000.0,"total_cost":3141.0},{"sort":"2024-03","month":"Mar/24","stores":{"L1":{"qty":34000.0,"cost":2705.0,"avg_bags_per_coupon":5.0},"L2":{"qty":2000.0,"cost":150.0,"avg_bags_per_coupon":20.01},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":36000.0,"total_cost":2855.0},{"sort":"2024-04","month":"Abr/24","stores":{"L1":{"qty":27000.0,"cost":2430.0,"avg_bags_per_coupon":5.0},"L2":{"qty":21000.0,"cost":1875.0,"avg_bags_per_coupon":1.55},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":48000.0,"total_cost":4305.0},{"sort":"2024-05","month":"Mai/24","stores":{"L1":{"qty":33000.0,"cost":2880.0,"avg_bags_per_coupon":4.0},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":33000.0,"total_cost":2880.0},{"sort":"2024-06","month":"Jun/24","stores":{"L1":{"qty":16000.0,"cost":1080.0,"avg_bags_per_coupon":8.0},"L2":{"qty":12000.0,"cost":720.0,"avg_bags_per_coupon":2.88},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":28000.0,"total_cost":1800.0},{"sort":"2024-07","month":"Jul/24","stores":{"L1":{"qty":27000.0,"cost":2430.0,"avg_bags_per_coupon":5.0},"L2":{"qty":9000.0,"cost":780.0,"avg_bags_per_coupon":3.6},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":36000.0,"total_cost":3210.0},{"sort":"2024-08","month":"Ago/24","stores":{"L1":{"qty":42000.0,"cost":3780.0,"avg_bags_per_coupon":3.0},"L2":{"qty":18000.0,"cost":1620.0,"avg_bags_per_coupon":2.04},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":60000.0,"total_cost":5400.0},{"sort":"2024-09","month":"Set/24","stores":{"L1":{"qty":33000.0,"cost":3540.0,"avg_bags_per_coupon":4.0},"L2":{"qty":14000.0,"cost":1340.0,"avg_bags_per_coupon":2.69},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":47000.0,"total_cost":4880.0},{"sort":"2024-10","month":"Out/24","stores":{"L1":{"qty":100000.0,"cost":9000.0,"avg_bags_per_coupon":1.0},"L2":{"qty":20000.0,"cost":1800.0,"avg_bags_per_coupon":2.06},"L3":{"qty":101000.0,"cost":8970.0,"avg_bags_per_coupon":1.0}},"total_qty":221000.0,"total_cost":19770.0},{"sort":"2024-11","month":"Nov/24","stores":{"L1":{"qty":19000.0,"cost":1750.0,"avg_bags_per_coupon":7.0},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":19000.0,"cost":1710.0,"avg_bags_per_coupon":7.0}},"total_qty":38000.0,"total_cost":3460.0},{"sort":"2024-12","month":"Dez/24","stores":{"L1":{"qty":20000.0,"cost":1800.0,"avg_bags_per_coupon":7.0},"L2":{"qty":13000.0,"cost":1210.0,"avg_bags_per_coupon":3.7},"L3":{"qty":38000.0,"cost":3540.0,"avg_bags_per_coupon":4.0}},"total_qty":71000.0,"total_cost":6550.0},{"sort":"2025-01","month":"Jan/25","stores":{"L1":{"qty":13000.0,"cost":1170.0,"avg_bags_per_coupon":9.0},"L2":{"qty":10000.0,"cost":900.0,"avg_bags_per_coupon":3.99},"L3":{"qty":35030.0,"cost":3239.0,"avg_bags_per_coupon":3.0}},"total_qty":58030.0,"total_cost":5309.0},{"sort":"2025-02","month":"Fev/25","stores":{"L1":{"qty":47006.0,"cost":4231.0,"avg_bags_per_coupon":2.0},"L2":{"qty":23000.0,"cost":2070.0,"avg_bags_per_coupon":2.0},"L3":{"qty":36000.0,"cost":3240.0,"avg_bags_per_coupon":3.0}},"total_qty":106006.0,"total_cost":9541.0},{"sort":"2025-03","month":"Mar/25","stores":{"L1":{"qty":30994.0,"cost":2306.0,"avg_bags_per_coupon":4.0},"L2":{"qty":25000.0,"cost":1880.0,"avg_bags_per_coupon":2.0},"L3":{"qty":38000.0,"cost":3150.0,"avg_bags_per_coupon":4.0}},"total_qty":93994.0,"total_cost":7336.0},{"sort":"2025-04","month":"Abr/25","stores":{"L1":{"qty":26000.0,"cost":2016.0,"avg_bags_per_coupon":5.0},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":59000.0,"cost":4458.0,"avg_bags_per_coupon":2.0}},"total_qty":85000.0,"total_cost":6474.0},{"sort":"2025-05","month":"Mai/25","stores":{"L1":{"qty":20000.0,"cost":1566.0,"avg_bags_per_coupon":5.0},"L2":{"qty":12000.0,"cost":900.0,"avg_bags_per_coupon":4.0},"L3":{"qty":48000.0,"cost":3600.0,"avg_bags_per_coupon":2.0}},"total_qty":80000.0,"total_cost":6066.0},{"sort":"2025-06","month":"Jun/25","stores":{"L1":{"qty":30000.0,"cost":2250.0,"avg_bags_per_coupon":3.0},"L2":{"qty":10000.0,"cost":783.0,"avg_bags_per_coupon":4.0},"L3":{"qty":48000.0,"cost":3600.0,"avg_bags_per_coupon":3.0}},"total_qty":88000.0,"total_cost":6633.0},{"sort":"2025-07","month":"Jul/25","stores":{"L1":{"qty":27000.0,"cost":1230.0,"avg_bags_per_coupon":4.0},"L2":{"qty":32000.0,"cost":2466.0,"avg_bags_per_coupon":1.0},"L3":{"qty":38000.0,"cost":2371.0,"avg_bags_per_coupon":4.0}},"total_qty":97000.0,"total_cost":6067.0},{"sort":"2025-08","month":"Ago/25","stores":{"L1":{"qty":33000.0,"cost":2385.0,"avg_bags_per_coupon":3.0},"L2":{"qty":6000.0,"cost":450.0,"avg_bags_per_coupon":6.0},"L3":{"qty":73000.0,"cost":5775.0,"avg_bags_per_coupon":2.0}},"total_qty":112000.0,"total_cost":8610.0},{"sort":"2025-09","month":"Set/25","stores":{"L1":{"qty":12000.0,"cost":900.0,"avg_bags_per_coupon":8.0},"L2":{"qty":6000.0,"cost":450.0,"avg_bags_per_coupon":6.0},"L3":{"qty":44000.0,"cost":3300.0,"avg_bags_per_coupon":3.0}},"total_qty":62000.0,"total_cost":4650.0},{"sort":"2025-10","month":"Out/25","stores":{"L1":{"qty":29000.0,"cost":2175.0,"avg_bags_per_coupon":4.0},"L2":{"qty":16000.0,"cost":1200.0,"avg_bags_per_coupon":3.0},"L3":{"qty":60000.0,"cost":4404.0,"avg_bags_per_coupon":3.0}},"total_qty":105000.0,"total_cost":7779.0},{"sort":"2025-11","month":"Nov/25","stores":{"L1":{"qty":21000.0,"cost":1407.0,"avg_bags_per_coupon":5.0},"L2":{"qty":11000.0,"cost":737.0,"avg_bags_per_coupon":4.0},"L3":{"qty":32000.0,"cost":2144.0,"avg_bags_per_coupon":5.0}},"total_qty":64000.0,"total_cost":4288.0},{"sort":"2025-12","month":"Dez/25","stores":{"L1":{"qty":25000.0,"cost":1806.0,"avg_bags_per_coupon":5.0},"L2":{"qty":18000.0,"cost":1296.0,"avg_bags_per_coupon":3.0},"L3":{"qty":53000.0,"cost":3852.0,"avg_bags_per_coupon":4.0}},"total_qty":96000.0,"total_cost":6954.0},{"sort":"2026-01","month":"Jan/26","stores":{"L1":{"qty":23000.0,"cost":1656.0,"avg_bags_per_coupon":5.0},"L2":{"qty":7000.0,"cost":504.0,"avg_bags_per_coupon":7.0},"L3":{"qty":42000.0,"cost":3096.0,"avg_bags_per_coupon":4.0}},"total_qty":72000.0,"total_cost":5256.0},{"sort":"2026-02","month":"Fev/26","stores":{"L1":{"qty":25000.0,"cost":1848.0,"avg_bags_per_coupon":4.0},"L2":{"qty":7000.0,"cost":504.0,"avg_bags_per_coupon":6.0},"L3":{"qty":39000.0,"cost":2880.0,"avg_bags_per_coupon":4.0}},"total_qty":71000.0,"total_cost":5232.0},{"sort":"2026-03","month":"Mar/26","stores":{"L1":{"qty":17000.0,"cost":1343.0,"avg_bags_per_coupon":7.0},"L2":{"qty":12000.0,"cost":1442.0,"avg_bags_per_coupon":4.0},"L3":{"qty":26999.0,"cost":2343.0,"avg_bags_per_coupon":6.0}},"total_qty":55999.0,"total_cost":5128.0},{"sort":"2026-04","month":"Abr/26","stores":{"L1":{"qty":30000.0,"cost":2370.0,"avg_bags_per_coupon":4.0},"L2":{"qty":12000.0,"cost":1442.0,"avg_bags_per_coupon":4.0},"L3":{"qty":54000.0,"cost":4356.0,"avg_bags_per_coupon":3.0}},"total_qty":96000.0,"total_cost":8168.0},{"sort":"2026-05","month":"Mai/26","stores":{"L1":{"qty":21000.0,"cost":1659.0,"avg_bags_per_coupon":5.0},"L2":{"qty":12300.0,"cost":24.0,"avg_bags_per_coupon":3.0},"L3":{"qty":36000.0,"cost":2844.0,"avg_bags_per_coupon":4.0}},"total_qty":69300.0,"total_cost":4527.0},{"sort":"2026-06","month":"Jun/26","stores":{"L1":{"qty":55700.0,"cost":4640.0,"avg_bags_per_coupon":2.0},"L2":{"qty":12000.0,"cost":1068.0,"avg_bags_per_coupon":3.0},"L3":{"qty":72000.0,"cost":6822.0,"avg_bags_per_coupon":2.0}},"total_qty":139700.0,"total_cost":12530.0},{"sort":"2026-07","month":"Jul/26","stores":{"L1":{"qty":32000.0,"cost":2944.0,"avg_bags_per_coupon":4.0},"L2":{"qty":10000.0,"cost":926.0,"avg_bags_per_coupon":4.0},"L3":{"qty":55000.0,"cost":5021.0,"avg_bags_per_coupon":3.0}},"total_qty":97000.0,"total_cost":8891.0},{"sort":"2026-08","month":"Ago/26","stores":{"L1":{"qty":18000.0,"cost":1700.0,"avg_bags_per_coupon":6.0},"L2":{"qty":5000.0,"cost":475.0,"avg_bags_per_coupon":8.0},"L3":{"qty":58000.0,"cost":5510.0,"avg_bags_per_coupon":3.0}},"total_qty":81000.0,"total_cost":7685.0},{"sort":"2026-09","month":"Set/26","stores":{"L1":{"qty":25000.0,"cost":2375.0,"avg_bags_per_coupon":4.0},"L2":{"qty":8000.0,"cost":760.0,"avg_bags_per_coupon":5.0},"L3":{"qty":60000.0,"cost":5502.0,"avg_bags_per_coupon":3.0}},"total_qty":93000.0,"total_cost":8637.0},{"sort":"2026-10","month":"Out/26","stores":{"L1":{"qty":42000.0,"cost":3870.0,"avg_bags_per_coupon":3.0},"L2":{"qty":11000.0,"cost":1020.0,"avg_bags_per_coupon":4.0},"L3":{"qty":61000.0,"cost":5727.0,"avg_bags_per_coupon":3.0}},"total_qty":114000.0,"total_cost":10617.0},{"sort":"2026-11","month":"Nov/26","stores":{"L1":{"qty":37000.0,"cost":3330.0,"avg_bags_per_coupon":3.0},"L2":{"qty":7000.0,"cost":630.0,"avg_bags_per_coupon":7.0},"L3":{"qty":60000.0,"cost":5411.0,"avg_bags_per_coupon":3.0}},"total_qty":104000.0,"total_cost":9371.0},{"sort":"2026-12","month":"Dez/26","stores":{"L1":{"qty":19000.0,"cost":1710.0,"avg_bags_per_coupon":4.0},"L2":{"qty":6000.0,"cost":540.0,"avg_bags_per_coupon":5.0},"L3":{"qty":37000.0,"cost":3330.0,"avg_bags_per_coupon":3.0}},"total_qty":62000.0,"total_cost":5580.0}],"weekly":[{"sort":"2024-01","month":"Jan/24","period":"1 a 7","label":"Jan/24 · 1 a 7","stores":{"L1":{"qty":5000.0,"cost":436.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-01","month":"Jan/24","period":"8 a 14","label":"Jan/24 · 8 a 14","stores":{"L1":{"qty":36994.0,"cost":2926.0},"L2":{"qty":6000.0,"cost":450.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-01","month":"Jan/24","period":"15 a 21","label":"Jan/24 · 15 a 21","stores":{"L1":{"qty":3000.0,"cost":225.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-01","month":"Jan/24","period":"22 a 31","label":"Jan/24 · 22 a 31","stores":{"L1":{"qty":12000.0,"cost":1205.0},"L2":{"qty":6000.0,"cost":450.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-02","month":"Fev/24","period":"1 a 7","label":"Fev/24 · 1 a 7","stores":{"L1":{"qty":5000.0,"cost":436.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-02","month":"Fev/24","period":"8 a 14","label":"Fev/24 · 8 a 14","stores":{"L1":{"qty":14000.0,"cost":1050.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-02","month":"Fev/24","period":"15 a 21","label":"Fev/24 · 15 a 21","stores":{"L1":{"qty":12000.0,"cost":1205.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-02","month":"Fev/24","period":"22 a 31","label":"Fev/24 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-03","month":"Mar/24","period":"1 a 7","label":"Mar/24 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-03","month":"Mar/24","period":"8 a 14","label":"Mar/24 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-03","month":"Mar/24","period":"15 a 21","label":"Mar/24 · 15 a 21","stores":{"L1":{"qty":16000.0,"cost":1200.0},"L2":{"qty":2000.0,"cost":150.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-03","month":"Mar/24","period":"22 a 31","label":"Mar/24 · 22 a 31","stores":{"L1":{"qty":12000.0,"cost":1055.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-04","month":"Abr/24","period":"1 a 7","label":"Abr/24 · 1 a 7","stores":{"L1":{"qty":10000.0,"cost":940.0},"L2":{"qty":5000.0,"cost":470.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-04","month":"Abr/24","period":"8 a 14","label":"Abr/24 · 8 a 14","stores":{"L1":{"qty":3000.0,"cost":255.0},"L2":{"qty":4000.0,"cost":385.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-04","month":"Abr/24","period":"15 a 21","label":"Abr/24 · 15 a 21","stores":{"L1":{"qty":8000.0,"cost":725.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-04","month":"Abr/24","period":"22 a 31","label":"Abr/24 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":510.0},"L2":{"qty":12000.0,"cost":1020.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-05","month":"Mai/24","period":"1 a 7","label":"Mai/24 · 1 a 7","stores":{"L1":{"qty":9000.0,"cost":810.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-05","month":"Mai/24","period":"8 a 14","label":"Mai/24 · 8 a 14","stores":{"L1":{"qty":6000.0,"cost":510.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-05","month":"Mai/24","period":"15 a 21","label":"Mai/24 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":510.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-05","month":"Mai/24","period":"22 a 31","label":"Mai/24 · 22 a 31","stores":{"L1":{"qty":12000.0,"cost":1050.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-06","month":"Jun/24","period":"1 a 7","label":"Jun/24 · 1 a 7","stores":{"L1":{"qty":4000.0,"cost":360.0},"L2":{"qty":12000.0,"cost":720.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-06","month":"Jun/24","period":"8 a 14","label":"Jun/24 · 8 a 14","stores":{"L1":{"qty":12000.0,"cost":720.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-06","month":"Jun/24","period":"15 a 21","label":"Jun/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-06","month":"Jun/24","period":"22 a 31","label":"Jun/24 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-07","month":"Jul/24","period":"1 a 7","label":"Jul/24 · 1 a 7","stores":{"L1":{"qty":9000.0,"cost":810.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":null}}},{"sort":"2024-07","month":"Jul/24","period":"8 a 14","label":"Jul/24 · 8 a 14","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":3000.0,"cost":270.0},"L3":{"qty":0.0,"cost":null}}},{"sort":"2024-07","month":"Jul/24","period":"15 a 21","label":"Jul/24 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":6000.0,"cost":510.0},"L3":{"qty":0.0,"cost":null}}},{"sort":"2024-07","month":"Jul/24","period":"22 a 31","label":"Jul/24 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":null}}},{"sort":"2024-08","month":"Ago/24","period":"1 a 7","label":"Ago/24 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":6000.0,"cost":540.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-08","month":"Ago/24","period":"8 a 14","label":"Ago/24 · 8 a 14","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-08","month":"Ago/24","period":"15 a 21","label":"Ago/24 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-08","month":"Ago/24","period":"22 a 31","label":"Ago/24 · 22 a 31","stores":{"L1":{"qty":24000.0,"cost":2160.0},"L2":{"qty":12000.0,"cost":1080.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-09","month":"Set/24","period":"1 a 7","label":"Set/24 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-09","month":"Set/24","period":"8 a 14","label":"Set/24 · 8 a 14","stores":{"L1":{"qty":8000.0,"cost":760.0},"L2":{"qty":8000.0,"cost":800.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-09","month":"Set/24","period":"15 a 21","label":"Set/24 · 15 a 21","stores":{"L1":{"qty":13000.0,"cost":1700.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-09","month":"Set/24","period":"22 a 31","label":"Set/24 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":6000.0,"cost":540.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-10","month":"Out/24","period":"1 a 7","label":"Out/24 · 1 a 7","stores":{"L1":{"qty":82000.0,"cost":7380.0},"L2":{"qty":2000.0,"cost":180.0},"L3":{"qty":80000.0,"cost":7200.0}}},{"sort":"2024-10","month":"Out/24","period":"8 a 14","label":"Out/24 · 8 a 14","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-10","month":"Out/24","period":"15 a 21","label":"Out/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":9000.0,"cost":850.0}}},{"sort":"2024-10","month":"Out/24","period":"22 a 31","label":"Out/24 · 22 a 31","stores":{"L1":{"qty":12000.0,"cost":1080.0},"L2":{"qty":18000.0,"cost":1620.0},"L3":{"qty":12000.0,"cost":920.0}}},{"sort":"2024-11","month":"Nov/24","period":"1 a 7","label":"Nov/24 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":10000.0,"cost":900.0}}},{"sort":"2024-11","month":"Nov/24","period":"8 a 14","label":"Nov/24 · 8 a 14","stores":{"L1":{"qty":13000.0,"cost":1210.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-11","month":"Nov/24","period":"15 a 21","label":"Nov/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-11","month":"Nov/24","period":"22 a 31","label":"Nov/24 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":9000.0,"cost":810.0}}},{"sort":"2024-12","month":"Dez/24","period":"1 a 7","label":"Dez/24 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":7000.0,"cost":710.0}}},{"sort":"2024-12","month":"Dez/24","period":"8 a 14","label":"Dez/24 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":7000.0,"cost":670.0},"L3":{"qty":14000.0,"cost":1260.0}}},{"sort":"2024-12","month":"Dez/24","period":"15 a 21","label":"Dez/24 · 15 a 21","stores":{"L1":{"qty":7000.0,"cost":630.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":17000.0,"cost":1570.0}}},{"sort":"2024-12","month":"Dez/24","period":"22 a 31","label":"Dez/24 · 22 a 31","stores":{"L1":{"qty":7000.0,"cost":630.0},"L2":{"qty":6000.0,"cost":540.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-01","month":"Jan/25","period":"1 a 7","label":"Jan/25 · 1 a 7","stores":{"L1":{"qty":7000.0,"cost":630.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":14030.0,"cost":1349.0}}},{"sort":"2025-01","month":"Jan/25","period":"8 a 14","label":"Jan/25 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":10000.0,"cost":900.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-01","month":"Jan/25","period":"15 a 21","label":"Jan/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-01","month":"Jan/25","period":"22 a 31","label":"Jan/25 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":21000.0,"cost":1890.0}}},{"sort":"2025-02","month":"Fev/25","period":"1 a 7","label":"Fev/25 · 1 a 7","stores":{"L1":{"qty":7000.0,"cost":630.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6000.0,"cost":540.0}}},{"sort":"2025-02","month":"Fev/25","period":"8 a 14","label":"Fev/25 · 8 a 14","stores":{"L1":{"qty":7000.0,"cost":630.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-02","month":"Fev/25","period":"15 a 21","label":"Fev/25 · 15 a 21","stores":{"L1":{"qty":26006.0,"cost":2341.0},"L2":{"qty":23000.0,"cost":2070.0},"L3":{"qty":24000.0,"cost":2160.0}}},{"sort":"2025-02","month":"Fev/25","period":"22 a 31","label":"Fev/25 · 22 a 31","stores":{"L1":{"qty":7000.0,"cost":630.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6000.0,"cost":540.0}}},{"sort":"2025-03","month":"Mar/25","period":"1 a 7","label":"Mar/25 · 1 a 7","stores":{"L1":{"qty":7000.0,"cost":530.0},"L2":{"qty":7000.0,"cost":530.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-03","month":"Mar/25","period":"8 a 14","label":"Mar/25 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":20000.0,"cost":1800.0}}},{"sort":"2025-03","month":"Mar/25","period":"15 a 21","label":"Mar/25 · 15 a 21","stores":{"L1":{"qty":11000.0,"cost":768.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-03","month":"Mar/25","period":"22 a 31","label":"Mar/25 · 22 a 31","stores":{"L1":{"qty":12994.0,"cost":1008.0},"L2":{"qty":18000.0,"cost":1350.0},"L3":{"qty":18000.0,"cost":1350.0}}},{"sort":"2025-04","month":"Abr/25","period":"1 a 7","label":"Abr/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-04","month":"Abr/25","period":"8 a 14","label":"Abr/25 · 8 a 14","stores":{"L1":{"qty":7000.0,"cost":558.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":17000.0,"cost":1308.0}}},{"sort":"2025-04","month":"Abr/25","period":"15 a 21","label":"Abr/25 · 15 a 21","stores":{"L1":{"qty":7000.0,"cost":558.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":22000.0,"cost":1650.0}}},{"sort":"2025-04","month":"Abr/25","period":"22 a 31","label":"Abr/25 · 22 a 31","stores":{"L1":{"qty":12000.0,"cost":900.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":20000.0,"cost":1500.0}}},{"sort":"2025-05","month":"Mai/25","period":"1 a 7","label":"Mai/25 · 1 a 7","stores":{"L1":{"qty":7000.0,"cost":558.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":18000.0,"cost":1350.0}}},{"sort":"2025-05","month":"Mai/25","period":"8 a 14","label":"Mai/25 · 8 a 14","stores":{"L1":{"qty":7000.0,"cost":558.0},"L2":{"qty":6000.0,"cost":450.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-05","month":"Mai/25","period":"15 a 21","label":"Mai/25 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":900.0}}},{"sort":"2025-05","month":"Mai/25","period":"22 a 31","label":"Mai/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":6000.0,"cost":450.0},"L3":{"qty":18000.0,"cost":1350.0}}},{"sort":"2025-06","month":"Jun/25","period":"1 a 7","label":"Jun/25 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-06","month":"Jun/25","period":"8 a 14","label":"Jun/25 · 8 a 14","stores":{"L1":{"qty":12000.0,"cost":900.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-06","month":"Jun/25","period":"15 a 21","label":"Jun/25 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-06","month":"Jun/25","period":"22 a 31","label":"Jun/25 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":10000.0,"cost":783.0},"L3":{"qty":48000.0,"cost":3600.0}}},{"sort":"2025-07","month":"Jul/25","period":"1 a 7","label":"Jul/25 · 1 a 7","stores":{"L1":{"qty":8000.0,"cost":330.0},"L2":{"qty":6000.0,"cost":450.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-07","month":"Jul/25","period":"8 a 14","label":"Jul/25 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":14000.0,"cost":415.0}}},{"sort":"2025-07","month":"Jul/25","period":"15 a 21","label":"Jul/25 · 15 a 21","stores":{"L1":{"qty":16000.0,"cost":684.0},"L2":{"qty":13000.0,"cost":1008.0},"L3":{"qty":12000.0,"cost":978.0}}},{"sort":"2025-07","month":"Jul/25","period":"22 a 31","label":"Jul/25 · 22 a 31","stores":{"L1":{"qty":3000.0,"cost":216.0},"L2":{"qty":13000.0,"cost":1008.0},"L3":{"qty":12000.0,"cost":978.0}}},{"sort":"2025-08","month":"Ago/25","period":"1 a 7","label":"Ago/25 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":40000.0,"cost":3000.0}}},{"sort":"2025-08","month":"Ago/25","period":"8 a 14","label":"Ago/25 · 8 a 14","stores":{"L1":{"qty":9000.0,"cost":585.0},"L2":{"qty":6000.0,"cost":450.0},"L3":{"qty":9000.0,"cost":975.0}}},{"sort":"2025-08","month":"Ago/25","period":"15 a 21","label":"Ago/25 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":10000.0,"cost":750.0}}},{"sort":"2025-08","month":"Ago/25","period":"22 a 31","label":"Ago/25 · 22 a 31","stores":{"L1":{"qty":12000.0,"cost":900.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":14000.0,"cost":1050.0}}},{"sort":"2025-09","month":"Set/25","period":"1 a 7","label":"Set/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":6000.0,"cost":450.0},"L3":{"qty":2000.0,"cost":150.0}}},{"sort":"2025-09","month":"Set/25","period":"8 a 14","label":"Set/25 · 8 a 14","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":900.0}}},{"sort":"2025-09","month":"Set/25","period":"15 a 21","label":"Set/25 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":14000.0,"cost":1050.0}}},{"sort":"2025-09","month":"Set/25","period":"22 a 31","label":"Set/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":16000.0,"cost":1200.0}}},{"sort":"2025-10","month":"Out/25","period":"1 a 7","label":"Out/25 · 1 a 7","stores":{"L1":{"qty":10000.0,"cost":750.0},"L2":{"qty":10000.0,"cost":750.0},"L3":{"qty":12000.0,"cost":900.0}}},{"sort":"2025-10","month":"Out/25","period":"8 a 14","label":"Out/25 · 8 a 14","stores":{"L1":{"qty":7000.0,"cost":525.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6000.0,"cost":450.0}}},{"sort":"2025-10","month":"Out/25","period":"15 a 21","label":"Out/25 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":6000.0,"cost":450.0},"L3":{"qty":18000.0,"cost":1350.0}}},{"sort":"2025-10","month":"Out/25","period":"22 a 31","label":"Out/25 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":450.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":24000.0,"cost":1704.0}}},{"sort":"2025-11","month":"Nov/25","period":"1 a 7","label":"Nov/25 · 1 a 7","stores":{"L1":{"qty":10000.0,"cost":670.0},"L2":{"qty":6000.0,"cost":402.0},"L3":{"qty":5000.0,"cost":335.0}}},{"sort":"2025-11","month":"Nov/25","period":"8 a 14","label":"Nov/25 · 8 a 14","stores":{"L1":{"qty":5000.0,"cost":335.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-11","month":"Nov/25","period":"15 a 21","label":"Nov/25 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":402.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":18000.0,"cost":1206.0}}},{"sort":"2025-11","month":"Nov/25","period":"22 a 31","label":"Nov/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":5000.0,"cost":335.0},"L3":{"qty":9000.0,"cost":603.0}}},{"sort":"2025-12","month":"Dez/25","period":"1 a 7","label":"Dez/25 · 1 a 7","stores":{"L1":{"qty":7000.0,"cost":510.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6000.0,"cost":432.0}}},{"sort":"2025-12","month":"Dez/25","period":"8 a 14","label":"Dez/25 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":18000.0,"cost":1296.0},"L3":{"qty":7000.0,"cost":504.0}}},{"sort":"2025-12","month":"Dez/25","period":"15 a 21","label":"Dez/25 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":432.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":864.0}}},{"sort":"2025-12","month":"Dez/25","period":"22 a 31","label":"Dez/25 · 22 a 31","stores":{"L1":{"qty":12000.0,"cost":864.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":28000.0,"cost":2052.0}}},{"sort":"2026-01","month":"Jan/26","period":"1 a 7","label":"Jan/26 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":432.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":5000.0,"cost":360.0}}},{"sort":"2026-01","month":"Jan/26","period":"8 a 14","label":"Jan/26 · 8 a 14","stores":{"L1":{"qty":10000.0,"cost":720.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":4000.0,"cost":288.0}}},{"sort":"2026-01","month":"Jan/26","period":"15 a 21","label":"Jan/26 · 15 a 21","stores":{"L1":{"qty":1000.0,"cost":72.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":936.0}}},{"sort":"2026-01","month":"Jan/26","period":"22 a 31","label":"Jan/26 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":432.0},"L2":{"qty":7000.0,"cost":504.0},"L3":{"qty":21000.0,"cost":1512.0}}},{"sort":"2026-02","month":"Fev/26","period":"1 a 7","label":"Fev/26 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":480.0},"L2":{"qty":7000.0,"cost":504.0},"L3":{"qty":9000.0,"cost":720.0}}},{"sort":"2026-02","month":"Fev/26","period":"8 a 14","label":"Fev/26 · 8 a 14","stores":{"L1":{"qty":8000.0,"cost":576.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":24000.0,"cost":1728.0}}},{"sort":"2026-02","month":"Fev/26","period":"15 a 21","label":"Fev/26 · 15 a 21","stores":{"L1":{"qty":11000.0,"cost":792.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6000.0,"cost":432.0}}},{"sort":"2026-02","month":"Fev/26","period":"22 a 31","label":"Fev/26 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-03","month":"Mar/26","period":"1 a 7","label":"Mar/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":7999.0,"cost":632.0}}},{"sort":"2026-03","month":"Mar/26","period":"8 a 14","label":"Mar/26 · 8 a 14","stores":{"L1":{"qty":6000.0,"cost":474.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":7000.0,"cost":643.0}}},{"sort":"2026-03","month":"Mar/26","period":"15 a 21","label":"Mar/26 · 15 a 21","stores":{"L1":{"qty":8000.0,"cost":632.0},"L2":{"qty":6000.0,"cost":1442.0},"L3":{"qty":4000.0,"cost":376.0}}},{"sort":"2026-03","month":"Mar/26","period":"22 a 31","label":"Mar/26 · 22 a 31","stores":{"L1":{"qty":3000.0,"cost":237.0},"L2":{"qty":6000.0,"cost":0.0},"L3":{"qty":8000.0,"cost":692.0}}},{"sort":"2026-04","month":"Abr/26","period":"1 a 7","label":"Abr/26 · 1 a 7","stores":{"L1":{"qty":12000.0,"cost":948.0},"L2":{"qty":6000.0,"cost":0.0},"L3":{"qty":11000.0,"cost":929.0}}},{"sort":"2026-04","month":"Abr/26","period":"8 a 14","label":"Abr/26 · 8 a 14","stores":{"L1":{"qty":6000.0,"cost":474.0},"L2":{"qty":6000.0,"cost":1442.0},"L3":{"qty":13000.0,"cost":1057.0}}},{"sort":"2026-04","month":"Abr/26","period":"15 a 21","label":"Abr/26 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":474.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6000.0,"cost":474.0}}},{"sort":"2026-04","month":"Abr/26","period":"22 a 31","label":"Abr/26 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":474.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":24000.0,"cost":1896.0}}},{"sort":"2026-05","month":"Mai/26","period":"1 a 7","label":"Mai/26 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":474.0},"L2":{"qty":12000.0,"cost":0.0},"L3":{"qty":6000.0,"cost":474.0}}},{"sort":"2026-05","month":"Mai/26","period":"8 a 14","label":"Mai/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":300.0,"cost":24.0},"L3":{"qty":6000.0,"cost":474.0}}},{"sort":"2026-05","month":"Mai/26","period":"15 a 21","label":"Mai/26 · 15 a 21","stores":{"L1":{"qty":8000.0,"cost":632.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":24000.0,"cost":1896.0}}},{"sort":"2026-05","month":"Mai/26","period":"22 a 31","label":"Mai/26 · 22 a 31","stores":{"L1":{"qty":7000.0,"cost":553.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-06","month":"Jun/26","period":"1 a 7","label":"Jun/26 · 1 a 7","stores":{"L1":{"qty":31700.0,"cost":2504.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":948.0}}},{"sort":"2026-06","month":"Jun/26","period":"8 a 14","label":"Jun/26 · 8 a 14","stores":{"L1":{"qty":12000.0,"cost":1068.0},"L2":{"qty":6000.0,"cost":534.0},"L3":{"qty":24000.0,"cost":2136.0}}},{"sort":"2026-06","month":"Jun/26","period":"15 a 21","label":"Jun/26 · 15 a 21","stores":{"L1":{"qty":6000.0,"cost":534.0},"L2":{"qty":6000.0,"cost":534.0},"L3":{"qty":24000.0,"cost":2136.0}}},{"sort":"2026-06","month":"Jun/26","period":"22 a 31","label":"Jun/26 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":534.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":1602.0}}},{"sort":"2026-07","month":"Jul/26","period":"1 a 7","label":"Jul/26 · 1 a 7","stores":{"L1":{"qty":6000.0,"cost":534.0},"L2":{"qty":4000.0,"cost":356.0},"L3":{"qty":10000.0,"cost":890.0}}},{"sort":"2026-07","month":"Jul/26","period":"8 a 14","label":"Jul/26 · 8 a 14","stores":{"L1":{"qty":10000.0,"cost":890.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":24000.0,"cost":2136.0}}},{"sort":"2026-07","month":"Jul/26","period":"15 a 21","label":"Jul/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":1140.0}}},{"sort":"2026-07","month":"Jul/26","period":"22 a 31","label":"Jul/26 · 22 a 31","stores":{"L1":{"qty":16000.0,"cost":1520.0},"L2":{"qty":6000.0,"cost":570.0},"L3":{"qty":9000.0,"cost":855.0}}},{"sort":"2026-08","month":"Ago/26","period":"1 a 7","label":"Ago/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":15000.0,"cost":1425.0}}},{"sort":"2026-08","month":"Ago/26","period":"8 a 14","label":"Ago/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":20000.0,"cost":1900.0}}},{"sort":"2026-08","month":"Ago/26","period":"15 a 21","label":"Ago/26 · 15 a 21","stores":{"L1":{"qty":12000.0,"cost":1130.0},"L2":{"qty":5000.0,"cost":475.0},"L3":{"qty":5000.0,"cost":475.0}}},{"sort":"2026-08","month":"Ago/26","period":"22 a 31","label":"Ago/26 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":570.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":18000.0,"cost":1710.0}}},{"sort":"2026-09","month":"Set/26","period":"1 a 7","label":"Set/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":18000.0,"cost":1710.0}}},{"sort":"2026-09","month":"Set/26","period":"8 a 14","label":"Set/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-09","month":"Set/26","period":"15 a 21","label":"Set/26 · 15 a 21","stores":{"L1":{"qty":13000.0,"cost":1235.0},"L2":{"qty":2000.0,"cost":190.0},"L3":{"qty":27000.0,"cost":2565.0}}},{"sort":"2026-09","month":"Set/26","period":"22 a 31","label":"Set/26 · 22 a 31","stores":{"L1":{"qty":12000.0,"cost":1140.0},"L2":{"qty":6000.0,"cost":570.0},"L3":{"qty":15000.0,"cost":1227.0}}},{"sort":"2026-10","month":"Out/26","period":"1 a 7","label":"Out/26 · 1 a 7","stores":{"L1":{"qty":18000.0,"cost":1710.0},"L2":{"qty":6000.0,"cost":570.0},"L3":{"qty":15000.0,"cost":1425.0}}},{"sort":"2026-10","month":"Out/26","period":"8 a 14","label":"Out/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":14000.0,"cost":1330.0}}},{"sort":"2026-10","month":"Out/26","period":"15 a 21","label":"Out/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":10000.0,"cost":950.0}}},{"sort":"2026-10","month":"Out/26","period":"22 a 31","label":"Out/26 · 22 a 31","stores":{"L1":{"qty":24000.0,"cost":2160.0},"L2":{"qty":5000.0,"cost":450.0},"L3":{"qty":22000.0,"cost":2022.0}}},{"sort":"2026-11","month":"Nov/26","period":"1 a 7","label":"Nov/26 · 1 a 7","stores":{"L1":{"qty":18000.0,"cost":1620.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":1080.0}}},{"sort":"2026-11","month":"Nov/26","period":"8 a 14","label":"Nov/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":20000.0,"cost":1746.0}}},{"sort":"2026-11","month":"Nov/26","period":"15 a 21","label":"Nov/26 · 15 a 21","stores":{"L1":{"qty":13000.0,"cost":1170.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-11","month":"Nov/26","period":"22 a 31","label":"Nov/26 · 22 a 31","stores":{"L1":{"qty":6000.0,"cost":540.0},"L2":{"qty":7000.0,"cost":630.0},"L3":{"qty":28000.0,"cost":2585.0}}},{"sort":"2026-12","month":"Dez/26","period":"1 a 7","label":"Dez/26 · 1 a 7","stores":{"L1":{"qty":7000.0,"cost":630.0},"L2":{"qty":6000.0,"cost":540.0},"L3":{"qty":18000.0,"cost":1620.0}}},{"sort":"2026-12","month":"Dez/26","period":"8 a 14","label":"Dez/26 · 8 a 14","stores":{"L1":{"qty":12000.0,"cost":1080.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":7000.0,"cost":630.0}}},{"sort":"2026-12","month":"Dez/26","period":"15 a 21","label":"Dez/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12000.0,"cost":1080.0}}}]},"termica":{"key":"termica","label":"Bobina Térmica","source":"Controle EMBAC - BOBINA TERMICA .csv","monthly":[{"sort":"2024-01","month":"Jan/24","stores":{"L1":{"qty":1229.0,"cost":4341.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":93.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":1259.0,"total_cost":4434.0},{"sort":"2024-02","month":"Fev/24","stores":{"L1":{"qty":100.0,"cost":310.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":93.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":130.0,"total_cost":403.0},{"sort":"2024-03","month":"Mar/24","stores":{"L1":{"qty":101.0,"cost":315.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":101.0,"total_cost":315.0},{"sort":"2024-04","month":"Abr/24","stores":{"L1":{"qty":99.0,"cost":309.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":94.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":129.0,"total_cost":403.0},{"sort":"2024-05","month":"Mai/24","stores":{"L1":{"qty":120.0,"cost":378.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":95.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":150.0,"total_cost":473.0},{"sort":"2024-06","month":"Jun/24","stores":{"L1":{"qty":84.0,"cost":265.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":95.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":114.0,"total_cost":360.0},{"sort":"2024-07","month":"Jul/24","stores":{"L1":{"qty":60.0,"cost":189.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":95.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":90.0,"total_cost":284.0},{"sort":"2024-08","month":"Ago/24","stores":{"L1":{"qty":91.0,"cost":311.0,"avg_bags_per_coupon":null},"L2":{"qty":60.0,"cost":189.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":151.0,"total_cost":500.0},{"sort":"2024-09","month":"Set/24","stores":{"L1":{"qty":91.0,"cost":311.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":95.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":121.0,"total_cost":406.0},{"sort":"2024-10","month":"Out/24","stores":{"L1":{"qty":60.0,"cost":249.0,"avg_bags_per_coupon":null},"L2":{"qty":219.0,"cost":95.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":279.0,"total_cost":344.0},{"sort":"2024-11","month":"Nov/24","stores":{"L1":{"qty":90.0,"cost":284.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":95.0,"avg_bags_per_coupon":null},"L3":{"qty":30.0,"cost":89.0,"avg_bags_per_coupon":null}},"total_qty":150.0,"total_cost":468.0},{"sort":"2024-12","month":"Dez/24","stores":{"L1":{"qty":30.0,"cost":95.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":95.0,"avg_bags_per_coupon":null},"L3":{"qty":60.0,"cost":534.0,"avg_bags_per_coupon":null}},"total_qty":120.0,"total_cost":724.0},{"sort":"2025-01","month":"Jan/25","stores":{"L1":{"qty":124.0,"cost":476.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":89.0,"avg_bags_per_coupon":null},"L3":{"qty":120.0,"cost":355.0,"avg_bags_per_coupon":null}},"total_qty":274.0,"total_cost":920.0},{"sort":"2025-02","month":"Fev/25","stores":{"L1":{"qty":60.0,"cost":177.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":120.0,"cost":355.0,"avg_bags_per_coupon":null}},"total_qty":180.0,"total_cost":532.0},{"sort":"2025-03","month":"Mar/25","stores":{"L1":{"qty":150.0,"cost":443.0,"avg_bags_per_coupon":null},"L2":{"qty":60.0,"cost":177.0,"avg_bags_per_coupon":null},"L3":{"qty":150.0,"cost":443.0,"avg_bags_per_coupon":null}},"total_qty":360.0,"total_cost":1063.0},{"sort":"2025-04","month":"Abr/25","stores":{"L1":{"qty":60.0,"cost":177.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":89.0,"avg_bags_per_coupon":null},"L3":{"qty":60.0,"cost":177.0,"avg_bags_per_coupon":null}},"total_qty":150.0,"total_cost":443.0},{"sort":"2025-05","month":"Mai/25","stores":{"L1":{"qty":30.0,"cost":89.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":89.0,"avg_bags_per_coupon":null},"L3":{"qty":210.0,"cost":620.0,"avg_bags_per_coupon":null}},"total_qty":270.0,"total_cost":798.0},{"sort":"2025-06","month":"Jun/25","stores":{"L1":{"qty":120.0,"cost":354.0,"avg_bags_per_coupon":null},"L2":{"qty":15.0,"cost":44.0,"avg_bags_per_coupon":null},"L3":{"qty":120.0,"cost":354.0,"avg_bags_per_coupon":null}},"total_qty":255.0,"total_cost":752.0},{"sort":"2025-07","month":"Jul/25","stores":{"L1":{"qty":135.0,"cost":303.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":89.0,"avg_bags_per_coupon":null},"L3":{"qty":75.0,"cost":221.0,"avg_bags_per_coupon":null}},"total_qty":240.0,"total_cost":613.0},{"sort":"2025-08","month":"Ago/25","stores":{"L1":{"qty":105.0,"cost":293.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":225.0,"cost":628.0,"avg_bags_per_coupon":null}},"total_qty":360.0,"total_cost":1005.0},{"sort":"2025-09","month":"Set/25","stores":{"L1":{"qty":60.0,"cost":167.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":150.0,"cost":419.0,"avg_bags_per_coupon":null}},"total_qty":240.0,"total_cost":670.0},{"sort":"2025-10","month":"Out/25","stores":{"L1":{"qty":75.0,"cost":209.0,"avg_bags_per_coupon":null},"L2":{"qty":45.0,"cost":126.0,"avg_bags_per_coupon":null},"L3":{"qty":150.0,"cost":419.0,"avg_bags_per_coupon":null}},"total_qty":270.0,"total_cost":754.0},{"sort":"2025-11","month":"Nov/25","stores":{"L1":{"qty":60.0,"cost":167.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":150.0,"cost":419.0,"avg_bags_per_coupon":null}},"total_qty":210.0,"total_cost":586.0},{"sort":"2025-12","month":"Dez/25","stores":{"L1":{"qty":85.0,"cost":237.0,"avg_bags_per_coupon":null},"L2":{"qty":120.0,"cost":335.0,"avg_bags_per_coupon":null},"L3":{"qty":110.0,"cost":307.0,"avg_bags_per_coupon":null}},"total_qty":315.0,"total_cost":879.0},{"sort":"2026-01","month":"Jan/26","stores":{"L1":{"qty":105.0,"cost":293.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":195.0,"cost":544.0,"avg_bags_per_coupon":null}},"total_qty":300.0,"total_cost":837.0},{"sort":"2026-02","month":"Fev/26","stores":{"L1":{"qty":90.0,"cost":251.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":90.0,"cost":251.0,"avg_bags_per_coupon":null}},"total_qty":210.0,"total_cost":586.0},{"sort":"2026-03","month":"Mar/26","stores":{"L1":{"qty":50.0,"cost":140.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":160.0,"cost":447.0,"avg_bags_per_coupon":null}},"total_qty":240.0,"total_cost":671.0},{"sort":"2026-04","month":"Abr/26","stores":{"L1":{"qty":120.0,"cost":335.0,"avg_bags_per_coupon":null},"L2":{"qty":90.0,"cost":251.0,"avg_bags_per_coupon":null},"L3":{"qty":180.0,"cost":502.0,"avg_bags_per_coupon":null}},"total_qty":390.0,"total_cost":1088.0},{"sort":"2026-05","month":"Mai/26","stores":{"L1":{"qty":75.0,"cost":209.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":105.0,"cost":293.0,"avg_bags_per_coupon":null}},"total_qty":180.0,"total_cost":502.0},{"sort":"2026-06","month":"Jun/26","stores":{"L1":{"qty":90.0,"cost":251.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":216.0,"cost":603.0,"avg_bags_per_coupon":null}},"total_qty":336.0,"total_cost":938.0},{"sort":"2026-07","month":"Jul/26","stores":{"L1":{"qty":90.0,"cost":251.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":90.0,"cost":251.0,"avg_bags_per_coupon":null}},"total_qty":210.0,"total_cost":586.0},{"sort":"2026-08","month":"Ago/26","stores":{"L1":{"qty":150.0,"cost":419.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":150.0,"cost":418.0,"avg_bags_per_coupon":null}},"total_qty":300.0,"total_cost":837.0},{"sort":"2026-09","month":"Set/26","stores":{"L1":{"qty":60.0,"cost":167.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":210.0,"cost":586.0,"avg_bags_per_coupon":null}},"total_qty":300.0,"total_cost":837.0},{"sort":"2026-10","month":"Out/26","stores":{"L1":{"qty":90.0,"cost":251.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":120.0,"cost":335.0,"avg_bags_per_coupon":null}},"total_qty":240.0,"total_cost":670.0},{"sort":"2026-11","month":"Nov/26","stores":{"L1":{"qty":90.0,"cost":251.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":360.0,"cost":1004.0,"avg_bags_per_coupon":null}},"total_qty":480.0,"total_cost":1339.0},{"sort":"2026-12","month":"Dez/26","stores":{"L1":{"qty":60.0,"cost":167.0,"avg_bags_per_coupon":null},"L2":{"qty":30.0,"cost":84.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":90.0,"total_cost":251.0}],"weekly":[{"sort":"2024-01","month":"Jan/24","period":"1 a 7","label":"Jan/24 · 1 a 7","stores":{"L1":{"qty":76.0,"cost":235.0},"L2":{"qty":null,"cost":null},"L3":{"qty":null,"cost":null}}},{"sort":"2024-01","month":"Jan/24","period":"8 a 14","label":"Jan/24 · 8 a 14","stores":{"L1":{"qty":48.0,"cost":148.0},"L2":{"qty":30.0,"cost":93.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-01","month":"Jan/24","period":"15 a 21","label":"Jan/24 · 15 a 21","stores":{"L1":{"qty":1105.0,"cost":3957.0},"L2":{"qty":null,"cost":null},"L3":{"qty":null,"cost":null}}},{"sort":"2024-01","month":"Jan/24","period":"22 a 31","label":"Jan/24 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":null,"cost":null},"L3":{"qty":null,"cost":null}}},{"sort":"2024-02","month":"Fev/24","period":"1 a 7","label":"Fev/24 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":93.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-02","month":"Fev/24","period":"8 a 14","label":"Fev/24 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":93.0},"L2":{"qty":30.0,"cost":93.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-02","month":"Fev/24","period":"15 a 21","label":"Fev/24 · 15 a 21","stores":{"L1":{"qty":40.0,"cost":125.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-02","month":"Fev/24","period":"22 a 31","label":"Fev/24 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-03","month":"Mar/24","period":"1 a 7","label":"Mar/24 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":94.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-03","month":"Mar/24","period":"8 a 14","label":"Mar/24 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-03","month":"Mar/24","period":"15 a 21","label":"Mar/24 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":94.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-03","month":"Mar/24","period":"22 a 31","label":"Mar/24 · 22 a 31","stores":{"L1":{"qty":41.0,"cost":128.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-04","month":"Abr/24","period":"1 a 7","label":"Abr/24 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":94.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-04","month":"Abr/24","period":"8 a 14","label":"Abr/24 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":94.0},"L2":{"qty":30.0,"cost":94.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-04","month":"Abr/24","period":"15 a 21","label":"Abr/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-04","month":"Abr/24","period":"22 a 31","label":"Abr/24 · 22 a 31","stores":{"L1":{"qty":39.0,"cost":122.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-05","month":"Mai/24","period":"1 a 7","label":"Mai/24 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-05","month":"Mai/24","period":"8 a 14","label":"Mai/24 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-05","month":"Mai/24","period":"15 a 21","label":"Mai/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-05","month":"Mai/24","period":"22 a 31","label":"Mai/24 · 22 a 31","stores":{"L1":{"qty":60.0,"cost":189.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-06","month":"Jun/24","period":"1 a 7","label":"Jun/24 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-06","month":"Jun/24","period":"8 a 14","label":"Jun/24 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-06","month":"Jun/24","period":"15 a 21","label":"Jun/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-06","month":"Jun/24","period":"22 a 31","label":"Jun/24 · 22 a 31","stores":{"L1":{"qty":24.0,"cost":76.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-07","month":"Jul/24","period":"1 a 7","label":"Jul/24 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-07","month":"Jul/24","period":"8 a 14","label":"Jul/24 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-07","month":"Jul/24","period":"15 a 21","label":"Jul/24 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-07","month":"Jul/24","period":"22 a 31","label":"Jul/24 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-08","month":"Ago/24","period":"1 a 7","label":"Ago/24 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-08","month":"Ago/24","period":"8 a 14","label":"Ago/24 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-08","month":"Ago/24","period":"15 a 21","label":"Ago/24 · 15 a 21","stores":{"L1":{"qty":31.0,"cost":122.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-08","month":"Ago/24","period":"22 a 31","label":"Ago/24 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-09","month":"Set/24","period":"1 a 7","label":"Set/24 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-09","month":"Set/24","period":"8 a 14","label":"Set/24 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-09","month":"Set/24","period":"15 a 21","label":"Set/24 · 15 a 21","stores":{"L1":{"qty":1.0,"cost":28.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-09","month":"Set/24","period":"22 a 31","label":"Set/24 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-10","month":"Out/24","period":"1 a 7","label":"Out/24 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":null,"cost":null}}},{"sort":"2024-10","month":"Out/24","period":"8 a 14","label":"Out/24 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-10","month":"Out/24","period":"15 a 21","label":"Out/24 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-10","month":"Out/24","period":"22 a 31","label":"Out/24 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":60.0},"L2":{"qty":189.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-11","month":"Nov/24","period":"1 a 7","label":"Nov/24 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-11","month":"Nov/24","period":"8 a 14","label":"Nov/24 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-11","month":"Nov/24","period":"15 a 21","label":"Nov/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-11","month":"Nov/24","period":"22 a 31","label":"Nov/24 · 22 a 31","stores":{"L1":{"qty":60.0,"cost":189.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":89.0}}},{"sort":"2024-12","month":"Dez/24","period":"1 a 7","label":"Dez/24 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":356.0}}},{"sort":"2024-12","month":"Dez/24","period":"8 a 14","label":"Dez/24 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":95.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-12","month":"Dez/24","period":"15 a 21","label":"Dez/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":178.0}}},{"sort":"2024-12","month":"Dez/24","period":"22 a 31","label":"Dez/24 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-01","month":"Jan/25","period":"1 a 7","label":"Jan/25 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":89.0}}},{"sort":"2025-01","month":"Jan/25","period":"8 a 14","label":"Jan/25 · 8 a 14","stores":{"L1":{"qty":34.0,"cost":205.0},"L2":{"qty":30.0,"cost":89.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-01","month":"Jan/25","period":"15 a 21","label":"Jan/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-01","month":"Jan/25","period":"22 a 31","label":"Jan/25 · 22 a 31","stores":{"L1":{"qty":60.0,"cost":177.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":90.0,"cost":266.0}}},{"sort":"2025-02","month":"Fev/25","period":"1 a 7","label":"Fev/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":178.0}}},{"sort":"2025-02","month":"Fev/25","period":"8 a 14","label":"Fev/25 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":89.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-02","month":"Fev/25","period":"15 a 21","label":"Fev/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":177.0}}},{"sort":"2025-02","month":"Fev/25","period":"22 a 31","label":"Fev/25 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":89.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-03","month":"Mar/25","period":"1 a 7","label":"Mar/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":60.0,"cost":177.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-03","month":"Mar/25","period":"8 a 14","label":"Mar/25 · 8 a 14","stores":{"L1":{"qty":90.0,"cost":266.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":178.0}}},{"sort":"2025-03","month":"Mar/25","period":"15 a 21","label":"Mar/25 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":89.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-03","month":"Mar/25","period":"22 a 31","label":"Mar/25 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":89.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":90.0,"cost":266.0}}},{"sort":"2025-04","month":"Abr/25","period":"1 a 7","label":"Abr/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":null,"cost":null}}},{"sort":"2025-04","month":"Abr/25","period":"8 a 14","label":"Abr/25 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":89.0},"L2":{"qty":30.0,"cost":89.0},"L3":{"qty":60.0,"cost":177.0}}},{"sort":"2025-04","month":"Abr/25","period":"15 a 21","label":"Abr/25 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":89.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-04","month":"Abr/25","period":"22 a 31","label":"Abr/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-05","month":"Mai/25","period":"1 a 7","label":"Mai/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":90.0,"cost":266.0}}},{"sort":"2025-05","month":"Mai/25","period":"8 a 14","label":"Mai/25 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":89.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-05","month":"Mai/25","period":"15 a 21","label":"Mai/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-05","month":"Mai/25","period":"22 a 31","label":"Mai/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":89.0},"L3":{"qty":120.0,"cost":354.0}}},{"sort":"2025-06","month":"Jun/25","period":"1 a 7","label":"Jun/25 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":89.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-06","month":"Jun/25","period":"8 a 14","label":"Jun/25 · 8 a 14","stores":{"L1":{"qty":90.0,"cost":266.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-06","month":"Jun/25","period":"15 a 21","label":"Jun/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":89.0}}},{"sort":"2025-06","month":"Jun/25","period":"22 a 31","label":"Jun/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":15.0,"cost":44.0},"L3":{"qty":90.0,"cost":266.0}}},{"sort":"2025-07","month":"Jul/25","period":"1 a 7","label":"Jul/25 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-07","month":"Jul/25","period":"8 a 14","label":"Jul/25 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":89.0},"L3":{"qty":75.0,"cost":221.0}}},{"sort":"2025-07","month":"Jul/25","period":"15 a 21","label":"Jul/25 · 15 a 21","stores":{"L1":{"qty":60.0,"cost":177.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-07","month":"Jul/25","period":"22 a 31","label":"Jul/25 · 22 a 31","stores":{"L1":{"qty":45.0,"cost":126.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-08","month":"Ago/25","period":"1 a 7","label":"Ago/25 · 1 a 7","stores":{"L1":{"qty":15.0,"cost":42.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":135.0,"cost":377.0}}},{"sort":"2025-08","month":"Ago/25","period":"8 a 14","label":"Ago/25 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-08","month":"Ago/25","period":"15 a 21","label":"Ago/25 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-08","month":"Ago/25","period":"22 a 31","label":"Ago/25 · 22 a 31","stores":{"L1":{"qty":60.0,"cost":168.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":90.0,"cost":251.0}}},{"sort":"2025-09","month":"Set/25","period":"1 a 7","label":"Set/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2025-09","month":"Set/25","period":"8 a 14","label":"Set/25 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2025-09","month":"Set/25","period":"15 a 21","label":"Set/25 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2025-09","month":"Set/25","period":"22 a 31","label":"Set/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2025-10","month":"Out/25","period":"1 a 7","label":"Out/25 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2025-10","month":"Out/25","period":"8 a 14","label":"Out/25 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2025-10","month":"Out/25","period":"15 a 21","label":"Out/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2025-10","month":"Out/25","period":"22 a 31","label":"Out/25 · 22 a 31","stores":{"L1":{"qty":15.0,"cost":42.0},"L2":{"qty":15.0,"cost":42.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2025-11","month":"Nov/25","period":"1 a 7","label":"Nov/25 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2025-11","month":"Nov/25","period":"8 a 14","label":"Nov/25 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2025-11","month":"Nov/25","period":"15 a 21","label":"Nov/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-11","month":"Nov/25","period":"22 a 31","label":"Nov/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2025-12","month":"Dez/25","period":"1 a 7","label":"Dez/25 · 1 a 7","stores":{"L1":{"qty":40.0,"cost":112.0},"L2":{"qty":90.0,"cost":251.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-12","month":"Dez/25","period":"8 a 14","label":"Dez/25 · 8 a 14","stores":{"L1":{"qty":15.0,"cost":42.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":50.0,"cost":140.0}}},{"sort":"2025-12","month":"Dez/25","period":"15 a 21","label":"Dez/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2025-12","month":"Dez/25","period":"22 a 31","label":"Dez/25 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-01","month":"Jan/26","period":"1 a 7","label":"Jan/26 · 1 a 7","stores":{"L1":{"qty":15.0,"cost":42.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-01","month":"Jan/26","period":"8 a 14","label":"Jan/26 · 8 a 14","stores":{"L1":{"qty":60.0,"cost":167.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-01","month":"Jan/26","period":"15 a 21","label":"Jan/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-01","month":"Jan/26","period":"22 a 31","label":"Jan/26 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":195.0,"cost":544.0}}},{"sort":"2026-02","month":"Fev/26","period":"1 a 7","label":"Fev/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-02","month":"Fev/26","period":"8 a 14","label":"Fev/26 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":90.0,"cost":251.0}}},{"sort":"2026-02","month":"Fev/26","period":"15 a 21","label":"Fev/26 · 15 a 21","stores":{"L1":{"qty":60.0,"cost":167.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-02","month":"Fev/26","period":"22 a 31","label":"Fev/26 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-03","month":"Mar/26","period":"1 a 7","label":"Mar/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2026-03","month":"Mar/26","period":"8 a 14","label":"Mar/26 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-03","month":"Mar/26","period":"15 a 21","label":"Mar/26 · 15 a 21","stores":{"L1":{"qty":20.0,"cost":56.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":60.0,"cost":168.0}}},{"sort":"2026-03","month":"Mar/26","period":"22 a 31","label":"Mar/26 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":40.0,"cost":112.0}}},{"sort":"2026-04","month":"Abr/26","period":"1 a 7","label":"Abr/26 · 1 a 7","stores":{"L1":{"qty":60.0,"cost":167.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2026-04","month":"Abr/26","period":"8 a 14","label":"Abr/26 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":60.0,"cost":167.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2026-04","month":"Abr/26","period":"15 a 21","label":"Abr/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-04","month":"Abr/26","period":"22 a 31","label":"Abr/26 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2026-05","month":"Mai/26","period":"1 a 7","label":"Mai/26 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2026-05","month":"Mai/26","period":"8 a 14","label":"Mai/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2026-05","month":"Mai/26","period":"15 a 21","label":"Mai/26 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2026-05","month":"Mai/26","period":"22 a 31","label":"Mai/26 · 22 a 31","stores":{"L1":{"qty":15.0,"cost":42.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":15.0,"cost":42.0}}},{"sort":"2026-06","month":"Jun/26","period":"1 a 7","label":"Jun/26 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":66.0,"cost":184.0}}},{"sort":"2026-06","month":"Jun/26","period":"8 a 14","label":"Jun/26 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2026-06","month":"Jun/26","period":"15 a 21","label":"Jun/26 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2026-06","month":"Jun/26","period":"22 a 31","label":"Jun/26 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2026-07","month":"Jul/26","period":"1 a 7","label":"Jul/26 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-07","month":"Jul/26","period":"8 a 14","label":"Jul/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2026-07","month":"Jul/26","period":"15 a 21","label":"Jul/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-07","month":"Jul/26","period":"22 a 31","label":"Jul/26 · 22 a 31","stores":{"L1":{"qty":60.0,"cost":167.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2026-08","month":"Ago/26","period":"1 a 7","label":"Ago/26 · 1 a 7","stores":{"L1":{"qty":90.0,"cost":251.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-08","month":"Ago/26","period":"8 a 14","label":"Ago/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2026-08","month":"Ago/26","period":"15 a 21","label":"Ago/26 · 15 a 21","stores":{"L1":{"qty":60.0,"cost":167.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-08","month":"Ago/26","period":"22 a 31","label":"Ago/26 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":120.0,"cost":335.0}}},{"sort":"2026-09","month":"Set/26","period":"1 a 7","label":"Set/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":90.0,"cost":251.0}}},{"sort":"2026-09","month":"Set/26","period":"8 a 14","label":"Set/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-09","month":"Set/26","period":"15 a 21","label":"Set/26 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":120.0,"cost":335.0}}},{"sort":"2026-09","month":"Set/26","period":"22 a 31","label":"Set/26 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-10","month":"Out/26","period":"1 a 7","label":"Out/26 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":84.0}}},{"sort":"2026-10","month":"Out/26","period":"8 a 14","label":"Out/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-10","month":"Out/26","period":"15 a 21","label":"Out/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-10","month":"Out/26","period":"22 a 31","label":"Out/26 · 22 a 31","stores":{"L1":{"qty":60.0,"cost":167.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":90.0,"cost":251.0}}},{"sort":"2026-11","month":"Nov/26","period":"1 a 7","label":"Nov/26 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":60.0,"cost":167.0}}},{"sort":"2026-11","month":"Nov/26","period":"8 a 14","label":"Nov/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":90.0,"cost":251.0}}},{"sort":"2026-11","month":"Nov/26","period":"15 a 21","label":"Nov/26 · 15 a 21","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-11","month":"Nov/26","period":"22 a 31","label":"Nov/26 · 22 a 31","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":210.0,"cost":586.0}}},{"sort":"2026-12","month":"Dez/26","period":"1 a 7","label":"Dez/26 · 1 a 7","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":30.0,"cost":84.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-12","month":"Dez/26","period":"8 a 14","label":"Dez/26 · 8 a 14","stores":{"L1":{"qty":30.0,"cost":84.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-12","month":"Dez/26","period":"15 a 21","label":"Dez/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}}]},"pacote":{"key":"pacote","label":"Bobina Pacote","source":"Controle EMBAC - Bobina Pacote.csv","monthly":[{"sort":"2024-01","month":"Jan/24","stores":{"L1":{"qty":39.0,"cost":0.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":39.0,"total_cost":0.0},{"sort":"2024-02","month":"Fev/24","stores":{"L1":{"qty":17.0,"cost":408.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":17.0,"total_cost":408.0},{"sort":"2024-03","month":"Mar/24","stores":{"L1":{"qty":43.0,"cost":1039.0,"avg_bags_per_coupon":null},"L2":{"qty":24.0,"cost":579.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":67.0,"total_cost":1618.0},{"sort":"2024-04","month":"Abr/24","stores":{"L1":{"qty":18.0,"cost":434.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":18.0,"total_cost":434.0},{"sort":"2024-05","month":"Mai/24","stores":{"L1":{"qty":16.0,"cost":408.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":16.0,"total_cost":408.0},{"sort":"2024-06","month":"Jun/24","stores":{"L1":{"qty":48.0,"cost":1313.0,"avg_bags_per_coupon":null},"L2":{"qty":18.0,"cost":473.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":66.0,"total_cost":1786.0},{"sort":"2024-07","month":"Jul/24","stores":{"L1":{"qty":19.0,"cost":523.0,"avg_bags_per_coupon":null},"L2":{"qty":6.0,"cost":158.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":25.0,"total_cost":681.0},{"sort":"2024-08","month":"Ago/24","stores":{"L1":{"qty":25.0,"cost":684.0,"avg_bags_per_coupon":null},"L2":{"qty":40.0,"cost":662.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":65.0,"total_cost":1346.0},{"sort":"2024-09","month":"Set/24","stores":{"L1":{"qty":17.0,"cost":437.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":73.0,"cost":1728.0,"avg_bags_per_coupon":null}},"total_qty":90.0,"total_cost":2165.0},{"sort":"2024-10","month":"Out/24","stores":{"L1":{"qty":42.0,"cost":1085.0,"avg_bags_per_coupon":null},"L2":{"qty":3.0,"cost":82.0,"avg_bags_per_coupon":null},"L3":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null}},"total_qty":45.0,"total_cost":1167.0},{"sort":"2024-11","month":"Nov/24","stores":{"L1":{"qty":44.0,"cost":1084.0,"avg_bags_per_coupon":null},"L2":{"qty":9.0,"cost":210.0,"avg_bags_per_coupon":null},"L3":{"qty":26.0,"cost":485.0,"avg_bags_per_coupon":null}},"total_qty":79.0,"total_cost":1779.0},{"sort":"2024-12","month":"Dez/24","stores":{"L1":{"qty":46.0,"cost":1121.0,"avg_bags_per_coupon":null},"L2":{"qty":6.0,"cost":161.0,"avg_bags_per_coupon":null},"L3":{"qty":33.0,"cost":791.0,"avg_bags_per_coupon":null}},"total_qty":85.0,"total_cost":2073.0},{"sort":"2025-01","month":"Jan/25","stores":{"L1":{"qty":34.0,"cost":843.0,"avg_bags_per_coupon":null},"L2":{"qty":6.0,"cost":135.0,"avg_bags_per_coupon":null},"L3":{"qty":58.0,"cost":1267.0,"avg_bags_per_coupon":null}},"total_qty":98.0,"total_cost":2245.0},{"sort":"2025-02","month":"Fev/25","stores":{"L1":{"qty":78.0,"cost":1911.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":25.0,"cost":583.0,"avg_bags_per_coupon":null}},"total_qty":103.0,"total_cost":2494.0},{"sort":"2025-03","month":"Mar/25","stores":{"L1":{"qty":16.0,"cost":395.0,"avg_bags_per_coupon":null},"L2":{"qty":18.0,"cost":350.0,"avg_bags_per_coupon":null},"L3":{"qty":47.0,"cost":1081.0,"avg_bags_per_coupon":null}},"total_qty":81.0,"total_cost":1826.0},{"sort":"2025-04","month":"Abr/25","stores":{"L1":{"qty":37.0,"cost":711.0,"avg_bags_per_coupon":null},"L2":{"qty":2.0,"cost":47.0,"avg_bags_per_coupon":null},"L3":{"qty":52.0,"cost":981.0,"avg_bags_per_coupon":null}},"total_qty":91.0,"total_cost":1739.0},{"sort":"2025-05","month":"Mai/25","stores":{"L1":{"qty":47.0,"cost":952.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":59.0,"cost":1158.0,"avg_bags_per_coupon":null}},"total_qty":106.0,"total_cost":2110.0},{"sort":"2025-06","month":"Jun/25","stores":{"L1":{"qty":54.0,"cost":1229.0,"avg_bags_per_coupon":null},"L2":{"qty":21.0,"cost":486.0,"avg_bags_per_coupon":null},"L3":{"qty":30.0,"cost":761.0,"avg_bags_per_coupon":null}},"total_qty":105.0,"total_cost":2476.0},{"sort":"2025-07","month":"Jul/25","stores":{"L1":{"qty":49.0,"cost":1282.0,"avg_bags_per_coupon":null},"L2":{"qty":4.0,"cost":108.0,"avg_bags_per_coupon":null},"L3":{"qty":60.0,"cost":1563.0,"avg_bags_per_coupon":null}},"total_qty":113.0,"total_cost":2953.0},{"sort":"2025-08","month":"Ago/25","stores":{"L1":{"qty":7.0,"cost":170.0,"avg_bags_per_coupon":null},"L2":{"qty":14.0,"cost":375.0,"avg_bags_per_coupon":null},"L3":{"qty":35.0,"cost":990.0,"avg_bags_per_coupon":null}},"total_qty":56.0,"total_cost":1535.0},{"sort":"2025-09","month":"Set/25","stores":{"L1":{"qty":9.0,"cost":214.0,"avg_bags_per_coupon":null},"L2":{"qty":6.0,"cost":143.0,"avg_bags_per_coupon":null},"L3":{"qty":19.0,"cost":449.0,"avg_bags_per_coupon":null}},"total_qty":34.0,"total_cost":806.0},{"sort":"2025-10","month":"Out/25","stores":{"L1":{"qty":11.0,"cost":238.0,"avg_bags_per_coupon":null},"L2":{"qty":7.0,"cost":167.0,"avg_bags_per_coupon":null},"L3":{"qty":21.0,"cost":500.0,"avg_bags_per_coupon":null}},"total_qty":39.0,"total_cost":905.0},{"sort":"2025-11","month":"Nov/25","stores":{"L1":{"qty":32.0,"cost":689.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":24.0,"cost":548.0,"avg_bags_per_coupon":null}},"total_qty":56.0,"total_cost":1237.0},{"sort":"2025-12","month":"Dez/25","stores":{"L1":{"qty":27.0,"cost":724.0,"avg_bags_per_coupon":null},"L2":{"qty":10.0,"cost":271.0,"avg_bags_per_coupon":null},"L3":{"qty":53.0,"cost":1136.0,"avg_bags_per_coupon":null}},"total_qty":90.0,"total_cost":2131.0},{"sort":"2026-01","month":"Jan/26","stores":{"L1":{"qty":30.0,"cost":832.0,"avg_bags_per_coupon":null},"L2":{"qty":6.0,"cost":207.0,"avg_bags_per_coupon":null},"L3":{"qty":42.0,"cost":1220.0,"avg_bags_per_coupon":null}},"total_qty":78.0,"total_cost":2259.0},{"sort":"2026-02","month":"Fev/26","stores":{"L1":{"qty":26.0,"cost":772.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":26.0,"cost":759.0,"avg_bags_per_coupon":null}},"total_qty":52.0,"total_cost":1531.0},{"sort":"2026-03","month":"Mar/26","stores":{"L1":{"qty":34.0,"cost":986.0,"avg_bags_per_coupon":null},"L2":{"qty":11.0,"cost":279.0,"avg_bags_per_coupon":null},"L3":{"qty":31.0,"cost":804.0,"avg_bags_per_coupon":null}},"total_qty":76.0,"total_cost":2069.0},{"sort":"2026-04","month":"Abr/26","stores":{"L1":{"qty":25.0,"cost":725.0,"avg_bags_per_coupon":null},"L2":{"qty":18.0,"cost":512.0,"avg_bags_per_coupon":null},"L3":{"qty":36.0,"cost":1007.0,"avg_bags_per_coupon":null}},"total_qty":79.0,"total_cost":2244.0},{"sort":"2026-05","month":"Mai/26","stores":{"L1":{"qty":19.0,"cost":659.0,"avg_bags_per_coupon":null},"L2":{"qty":12.0,"cost":337.0,"avg_bags_per_coupon":null},"L3":{"qty":23.0,"cost":604.0,"avg_bags_per_coupon":null}},"total_qty":54.0,"total_cost":1600.0},{"sort":"2026-06","month":"Jun/26","stores":{"L1":{"qty":31.0,"cost":1568.0,"avg_bags_per_coupon":null},"L2":{"qty":8.0,"cost":259.0,"avg_bags_per_coupon":null},"L3":{"qty":43.0,"cost":1878.0,"avg_bags_per_coupon":null}},"total_qty":82.0,"total_cost":3705.0},{"sort":"2026-07","month":"Jul/26","stores":{"L1":{"qty":33.0,"cost":867.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":67.0,"cost":1946.0,"avg_bags_per_coupon":null}},"total_qty":100.0,"total_cost":2813.0},{"sort":"2026-08","month":"Ago/26","stores":{"L1":{"qty":26.0,"cost":996.0,"avg_bags_per_coupon":null},"L2":{"qty":8.0,"cost":278.0,"avg_bags_per_coupon":null},"L3":{"qty":61.0,"cost":2334.0,"avg_bags_per_coupon":null}},"total_qty":95.0,"total_cost":3608.0},{"sort":"2026-09","month":"Set/26","stores":{"L1":{"qty":35.0,"cost":1367.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":51.0,"cost":2115.0,"avg_bags_per_coupon":null}},"total_qty":86.0,"total_cost":3482.0},{"sort":"2026-10","month":"Out/26","stores":{"L1":{"qty":26.0,"cost":1258.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":68.0,"cost":2784.0,"avg_bags_per_coupon":null}},"total_qty":94.0,"total_cost":4042.0},{"sort":"2026-11","month":"Nov/26","stores":{"L1":{"qty":20.0,"cost":950.0,"avg_bags_per_coupon":null},"L2":{"qty":9.0,"cost":318.0,"avg_bags_per_coupon":null},"L3":{"qty":51.0,"cost":2197.0,"avg_bags_per_coupon":null}},"total_qty":80.0,"total_cost":3465.0},{"sort":"2026-12","month":"Dez/26","stores":{"L1":{"qty":17.0,"cost":707.0,"avg_bags_per_coupon":null},"L2":{"qty":0.0,"cost":0.0,"avg_bags_per_coupon":null},"L3":{"qty":52.0,"cost":2238.0,"avg_bags_per_coupon":null}},"total_qty":69.0,"total_cost":2945.0}],"weekly":[{"sort":"2024-01","month":"Jan/24","period":"8 a 14","label":"Jan/24 · 8 a 14","stores":{"L1":{"qty":5.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-01","month":"Jan/24","period":"15 a 21","label":"Jan/24 · 15 a 21","stores":{"L1":{"qty":16.0,"cost":386.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-01","month":"Jan/24","period":"22 a 31","label":"Jan/24 · 22 a 31","stores":{"L1":{"qty":18.0,"cost":435.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-02","month":"Fev/24","period":"1 a 7","label":"Fev/24 · 1 a 7","stores":{"L1":{"qty":2.0,"cost":48.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-02","month":"Fev/24","period":"8 a 14","label":"Fev/24 · 8 a 14","stores":{"L1":{"qty":10.0,"cost":240.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-02","month":"Fev/24","period":"15 a 21","label":"Fev/24 · 15 a 21","stores":{"L1":{"qty":4.0,"cost":96.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-02","month":"Fev/24","period":"22 a 31","label":"Fev/24 · 22 a 31","stores":{"L1":{"qty":1.0,"cost":25.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-03","month":"Mar/24","period":"1 a 7","label":"Mar/24 · 1 a 7","stores":{"L1":{"qty":6.0,"cost":146.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-03","month":"Mar/24","period":"8 a 14","label":"Mar/24 · 8 a 14","stores":{"L1":{"qty":1.0,"cost":24.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-03","month":"Mar/24","period":"15 a 21","label":"Mar/24 · 15 a 21","stores":{"L1":{"qty":13.0,"cost":312.0},"L2":{"qty":24.0,"cost":579.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-03","month":"Mar/24","period":"22 a 31","label":"Mar/24 · 22 a 31","stores":{"L1":{"qty":23.0,"cost":558.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-04","month":"Abr/24","period":"1 a 7","label":"Abr/24 · 1 a 7","stores":{"L1":{"qty":1.0,"cost":24.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-04","month":"Abr/24","period":"8 a 14","label":"Abr/24 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-04","month":"Abr/24","period":"15 a 21","label":"Abr/24 · 15 a 21","stores":{"L1":{"qty":14.0,"cost":337.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-04","month":"Abr/24","period":"22 a 31","label":"Abr/24 · 22 a 31","stores":{"L1":{"qty":3.0,"cost":73.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-05","month":"Mai/24","period":"1 a 7","label":"Mai/24 · 1 a 7","stores":{"L1":{"qty":1.0,"cost":24.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-05","month":"Mai/24","period":"8 a 14","label":"Mai/24 · 8 a 14","stores":{"L1":{"qty":6.0,"cost":144.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-05","month":"Mai/24","period":"15 a 21","label":"Mai/24 · 15 a 21","stores":{"L1":{"qty":7.0,"cost":185.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-05","month":"Mai/24","period":"22 a 31","label":"Mai/24 · 22 a 31","stores":{"L1":{"qty":2.0,"cost":55.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-06","month":"Jun/24","period":"1 a 7","label":"Jun/24 · 1 a 7","stores":{"L1":{"qty":6.0,"cost":165.0},"L2":{"qty":18.0,"cost":473.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-06","month":"Jun/24","period":"8 a 14","label":"Jun/24 · 8 a 14","stores":{"L1":{"qty":1.0,"cost":24.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-06","month":"Jun/24","period":"15 a 21","label":"Jun/24 · 15 a 21","stores":{"L1":{"qty":19.0,"cost":523.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-06","month":"Jun/24","period":"22 a 31","label":"Jun/24 · 22 a 31","stores":{"L1":{"qty":22.0,"cost":601.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-07","month":"Jul/24","period":"1 a 7","label":"Jul/24 · 1 a 7","stores":{"L1":{"qty":2.0,"cost":55.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-07","month":"Jul/24","period":"8 a 14","label":"Jul/24 · 8 a 14","stores":{"L1":{"qty":5.0,"cost":138.0},"L2":{"qty":6.0,"cost":158.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-07","month":"Jul/24","period":"15 a 21","label":"Jul/24 · 15 a 21","stores":{"L1":{"qty":1.0,"cost":28.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-07","month":"Jul/24","period":"22 a 31","label":"Jul/24 · 22 a 31","stores":{"L1":{"qty":11.0,"cost":303.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-08","month":"Ago/24","period":"1 a 7","label":"Ago/24 · 1 a 7","stores":{"L1":{"qty":6.0,"cost":165.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-08","month":"Ago/24","period":"8 a 14","label":"Ago/24 · 8 a 14","stores":{"L1":{"qty":16.0,"cost":437.0},"L2":{"qty":40.0,"cost":662.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-08","month":"Ago/24","period":"15 a 21","label":"Ago/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-08","month":"Ago/24","period":"22 a 31","label":"Ago/24 · 22 a 31","stores":{"L1":{"qty":3.0,"cost":82.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-09","month":"Set/24","period":"1 a 7","label":"Set/24 · 1 a 7","stores":{"L1":{"qty":5.0,"cost":137.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-09","month":"Set/24","period":"8 a 14","label":"Set/24 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-09","month":"Set/24","period":"15 a 21","label":"Set/24 · 15 a 21","stores":{"L1":{"qty":6.0,"cost":155.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-09","month":"Set/24","period":"22 a 31","label":"Set/24 · 22 a 31","stores":{"L1":{"qty":6.0,"cost":146.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":73.0,"cost":1728.0}}},{"sort":"2024-10","month":"Out/24","period":"1 a 7","label":"Out/24 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-10","month":"Out/24","period":"8 a 14","label":"Out/24 · 8 a 14","stores":{"L1":{"qty":21.0,"cost":566.0},"L2":{"qty":3.0,"cost":82.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-10","month":"Out/24","period":"15 a 21","label":"Out/24 · 15 a 21","stores":{"L1":{"qty":5.0,"cost":127.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-10","month":"Out/24","period":"22 a 31","label":"Out/24 · 22 a 31","stores":{"L1":{"qty":16.0,"cost":391.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-11","month":"Nov/24","period":"1 a 7","label":"Nov/24 · 1 a 7","stores":{"L1":{"qty":16.0,"cost":411.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-11","month":"Nov/24","period":"8 a 14","label":"Nov/24 · 8 a 14","stores":{"L1":{"qty":10.0,"cost":246.0},"L2":{"qty":5.0,"cost":119.0},"L3":{"qty":15.0,"cost":287.0}}},{"sort":"2024-11","month":"Nov/24","period":"15 a 21","label":"Nov/24 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":11.0,"cost":198.0}}},{"sort":"2024-11","month":"Nov/24","period":"22 a 31","label":"Nov/24 · 22 a 31","stores":{"L1":{"qty":18.0,"cost":428.0},"L2":{"qty":4.0,"cost":91.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-12","month":"Dez/24","period":"1 a 7","label":"Dez/24 · 1 a 7","stores":{"L1":{"qty":7.0,"cost":164.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":20.0,"cost":395.0}}},{"sort":"2024-12","month":"Dez/24","period":"8 a 14","label":"Dez/24 · 8 a 14","stores":{"L1":{"qty":16.0,"cost":401.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":13.0,"cost":396.0}}},{"sort":"2024-12","month":"Dez/24","period":"15 a 21","label":"Dez/24 · 15 a 21","stores":{"L1":{"qty":12.0,"cost":296.0},"L2":{"qty":6.0,"cost":161.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2024-12","month":"Dez/24","period":"22 a 31","label":"Dez/24 · 22 a 31","stores":{"L1":{"qty":11.0,"cost":260.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-01","month":"Jan/25","period":"1 a 7","label":"Jan/25 · 1 a 7","stores":{"L1":{"qty":4.0,"cost":108.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":5.0,"cost":90.0}}},{"sort":"2025-01","month":"Jan/25","period":"8 a 14","label":"Jan/25 · 8 a 14","stores":{"L1":{"qty":1.0,"cost":18.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":47.0,"cost":995.0}}},{"sort":"2025-01","month":"Jan/25","period":"15 a 21","label":"Jan/25 · 15 a 21","stores":{"L1":{"qty":14.0,"cost":341.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-01","month":"Jan/25","period":"22 a 31","label":"Jan/25 · 22 a 31","stores":{"L1":{"qty":15.0,"cost":377.0},"L2":{"qty":6.0,"cost":135.0},"L3":{"qty":6.0,"cost":183.0}}},{"sort":"2025-02","month":"Fev/25","period":"1 a 7","label":"Fev/25 · 1 a 7","stores":{"L1":{"qty":19.0,"cost":440.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-02","month":"Fev/25","period":"8 a 14","label":"Fev/25 · 8 a 14","stores":{"L1":{"qty":4.0,"cost":90.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":16.0,"cost":405.0}}},{"sort":"2025-02","month":"Fev/25","period":"15 a 21","label":"Fev/25 · 15 a 21","stores":{"L1":{"qty":44.0,"cost":1121.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":9.0,"cost":178.0}}},{"sort":"2025-02","month":"Fev/25","period":"22 a 31","label":"Fev/25 · 22 a 31","stores":{"L1":{"qty":11.0,"cost":260.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-03","month":"Mar/25","period":"1 a 7","label":"Mar/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":12.0,"cost":242.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-03","month":"Mar/25","period":"8 a 14","label":"Mar/25 · 8 a 14","stores":{"L1":{"qty":16.0,"cost":395.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":31.0,"cost":745.0}}},{"sort":"2025-03","month":"Mar/25","period":"15 a 21","label":"Mar/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":9.0,"cost":189.0}}},{"sort":"2025-03","month":"Mar/25","period":"22 a 31","label":"Mar/25 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":6.0,"cost":108.0},"L3":{"qty":7.0,"cost":148.0}}},{"sort":"2025-04","month":"Abr/25","period":"1 a 7","label":"Abr/25 · 1 a 7","stores":{"L1":{"qty":19.0,"cost":357.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-04","month":"Abr/25","period":"8 a 14","label":"Abr/25 · 8 a 14","stores":{"L1":{"qty":1.0,"cost":18.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":34.0,"cost":646.0}}},{"sort":"2025-04","month":"Abr/25","period":"15 a 21","label":"Abr/25 · 15 a 21","stores":{"L1":{"qty":11.0,"cost":215.0},"L2":{"qty":2.0,"cost":47.0},"L3":{"qty":18.0,"cost":335.0}}},{"sort":"2025-04","month":"Abr/25","period":"22 a 31","label":"Abr/25 · 22 a 31","stores":{"L1":{"qty":6.0,"cost":121.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-05","month":"Mai/25","period":"1 a 7","label":"Mai/25 · 1 a 7","stores":{"L1":{"qty":3.0,"cost":66.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":18.0,"cost":324.0}}},{"sort":"2025-05","month":"Mai/25","period":"8 a 14","label":"Mai/25 · 8 a 14","stores":{"L1":{"qty":27.0,"cost":552.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-05","month":"Mai/25","period":"15 a 21","label":"Mai/25 · 15 a 21","stores":{"L1":{"qty":5.0,"cost":100.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":14.0,"cost":286.0}}},{"sort":"2025-05","month":"Mai/25","period":"22 a 31","label":"Mai/25 · 22 a 31","stores":{"L1":{"qty":12.0,"cost":235.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":27.0,"cost":548.0}}},{"sort":"2025-06","month":"Jun/25","period":"1 a 7","label":"Jun/25 · 1 a 7","stores":{"L1":{"qty":7.0,"cost":144.0},"L2":{"qty":11.0,"cost":229.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-06","month":"Jun/25","period":"8 a 14","label":"Jun/25 · 8 a 14","stores":{"L1":{"qty":24.0,"cost":486.0},"L2":{"qty":6.0,"cost":136.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-06","month":"Jun/25","period":"15 a 21","label":"Jun/25 · 15 a 21","stores":{"L1":{"qty":2.0,"cost":61.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":9.0,"cost":231.0}}},{"sort":"2025-06","month":"Jun/25","period":"22 a 31","label":"Jun/25 · 22 a 31","stores":{"L1":{"qty":21.0,"cost":538.0},"L2":{"qty":4.0,"cost":122.0},"L3":{"qty":21.0,"cost":530.0}}},{"sort":"2025-07","month":"Jul/25","period":"1 a 7","label":"Jul/25 · 1 a 7","stores":{"L1":{"qty":2.0,"cost":50.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":11.0,"cost":273.0}}},{"sort":"2025-07","month":"Jul/25","period":"8 a 14","label":"Jul/25 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":17.0,"cost":390.0}}},{"sort":"2025-07","month":"Jul/25","period":"15 a 21","label":"Jul/25 · 15 a 21","stores":{"L1":{"qty":8.0,"cost":209.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-07","month":"Jul/25","period":"22 a 31","label":"Jul/25 · 22 a 31","stores":{"L1":{"qty":39.0,"cost":1023.0},"L2":{"qty":4.0,"cost":108.0},"L3":{"qty":32.0,"cost":899.0}}},{"sort":"2025-08","month":"Ago/25","period":"1 a 7","label":"Ago/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":10.0,"cost":282.0}}},{"sort":"2025-08","month":"Ago/25","period":"8 a 14","label":"Ago/25 · 8 a 14","stores":{"L1":{"qty":3.0,"cost":73.0},"L2":{"qty":5.0,"cost":138.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-08","month":"Ago/25","period":"15 a 21","label":"Ago/25 · 15 a 21","stores":{"L1":{"qty":3.0,"cost":64.0},"L2":{"qty":9.0,"cost":237.0},"L3":{"qty":3.0,"cost":83.0}}},{"sort":"2025-08","month":"Ago/25","period":"22 a 31","label":"Ago/25 · 22 a 31","stores":{"L1":{"qty":1.0,"cost":33.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":22.0,"cost":625.0}}},{"sort":"2025-09","month":"Set/25","period":"1 a 7","label":"Set/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":3.0,"cost":72.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-09","month":"Set/25","period":"8 a 14","label":"Set/25 · 8 a 14","stores":{"L1":{"qty":5.0,"cost":118.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-09","month":"Set/25","period":"15 a 21","label":"Set/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":3.0,"cost":72.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-09","month":"Set/25","period":"22 a 31","label":"Set/25 · 22 a 31","stores":{"L1":{"qty":4.0,"cost":95.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":19.0,"cost":449.0}}},{"sort":"2025-10","month":"Out/25","period":"1 a 7","label":"Out/25 · 1 a 7","stores":{"L1":{"qty":3.0,"cost":71.0},"L2":{"qty":3.0,"cost":72.0},"L3":{"qty":7.0,"cost":167.0}}},{"sort":"2025-10","month":"Out/25","period":"8 a 14","label":"Out/25 · 8 a 14","stores":{"L1":{"qty":6.0,"cost":122.0},"L2":{"qty":4.0,"cost":95.0},"L3":{"qty":2.0,"cost":47.0}}},{"sort":"2025-10","month":"Out/25","period":"15 a 21","label":"Out/25 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6.0,"cost":143.0}}},{"sort":"2025-10","month":"Out/25","period":"22 a 31","label":"Out/25 · 22 a 31","stores":{"L1":{"qty":2.0,"cost":44.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6.0,"cost":143.0}}},{"sort":"2025-11","month":"Nov/25","period":"1 a 7","label":"Nov/25 · 1 a 7","stores":{"L1":{"qty":5.0,"cost":109.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":11.0,"cost":262.0}}},{"sort":"2025-11","month":"Nov/25","period":"8 a 14","label":"Nov/25 · 8 a 14","stores":{"L1":{"qty":10.0,"cost":204.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":12.0,"cost":265.0}}},{"sort":"2025-11","month":"Nov/25","period":"15 a 21","label":"Nov/25 · 15 a 21","stores":{"L1":{"qty":4.0,"cost":82.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2025-11","month":"Nov/25","period":"22 a 31","label":"Nov/25 · 22 a 31","stores":{"L1":{"qty":13.0,"cost":295.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":1.0,"cost":20.0}}},{"sort":"2025-12","month":"Dez/25","period":"1 a 7","label":"Dez/25 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":15.0,"cost":323.0}}},{"sort":"2025-12","month":"Dez/25","period":"8 a 14","label":"Dez/25 · 8 a 14","stores":{"L1":{"qty":11.0,"cost":244.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6.0,"cost":131.0}}},{"sort":"2025-12","month":"Dez/25","period":"15 a 21","label":"Dez/25 · 15 a 21","stores":{"L1":{"qty":2.0,"cost":47.0},"L2":{"qty":5.0,"cost":118.0},"L3":{"qty":12.0,"cost":118.0}}},{"sort":"2025-12","month":"Dez/25","period":"22 a 31","label":"Dez/25 · 22 a 31","stores":{"L1":{"qty":14.0,"cost":432.0},"L2":{"qty":5.0,"cost":153.0},"L3":{"qty":20.0,"cost":564.0}}},{"sort":"2026-01","month":"Jan/26","period":"1 a 7","label":"Jan/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-01","month":"Jan/26","period":"8 a 14","label":"Jan/26 · 8 a 14","stores":{"L1":{"qty":12.0,"cost":328.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":30.0,"cost":877.0}}},{"sort":"2026-01","month":"Jan/26","period":"15 a 21","label":"Jan/26 · 15 a 21","stores":{"L1":{"qty":1.0,"cost":30.0},"L2":{"qty":2.0,"cost":87.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-01","month":"Jan/26","period":"22 a 31","label":"Jan/26 · 22 a 31","stores":{"L1":{"qty":17.0,"cost":475.0},"L2":{"qty":4.0,"cost":120.0},"L3":{"qty":12.0,"cost":343.0}}},{"sort":"2026-02","month":"Fev/26","period":"1 a 7","label":"Fev/26 · 1 a 7","stores":{"L1":{"qty":8.0,"cost":224.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6.0,"cost":164.0}}},{"sort":"2026-02","month":"Fev/26","period":"8 a 14","label":"Fev/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6.0,"cost":163.0}}},{"sort":"2026-02","month":"Fev/26","period":"15 a 21","label":"Fev/26 · 15 a 21","stores":{"L1":{"qty":12.0,"cost":357.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":8.0,"cost":252.0}}},{"sort":"2026-02","month":"Fev/26","period":"22 a 31","label":"Fev/26 · 22 a 31","stores":{"L1":{"qty":6.0,"cost":191.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6.0,"cost":180.0}}},{"sort":"2026-03","month":"Mar/26","period":"1 a 7","label":"Mar/26 · 1 a 7","stores":{"L1":{"qty":2.0,"cost":54.0},"L2":{"qty":11.0,"cost":279.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-03","month":"Mar/26","period":"8 a 14","label":"Mar/26 · 8 a 14","stores":{"L1":{"qty":1.0,"cost":31.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":18.0,"cost":441.0}}},{"sort":"2026-03","month":"Mar/26","period":"15 a 21","label":"Mar/26 · 15 a 21","stores":{"L1":{"qty":26.0,"cost":757.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":13.0,"cost":363.0}}},{"sort":"2026-03","month":"Mar/26","period":"22 a 31","label":"Mar/26 · 22 a 31","stores":{"L1":{"qty":5.0,"cost":144.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-04","month":"Abr/26","period":"1 a 7","label":"Abr/26 · 1 a 7","stores":{"L1":{"qty":4.0,"cost":108.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-04","month":"Abr/26","period":"8 a 14","label":"Abr/26 · 8 a 14","stores":{"L1":{"qty":15.0,"cost":443.0},"L2":{"qty":12.0,"cost":339.0},"L3":{"qty":24.0,"cost":668.0}}},{"sort":"2026-04","month":"Abr/26","period":"15 a 21","label":"Abr/26 · 15 a 21","stores":{"L1":{"qty":6.0,"cost":173.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-04","month":"Abr/26","period":"22 a 31","label":"Abr/26 · 22 a 31","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":6.0,"cost":173.0},"L3":{"qty":12.0,"cost":339.0}}},{"sort":"2026-05","month":"Mai/26","period":"1 a 7","label":"Mai/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":7.0,"cost":183.0}}},{"sort":"2026-05","month":"Mai/26","period":"8 a 14","label":"Mai/26 · 8 a 14","stores":{"L1":{"qty":2.0,"cost":116.0},"L2":{"qty":12.0,"cost":337.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-05","month":"Mai/26","period":"15 a 21","label":"Mai/26 · 15 a 21","stores":{"L1":{"qty":12.0,"cost":341.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":7.0,"cost":183.0}}},{"sort":"2026-05","month":"Mai/26","period":"22 a 31","label":"Mai/26 · 22 a 31","stores":{"L1":{"qty":5.0,"cost":202.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":9.0,"cost":238.0}}},{"sort":"2026-06","month":"Jun/26","period":"1 a 7","label":"Jun/26 · 1 a 7","stores":{"L1":{"qty":5.0,"cost":247.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-06","month":"Jun/26","period":"8 a 14","label":"Jun/26 · 8 a 14","stores":{"L1":{"qty":1.0,"cost":29.0},"L2":{"qty":8.0,"cost":259.0},"L3":{"qty":21.0,"cost":906.0}}},{"sort":"2026-06","month":"Jun/26","period":"15 a 21","label":"Jun/26 · 15 a 21","stores":{"L1":{"qty":1.0,"cost":47.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":6.0,"cost":394.0}}},{"sort":"2026-06","month":"Jun/26","period":"22 a 31","label":"Jun/26 · 22 a 31","stores":{"L1":{"qty":24.0,"cost":1245.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":16.0,"cost":578.0}}},{"sort":"2026-07","month":"Jul/26","period":"1 a 7","label":"Jul/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":1.0,"cost":58.0}}},{"sort":"2026-07","month":"Jul/26","period":"8 a 14","label":"Jul/26 · 8 a 14","stores":{"L1":{"qty":10.0,"cost":339.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":27.0,"cost":535.0}}},{"sort":"2026-07","month":"Jul/26","period":"15 a 21","label":"Jul/26 · 15 a 21","stores":{"L1":{"qty":10.0,"cost":71.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":19.0,"cost":542.0}}},{"sort":"2026-07","month":"Jul/26","period":"22 a 31","label":"Jul/26 · 22 a 31","stores":{"L1":{"qty":13.0,"cost":457.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":20.0,"cost":811.0}}},{"sort":"2026-08","month":"Ago/26","period":"1 a 7","label":"Ago/26 · 1 a 7","stores":{"L1":{"qty":1.0,"cost":52.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":22.0,"cost":757.0}}},{"sort":"2026-08","month":"Ago/26","period":"8 a 14","label":"Ago/26 · 8 a 14","stores":{"L1":{"qty":11.0,"cost":436.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":16.0,"cost":541.0}}},{"sort":"2026-08","month":"Ago/26","period":"15 a 21","label":"Ago/26 · 15 a 21","stores":{"L1":{"qty":12.0,"cost":432.0},"L2":{"qty":4.0,"cost":135.0},"L3":{"qty":4.0,"cost":219.0}}},{"sort":"2026-08","month":"Ago/26","period":"22 a 31","label":"Ago/26 · 22 a 31","stores":{"L1":{"qty":2.0,"cost":76.0},"L2":{"qty":4.0,"cost":143.0},"L3":{"qty":19.0,"cost":817.0}}},{"sort":"2026-09","month":"Set/26","period":"1 a 7","label":"Set/26 · 1 a 7","stores":{"L1":{"qty":8.0,"cost":336.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":4.0,"cost":213.0}}},{"sort":"2026-09","month":"Set/26","period":"8 a 14","label":"Set/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-09","month":"Set/26","period":"15 a 21","label":"Set/26 · 15 a 21","stores":{"L1":{"qty":17.0,"cost":651.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":29.0,"cost":1144.0}}},{"sort":"2026-09","month":"Set/26","period":"22 a 31","label":"Set/26 · 22 a 31","stores":{"L1":{"qty":10.0,"cost":379.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":18.0,"cost":758.0}}},{"sort":"2026-10","month":"Out/26","period":"1 a 7","label":"Out/26 · 1 a 7","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":10.0,"cost":354.0}}},{"sort":"2026-10","month":"Out/26","period":"8 a 14","label":"Out/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":0.0,"cost":0.0}}},{"sort":"2026-10","month":"Out/26","period":"15 a 21","label":"Out/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":21.0,"cost":698.0}}},{"sort":"2026-10","month":"Out/26","period":"22 a 31","label":"Out/26 · 22 a 31","stores":{"L1":{"qty":26.0,"cost":1258.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":37.0,"cost":1731.0}}},{"sort":"2026-11","month":"Nov/26","period":"1 a 7","label":"Nov/26 · 1 a 7","stores":{"L1":{"qty":8.0,"cost":404.0},"L2":{"qty":6.0,"cost":216.0},"L3":{"qty":3.0,"cost":138.0}}},{"sort":"2026-11","month":"Nov/26","period":"8 a 14","label":"Nov/26 · 8 a 14","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":23.0,"cost":1004.0}}},{"sort":"2026-11","month":"Nov/26","period":"15 a 21","label":"Nov/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":9.0,"cost":410.0}}},{"sort":"2026-11","month":"Nov/26","period":"22 a 31","label":"Nov/26 · 22 a 31","stores":{"L1":{"qty":12.0,"cost":545.0},"L2":{"qty":3.0,"cost":102.0},"L3":{"qty":16.0,"cost":646.0}}},{"sort":"2026-12","month":"Dez/26","period":"1 a 7","label":"Dez/26 · 1 a 7","stores":{"L1":{"qty":8.0,"cost":371.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":22.0,"cost":1036.0}}},{"sort":"2026-12","month":"Dez/26","period":"8 a 14","label":"Dez/26 · 8 a 14","stores":{"L1":{"qty":9.0,"cost":336.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":23.0,"cost":871.0}}},{"sort":"2026-12","month":"Dez/26","period":"15 a 21","label":"Dez/26 · 15 a 21","stores":{"L1":{"qty":0.0,"cost":0.0},"L2":{"qty":0.0,"cost":0.0},"L3":{"qty":7.0,"cost":331.0}}}]}},"latest":{"sort":"2026-12","month":"Dez/26","period":"15 a 21","partial":true,"period_count":3},"generated_at":"23/12/2026 17:31","months_available":36}</script>
+<script>
+const DATA = JSON.parse(document.getElementById('dashboardData').textContent);
+const STORE_COLORS = {L1:'#55a6ff', L2:'#18c6a3', L3:'#f2b84b'};
+const PRODUCT_COLORS = {sacolas:'#18c6a3', termica:'#55a6ff', pacote:'#f2b84b'};
+const PRODUCT_KEYS = ['sacolas','termica','pacote'];
+let currentTab = 'overview';
+let currentRange = '12';
+let currentStore = 'all';
+const fmtInt = v => new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}).format(Number(v||0));
+const fmtMoney = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2}).format(Number(v||0));
+const fmtMoneyLabel = v => 'R$ '+new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(Number(v||0));
+const fmtDecimalNullable = v => v==null || !Number.isFinite(Number(v)) ? '—' : new Intl.NumberFormat('pt-BR',{maximumFractionDigits:2}).format(Number(v));
+const STORE_LABEL = {L1:'Loja 1',L2:'Loja 2',L3:'Loja 3'};
+const MONTHS_PT = {Jan:'Janeiro',Fev:'Fevereiro',Mar:'Março',Abr:'Abril',Mai:'Maio',Jun:'Junho',Jul:'Julho',Ago:'Agosto',Set:'Setembro',Out:'Outubro',Nov:'Novembro',Dez:'Dezembro'};
+const baseLayout = (extra={}) => ({paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'Inter, Segoe UI, Arial',color:'#aebed0',size:11},margin:{l:58,r:20,t:20,b:55},xaxis:{gridcolor:'#25364d',linecolor:'#31445d',tickfont:{color:'#9db0c5'},automargin:true},yaxis:{gridcolor:'#25364d',linecolor:'#31445d',tickfont:{color:'#9db0c5'},automargin:true},legend:{orientation:'h',y:-0.22,font:{size:10}},hoverlabel:{bgcolor:'#17263a',bordercolor:'#405775',font:{color:'#fff'}},...extra});
+const cfg = {responsive:true,displayModeBar:false};
+function selectedMonths(rows){
+  let arr = [...rows].sort((a,b)=>a.sort.localeCompare(b.sort));
+  if(currentRange !== 'all') arr = arr.slice(-Number(currentRange));
+  return arr;
+}
+function storesToShow(){return currentStore==='all'?['L1','L2','L3']:[currentStore];}
+function sum(rows, fn){return rows.reduce((acc,row)=>acc+(Number(fn(row))||0),0);}
+function removeEmptyChart(id){const el=document.getElementById(id);if(window.SFForgetChart)window.SFForgetChart(id);if(el)Plotly.purge(el);}
+function renderKpi(containerId, items){
+  document.getElementById(containerId).innerHTML = items.map(item=>`<div class="kpi" style="--accent:${item.color}"><div class="kpi-label">${item.label}</div><div class="kpi-value">${item.value}</div><div class="kpi-sub">${item.sub||''}</div></div>`).join('');
+}
+function costForStore(row, store){return Number(row.stores?.[store]?.cost||0);}
+function qtyForStore(row, store){return Number(row.stores?.[store]?.qty||0);}
+function totalCostByProduct(product, months){return sum(months,r=>r.total_cost);}
+function renderOverview(){
+  const productMonths = {};
+  PRODUCT_KEYS.forEach(key=>productMonths[key]=selectedMonths(DATA.products[key].monthly));
+  const commonSorts = [...new Set(Object.values(productMonths).flat().map(r=>r.sort))].sort();
+  const monthNames = commonSorts.map(s=>{
+    for(const key of PRODUCT_KEYS){const found=productMonths[key].find(r=>r.sort===s);if(found)return found.month;}
+    return s;
+  });
+  const allCost = PRODUCT_KEYS.reduce((acc,key)=>acc+sum(productMonths[key],r=>{
+    return storesToShow().reduce((s,store)=>s+costForStore(r,store),0);
+  }),0);
+  const latestSort = DATA.latest.sort;
+  const latestCost = PRODUCT_KEYS.reduce((acc,key)=>{
+    const row=DATA.products[key].monthly.find(r=>r.sort===latestSort);
+    return acc+(row?storesToShow().reduce((s,store)=>s+costForStore(row,store),0):0);
+  },0);
+  const cards=[
+    {label:'Custo total no período',value:fmtMoney(allCost),sub:'Soma dos três tipos de embalagem',color:'#55a6ff'},
+    ...PRODUCT_KEYS.map(key=>({label:DATA.products[key].label+' · consumo',value:fmtInt(sum(productMonths[key],r=>storesToShow().reduce((s,store)=>s+qtyForStore(r,store),0))),sub:'Unidades registradas no período',color:PRODUCT_COLORS[key]})),
+  ];
+  renderKpi('overviewKpis',cards);
+
+  const trendTraces=PRODUCT_KEYS.map(key=>{
+    const lookup=new Map(productMonths[key].map(r=>[r.sort,r]));
+    const values=commonSorts.map(s=>{const r=lookup.get(s);return r?storesToShow().reduce((a,store)=>a+costForStore(r,store),0):null;});
+    return {type:'scatter',mode:'lines+markers+text',name:DATA.products[key].label,x:commonSorts.map(s=>monthNames[commonSorts.indexOf(s)]),y:values,text:values.map(v=>v==null?'':fmtMoneyLabel(v)),textposition:'top center',textfont:{size:9,color:'#dce7f3'},line:{color:PRODUCT_COLORS[key],width:2.8},marker:{size:6},connectgaps:false,hovertemplate:'%{x}<br>'+DATA.products[key].label+': R$ %{y:,.2f}<extra></extra>'};
+  });
+  Plotly.react('overviewTrend',trendTraces,baseLayout({margin:{l:68,r:20,t:12,b:54},yaxis:{title:'Custo (R$)',tickprefix:'R$ ',gridcolor:'#25364d',automargin:true},xaxis:{gridcolor:'#25364d',tickangle:-35,automargin:true}}),cfg);
+
+  const productTotals=PRODUCT_KEYS.map(key=>sum(productMonths[key],r=>storesToShow().reduce((a,store)=>a+costForStore(r,store),0)));
+  Plotly.react('overviewShare',[{type:'pie',labels:PRODUCT_KEYS.map(k=>DATA.products[k].label),values:productTotals,text:productTotals.map(fmtMoneyLabel),hole:.62,sort:false,marker:{colors:PRODUCT_KEYS.map(k=>PRODUCT_COLORS[k]),line:{color:'#142033',width:3}},textinfo:'label+text+percent',textposition:'outside',hovertemplate:'%{label}<br>%{value:,.2f} R$<br>%{percent}<extra></extra>'}],baseLayout({showlegend:false,margin:{l:14,r:14,t:18,b:18}}),cfg);
+
+  const stores=storesToShow();
+  const storeTraces=PRODUCT_KEYS.map(key=>{
+    const values=stores.map(store=>sum(productMonths[key],r=>costForStore(r,store)));
+    return {type:'bar',name:DATA.products[key].label,x:stores.map(s=>STORE_LABEL[s]),y:values,text:values.map(fmtMoneyLabel),textposition:'auto',insidetextanchor:'middle',textfont:{size:10,color:'#fff'},marker:{color:PRODUCT_COLORS[key]},hovertemplate:'%{x}<br>'+DATA.products[key].label+': R$ %{y:,.2f}<extra></extra>'};
+  });
+  Plotly.react('overviewStores',storeTraces,baseLayout({barmode:'stack',margin:{l:68,r:20,t:14,b:48},yaxis:{title:'Custo acumulado (R$)',tickprefix:'R$ ',gridcolor:'#25364d',automargin:true},xaxis:{gridcolor:'#25364d'}}),cfg);
+}
+function renderProduct(key){
+  const product=DATA.products[key];
+  const months=selectedMonths(product.monthly);
+  const stores=storesToShow();
+  const totalQty=sum(months,r=>stores.reduce((a,s)=>a+qtyForStore(r,s),0));
+  const totalCost=sum(months,r=>stores.reduce((a,s)=>a+costForStore(r,s),0));
+  const averageMonthly=months.length?totalCost/months.length:0;
+  const maxMonth=[...months].sort((a,b)=>b.total_cost-a.total_cost)[0];
+  renderKpi('productKpis',[
+    {label:'Consumo no período',value:fmtInt(totalQty),sub:'Unidades registradas',color:PRODUCT_COLORS[key]},
+    {label:'Custo no período',value:fmtMoney(totalCost),sub:'Soma das lojas selecionadas',color:'#55a6ff'},
+    {label:'Custo médio mensal',value:fmtMoney(averageMonthly),sub:'Média dos meses exibidos',color:'#a78bfa'},
+    {label:'Maior custo mensal',value:maxMonth?fmtMoney(stores.reduce((a,s)=>a+costForStore(maxMonth,s),0)):'—',sub:maxMonth?maxMonth.month:'Sem dados',color:'#f2b84b'},
+  ]);
+  document.getElementById('productTitle').textContent=product.label;
+  document.getElementById('productPeriodLabel').textContent=months.length?`${months[0].month} a ${months[months.length-1].month} · ${months.length} meses`:'Sem dados para o período';
+
+  const labels=months.map(r=>r.month);
+  const qtyTraces=stores.map(store=>{
+    const values=months.map(r=>qtyForStore(r,store));
+    return {type:'bar',name:STORE_LABEL[store],x:labels,y:values,text:values.map(fmtInt),textposition:'auto',insidetextanchor:'middle',textfont:{size:9,color:'#fff'},marker:{color:STORE_COLORS[store]},hovertemplate:'%{x}<br>'+STORE_LABEL[store]+': %{y:,.0f}<extra></extra>'};
+  });
+  Plotly.react('productQty',qtyTraces,baseLayout({barmode:'stack',margin:{l:58,r:14,t:12,b:62},xaxis:{gridcolor:'#25364d',tickangle:-35,automargin:true},yaxis:{title:'Unidades',gridcolor:'#25364d',automargin:true}}),cfg);
+
+  const costTraces=stores.map(store=>{
+    const values=months.map(r=>costForStore(r,store));
+    return {type:'bar',name:STORE_LABEL[store],x:labels,y:values,text:values.map(fmtMoneyLabel),textposition:'auto',insidetextanchor:'middle',textfont:{size:9,color:'#fff'},marker:{color:STORE_COLORS[store]},hovertemplate:'%{x}<br>'+STORE_LABEL[store]+': R$ %{y:,.2f}<extra></extra>'};
+  });
+  Plotly.react('productCost',costTraces,baseLayout({barmode:'stack',margin:{l:70,r:14,t:12,b:62},xaxis:{gridcolor:'#25364d',tickangle:-35,automargin:true},yaxis:{title:'Custo (R$)',tickprefix:'R$ ',gridcolor:'#25364d',automargin:true}}),cfg);
+
+  const visibleSorts=new Set(months.map(r=>r.sort));
+  const weeks=product.weekly.filter(w=>visibleSorts.has(w.sort));
+  const weekTraces=stores.map(store=>{
+    const values=weeks.map(w=>w.stores?.[store]?.qty==null?null:Number(w.stores[store].qty));
+    return {type:'scatter',mode:'lines+markers+text',name:STORE_LABEL[store],x:weeks.map(w=>w.label),y:values,text:values.map(v=>v==null?'':fmtInt(v)),textposition:'top center',textfont:{size:9,color:'#dce7f3'},line:{color:STORE_COLORS[store],width:2.3},marker:{size:5},connectgaps:false,hovertemplate:'%{x}<br>'+STORE_LABEL[store]+': %{y:,.0f}<extra></extra>'};
+  });
+  Plotly.react('productWeekly',weekTraces,baseLayout({margin:{l:58,r:16,t:24,b:105},xaxis:{gridcolor:'#25364d',tickangle:-55,automargin:true},yaxis:{title:'Unidades',gridcolor:'#25364d',automargin:true}}),cfg);
+
+  const avgPanel=document.getElementById('sacolasAveragePanel');
+  if(key==='sacolas'){
+    avgPanel.style.display='block';
+    const avgTraces=stores.map(store=>{
+      const values=months.map(r=>r.stores?.[store]?.avg_bags_per_coupon==null?null:Number(r.stores[store].avg_bags_per_coupon));
+      return {type:'scatter',mode:'lines+markers+text',name:STORE_LABEL[store],x:labels,y:values,text:values.map(v=>v==null?'':fmtDecimalNullable(v)),textposition:'top center',textfont:{size:10,color:'#dce7f3'},line:{color:STORE_COLORS[store],width:2.5},marker:{size:6},connectgaps:false,hovertemplate:'%{x}<br>'+STORE_LABEL[store]+': %{y:.2f} sacolas por cupom<extra></extra>'};
+    });
+    Plotly.react('sacolasAverage',avgTraces,baseLayout({margin:{l:72,r:18,t:24,b:62},xaxis:{gridcolor:'#25364d',tickangle:-35,automargin:true},yaxis:{title:'Média de sacolas por cupom',gridcolor:'#25364d',rangemode:'tozero',automargin:true}}),cfg);
+  }else{
+    avgPanel.style.display='none';
+    removeEmptyChart('sacolasAverage');
+  }
+
+  const isSacolas=key==='sacolas';
+  const body=months.slice().reverse().map(r=>{
+    const cells=stores.map(s=>`<td>${fmtInt(qtyForStore(r,s))}</td><td>${fmtMoney(costForStore(r,s))}</td>${isSacolas?`<td>${fmtDecimalNullable(r.stores?.[s]?.avg_bags_per_coupon)}</td>`:''}`).join('');
+    return `<tr><td>${r.month}</td>${cells}<td><strong>${fmtInt(stores.reduce((a,s)=>a+qtyForStore(r,s),0))}</strong></td><td><strong>${fmtMoney(stores.reduce((a,s)=>a+costForStore(r,s),0))}</strong></td></tr>`;
+  }).join('');
+  const headings=stores.map(s=>`<th colspan="${isSacolas?3:2}">${STORE_LABEL[s]}</th>`).join('');
+  const subhead=stores.map(()=>isSacolas?'<th>Consumo</th><th>Custo</th><th>Média sacolas/cupom</th>':'<th>Consumo</th><th>Custo</th>').join('');
+  document.getElementById('productTable').innerHTML=`<table><thead><tr><th rowspan="2">Mês</th>${headings}<th rowspan="2">Consumo total</th><th rowspan="2">Custo total</th></tr><tr>${subhead}</tr></thead><tbody>${body||'<tr><td colspan="12" class="muted">Sem lançamentos no período.</td></tr>'}</tbody></table>`;
+}
+function render(){
+  currentRange=document.getElementById('rangeSelect').value;
+  currentStore=document.getElementById('storeSelect').value;
+  let refreshedCharts;
+  if(currentTab==='overview'){
+    document.getElementById('overviewView').classList.remove('hidden');
+    document.getElementById('productView').classList.add('hidden');
+    renderOverview();
+    refreshedCharts=['overviewTrend'];
+  }else{
+    document.getElementById('overviewView').classList.add('hidden');
+    document.getElementById('productView').classList.remove('hidden');
+    renderProduct(currentTab);
+    refreshedCharts=['productQty','productCost','productWeekly'];
+    if(currentTab==='sacolas')refreshedCharts.push('sacolasAverage');
+    else if(window.SFForgetChart)window.SFForgetChart('sacolasAverage');
+  }
+  if(window.SFRefreshControls)window.SFRefreshControls(refreshedCharts);
+}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  currentTab=btn.dataset.tab;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));
+  render();
+}));
+document.getElementById('rangeSelect').addEventListener('change',render);
+document.getElementById('storeSelect').addEventListener('change',render);
+document.getElementById('generatedAt').textContent=DATA.generated_at;
+if(DATA.latest?.partial){
+  const notice=document.getElementById('partialNotice');
+  notice.classList.add('show');
+  notice.textContent=`Atenção: ${DATA.latest.month} está parcial. O último período com lançamento é ${DATA.latest.period||'não identificado'}; períodos sem lançamento não foram considerados como consumo zero.`;
+}
+render();
+</script>
+<script>
+
+
+(function () {
+  'use strict';
+  const SLUG = 'controle-de-embalagens';
+  const API = '/api/corrections/' + SLUG;
+  const EVENT_API = '/api/events/' + SLUG;
+  const CHARTS = [{"id": "overviewTrend", "label": "Visão Geral — Evolução mensal dos custos"}, {"id": "productQty", "label": "Consumo mensal por loja"}, {"id": "productCost", "label": "Custo mensal por loja"}, {"id": "productWeekly", "label": "Movimentação semanal por loja"}, {"id": "sacolasAverage", "label": "Média de sacolas por cupom"}].map(function (item) {
+    return {id: item.id, label: item.label, gd: null, originalHovermode: 'x unified'};
+  });
+
+  let csrfToken = '';
+  let savedCorrections = [];
+  let savedEvents = [];
+  const drafts = new Map();
+  const originalY = new Map();
+  const originalText = new Map();
+  let modeActive = false;
+  let correctionViewEnabled = true;
+  let correctionUnlocked = false;
+  let selectedPoint = null;
+  let eventUnlocked = false;
+  let eventSelectionMode = false;
+  let selectedEventPoint = null;
+
+  const $ = function (id) { return document.getElementById(id); };
+  const esc = function (value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]);
+    });
+  };
+  const isArrayLike = function (value) {
+    return value != null && typeof value.length === 'number' && Number.isFinite(value.length);
+  };
+  const tracesOf = function (gd) {
+    return (gd && gd._fullData && gd._fullData.length) ? gd._fullData : (gd && gd.data) || [];
+  };
+  const isTrendTrace = function (trace) { return !!(trace && trace.meta && trace.meta.sf_trend); };
+  const isEditableTrace = function (trace) {
+    return !!trace && !isTrendTrace(trace) && !(trace.meta && trace.meta.sf_event_marker) &&
+      ['scatter', 'scattergl', 'bar'].includes(trace.type) && trace.orientation !== 'h' &&
+      isArrayLike(trace.x) && isArrayLike(trace.y) && trace.x.length > 0 &&
+      trace.x.length === trace.y.length && !!trace.name;
+  };
+  const traceKey = function (chart, trace) {
+    return [chart.id, trace.xaxis || 'x', trace.yaxis || 'y', trace.type || '', trace.name || ''].join('::');
+  };
+  const makeKey = function (trace, point) { return trace + '||' + String(point); };
+  const pointLabel = function (value) { return String(value == null ? '' : value).replace(/<br\s*\/?>/gi, ' ').trim(); };
+  const fmt = function (value, maximum) {
+    return Number(value).toLocaleString('pt-BR', {maximumFractionDigits: maximum == null ? 2 : maximum});
+  };
+  const showCorrectionStatus = function (message, error) {
+    const el = $('sf-correction-status'); if (!el) return;
+    el.textContent = message; el.style.color = error ? '#ff9b9b' : '#8ef0c4';
+  };
+  const showEventStatus = function (message, error) {
+    const el = $('sf-event-status'); if (!el) return;
+    el.textContent = message; el.style.color = error ? '#ff9b9b' : '#ffd166';
+    if (eventSelectionMode && $('sf-event-hint-text')) $('sf-event-hint-text').textContent = message;
+  };
+
+  async function apiRequest(url, options) {
+    const opts = Object.assign({credentials: 'same-origin'}, options || {});
+    opts.headers = Object.assign({'Content-Type': 'application/json'}, opts.headers || {});
+    if (csrfToken && opts.method && opts.method !== 'GET') opts.headers['X-CSRF-Token'] = csrfToken;
+    const response = await fetch(url, opts);
+    let data = {};
+    try { data = await response.json(); } catch (_) {}
+    if (!response.ok) throw new Error(data.error || ('Falha na comunicação com o servidor (' + response.status + ').'));
+    if (data.csrf_token) csrfToken = data.csrf_token;
+    return data;
+  }
+
+  function formatCorrectedText(trace, value, chart) {
+    const name = String(trace.name || '').toLowerCase();
+    const label = String(chart && chart.label || '').toLowerCase();
+    const context = name + ' ' + label;
+    if (/sacolas por cupom|sacolas\/cupom/.test(context)) return fmt(value, 2) + ' sacolas/cupom';
+    if (/custo|valor|r\$/.test(context)) return 'R$ ' + Number(value).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    if (/consumo|movimenta[cç][aã]o|unidades/.test(context)) return fmt(value, 0) + ' unidades';
+    return fmt(value, 2);
+  }
+
+  function captureOriginals() {
+    CHARTS.forEach(function (chart) {
+      const gd = chart.gd;
+      tracesOf(gd).forEach(function (trace) {
+        if (!isEditableTrace(trace)) return;
+        const key = traceKey(chart, trace);
+        originalY.set(key, Array.from(trace.y, function (v) { return v == null ? NaN : Number(v); }));
+        if (isArrayLike(trace.text) && trace.text.length === trace.y.length) originalText.set(key, Array.from(trace.text));
+      });
+    });
+  }
+
+
+  function trendValuesFor(trace) {
+    const xs = Array.from(trace.x || []);
+    const ys = Array.from(trace.y || []);
+    const points = [];
+    for (let i = 0; i < Math.min(xs.length, ys.length); i++) {
+      const value = Number(ys[i]);
+      if (Number.isFinite(value)) points.push({index: i, value: value});
+    }
+    if (points.length < 2) return null;
+
+    const meanX = points.reduce(function (sum, point) { return sum + point.index; }, 0) / points.length;
+    const meanY = points.reduce(function (sum, point) { return sum + point.value; }, 0) / points.length;
+    let numerator = 0, denominator = 0;
+    points.forEach(function (point) {
+      numerator += (point.index - meanX) * (point.value - meanY);
+      denominator += (point.index - meanX) * (point.index - meanX);
+    });
+    if (!denominator) return null;
+    const slope = numerator / denominator;
+    const intercept = meanY - slope * meanX;
+    return xs.map(function (_, index) { return intercept + slope * index; });
+  }
+
+  function trendLineColor(trace) {
+    let color = (trace.line && trace.line.color) || (trace.marker && trace.marker.color) || '#ffd166';
+    if (Array.isArray(color)) color = color[0];
+    return (typeof color === 'string' && color) ? color : '#ffd166';
+  }
+
+  function isReferenceSeries(trace) {
+    const name = String(trace && trace.name || '').toLowerCase();
+    return name.includes('máximo') || name.includes('maximo') || name.includes('mínimo') || name.includes('minimo');
+  }
+
+  async function addTrendLines(chart) {
+    const baseTraces = tracesOf(chart.gd).slice();
+    const additions = [];
+    const links = [];
+    baseTraces.forEach(function (trace, sourceIndex) {
+      if (!isEditableTrace(trace) || isReferenceSeries(trace)) return;
+      const values = trendValuesFor(trace);
+      if (!values) return;
+      const trendIndex = baseTraces.length + additions.length;
+      additions.push({
+        type: 'scatter',
+        mode: 'lines',
+        x: Array.from(trace.x),
+        y: values,
+        xaxis: trace.xaxis || 'x',
+        yaxis: trace.yaxis || 'y',
+        name: 'Tendência — ' + String(trace.name || 'Série'),
+        legendgroup: 'sf-trend-' + chart.id + '-' + sourceIndex,
+        showlegend: true,
+        hoverinfo: 'skip',
+        connectgaps: true,
+        visible: trendsVisible,
+        line: {color: trendLineColor(trace), width: 2.6, dash: 'dash'},
+        meta: {sf_trend: true, sf_trend_source: String(trace.name || ''), sf_trend_source_index: sourceIndex}
+      });
+      links.push({sourceIndex: sourceIndex, trendIndex: trendIndex});
+    });
+    chart.trendLinks = links;
+    if (additions.length) await Plotly.addTraces(chart.gd, additions);
+  }
+
+  async function recalculateTrendLines(chart) {
+    if (!chart.gd || !chart.trendLinks || !chart.trendLinks.length) return;
+    const tasks = [];
+    chart.trendLinks.forEach(function (link) {
+      const source = tracesOf(chart.gd)[link.sourceIndex];
+      if (!source) return;
+      const values = trendValuesFor(source);
+      if (!values) return;
+      tasks.push(Plotly.restyle(chart.gd, {y: [values]}, [link.trendIndex]));
+    });
+    if (tasks.length) await Promise.all(tasks);
+  }
+
+  // Barra flutuante, iniciada recolhida, com a seta lateral para restaurar.
+  const toolbar = document.createElement('div');
+  toolbar.id = 'sf-floating-toolbar';
+  toolbar.style.cssText = 'position:fixed;left:10px;top:42%;transform:translateY(-50%);z-index:2147483000;display:none;flex-direction:column;gap:6px;width:160px;max-width:46vw;padding:7px;border-radius:10px;background:rgba(8,16,28,.94);border:1px solid rgba(160,190,220,.48);backdrop-filter:blur(7px);box-shadow:0 5px 24px rgba(0,0,0,.42);pointer-events:auto';
+  const toolbarHide = document.createElement('button');
+  toolbarHide.type = 'button'; toolbarHide.textContent = '‹  Ocultar botões';
+  toolbarHide.style.cssText = 'background:rgba(37,52,71,.9);color:#dce8f5;border:1px solid #596b80;border-radius:7px;padding:6px;font-size:10px;font-weight:700;cursor:pointer';
+  const toolbarShow = document.createElement('button');
+  toolbarShow.type = 'button'; toolbarShow.id = 'sf-toolbar-restore'; toolbarShow.textContent = '›';
+  toolbarShow.title = 'Mostrar novamente os botões';
+  toolbarShow.style.cssText = 'display:flex;position:fixed;left:0;top:42%;transform:translateY(-50%);z-index:2147483001;width:32px;height:72px;align-items:center;justify-content:center;background:rgba(8,16,28,.98);color:#ffffff;border:1px solid rgba(160,190,220,.78);border-left:0;border-radius:0 9px 9px 0;box-shadow:0 4px 18px rgba(0,0,0,.55);font:700 27px Arial;cursor:pointer;opacity:.98;pointer-events:auto';
+  toolbarHide.addEventListener('click', function () { toolbar.style.display = 'none'; toolbarShow.style.display = 'flex'; });
+  toolbarShow.addEventListener('click', function () { toolbar.style.display = 'flex'; toolbarShow.style.display = 'none'; });
+  toolbar.appendChild(toolbarHide);
+
+  // Botão global para ocultar/reexibir as tendências de todos os gráficos.
+  let trendsVisible = true;
+  const trendButton = document.createElement('button');
+  trendButton.type = 'button';
+  trendButton.id = 'sf-toggle-trends';
+  trendButton.textContent = 'Ocultar linhas de tendência';
+  trendButton.title = 'Ocultar ou mostrar as linhas de tendência em todos os gráficos';
+  trendButton.style.cssText = 'background:rgba(25,45,60,.96);color:#ffffff;border:1px solid rgba(54,207,201,.9);border-radius:7px;padding:8px 6px;font-size:10px;font-weight:700;line-height:1.25;cursor:pointer;white-space:normal;box-shadow:0 2px 9px rgba(0,0,0,.28)';
+  trendButton.addEventListener('click', async function () {
+    trendsVisible = !trendsVisible;
+    const tasks = CHARTS.map(function (chart) {
+      const indices = (chart.trendLinks || []).map(function (link) { return link.trendIndex; });
+      return indices.length ? Plotly.restyle(chart.gd, {visible: trendsVisible}, indices) : Promise.resolve();
+    });
+    try { await Promise.all(tasks); } catch (error) { console.error('Falha ao alternar tendências:', error); }
+    trendButton.textContent = trendsVisible ? 'Ocultar linhas de tendência' : 'Mostrar linhas de tendência';
+    trendButton.setAttribute('aria-pressed', String(trendsVisible));
+  });
+  toolbar.appendChild(trendButton);
+
+  const correctionButton = document.createElement('button');
+  correctionButton.type = 'button'; correctionButton.textContent = 'Ativar Modo de Correção';
+  correctionButton.style.cssText = 'background:rgba(18,65,49,.88);color:white;border:1px solid rgba(0,214,143,.65);border-radius:7px;padding:8px 6px;font-size:11px;font-weight:700;cursor:pointer';
+  toolbar.appendChild(correctionButton);
+
+  const viewGroup = document.createElement('div');
+  viewGroup.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:8px;background:rgba(7,15,27,.82);border:1px solid rgba(120,150,180,.34)';
+  const withButton = document.createElement('button'); withButton.type = 'button'; withButton.textContent = 'Com correção';
+  const withoutButton = document.createElement('button'); withoutButton.type = 'button'; withoutButton.textContent = 'Sem correção';
+  [withButton, withoutButton].forEach(function (b) { b.style.cssText = 'padding:7px 3px;border-radius:6px;font-size:9px;font-weight:700;cursor:pointer;background:#263142;color:#cbd6e2;border:1px solid #52657a'; });
+  viewGroup.appendChild(withButton); viewGroup.appendChild(withoutButton); toolbar.appendChild(viewGroup);
+  function updateViewButtons() {
+    withButton.style.background = correctionViewEnabled ? '#087d59' : '#263142';
+    withButton.style.color = correctionViewEnabled ? '#fff' : '#cbd6e2';
+    withoutButton.style.background = correctionViewEnabled ? '#263142' : '#315779';
+    withoutButton.style.color = correctionViewEnabled ? '#cbd6e2' : '#fff';
+  }
+  withButton.addEventListener('click', function () { correctionViewEnabled = true; updateViewButtons(); rebuildAllCharts(); });
+  withoutButton.addEventListener('click', function () { correctionViewEnabled = false; updateViewButtons(); rebuildAllCharts(); });
+
+  const eventsButton = document.createElement('button');
+  eventsButton.type = 'button'; eventsButton.textContent = 'Eventos';
+  eventsButton.style.cssText = 'background:rgba(93,66,20,.9);color:#fff4d6;border:1px solid #ffc34b;border-radius:7px;padding:8px 6px;font-size:11px;font-weight:700;cursor:pointer';
+  toolbar.appendChild(eventsButton);
+  document.body.appendChild(toolbar); document.body.appendChild(toolbarShow);
+
+  const correctionPanel = document.createElement('section'); correctionPanel.id = 'sf-correction-panel';
+  correctionPanel.style.cssText = 'display:none;position:fixed;z-index:100001;top:18px;right:18px;width:min(390px,calc(100vw - 32px));max-height:88vh;overflow:auto;background:#101b2a;color:#edf6ff;border:1px solid #00d68f;border-radius:14px;box-shadow:0 12px 42px rgba(0,0,0,.55);padding:15px;font:13px Arial,sans-serif;box-sizing:border-box';
+  correctionPanel.innerHTML = `
+    <div id="sf-correction-drag" style="display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:move;padding-bottom:9px;border-bottom:1px solid #294438"><b style="font-size:16px;color:#8ef0c4">MODO DE CORREÇÃO — CONTROLE DE EMBALAGENS</b><button id="sf-close-correction" type="button">Fechar</button></div>
+    <p style="color:#aabbd0;line-height:1.45">Clique em qualquer linha ou barra dos gráficos para selecionar um ponto. Observações podem ser registradas sem alterar o valor. Alterações permanentes e exclusões exigem senha.</p>
+    <div id="sf-selected-point" style="padding:9px;background:#17283b;border-radius:8px;margin-bottom:10px">Nenhum ponto selecionado.</div>
+    <label>Senha para liberar alteração de valores</label><div style="display:flex;gap:6px;margin-top:5px"><input id="sf-correction-password" type="password" placeholder="Senha" style="min-width:0;flex:1"><button id="sf-unlock-value" type="button">Liberar</button></div>
+    <div id="sf-unlock-status" style="font-size:11px;color:#aabbd0;margin:6px 0">Edição de valores bloqueada.</div>
+    <label>Novo valor (opcional)</label><input id="sf-new-value" type="number" step="any" disabled placeholder="Liberar com senha para editar" style="width:100%;margin:5px 0 10px">
+    <label>Observação deste ponto</label><textarea id="sf-new-note" rows="3" maxlength="1200" placeholder="Descreva a conferência ou ajuste" style="width:100%;margin-top:5px;resize:vertical"></textarea>
+    <button id="sf-apply-draft" type="button" style="width:100%;margin-top:9px;background:#126b70;color:white;padding:9px;border:0;border-radius:7px;font-weight:bold">Aplicar temporariamente</button>
+    <div style="margin-top:13px;border-top:1px solid #304258;padding-top:10px"><b>Alterações temporárias</b><div id="sf-draft-list" style="margin-top:6px;color:#aabbd0">Nenhuma alteração temporária.</div>
+      <button id="sf-save-drafts" type="button" style="width:100%;margin-top:8px;background:#167b50;color:white;padding:9px;border:1px solid #2dcc8a;border-radius:7px;font-weight:bold">Salvar definitivamente (senha)</button>
+      <button id="sf-discard-drafts" type="button" style="width:100%;margin-top:6px;background:#34455b;color:white;padding:8px;border:1px solid #667b95;border-radius:7px">Descartar temporárias</button></div>
+    <div style="margin-top:13px;border-top:1px solid #304258;padding-top:10px"><b>Correções compartilhadas</b><div id="sf-saved-list" style="margin-top:6px;color:#aabbd0">Carregando...</div>
+      <button id="sf-restore-all" type="button" style="width:100%;margin-top:8px;background:#6f2525;color:white;padding:8px;border:1px solid #d95c5c;border-radius:7px">Restaurar dados originais (excluir todas)</button></div>
+    <div id="sf-correction-status" style="margin-top:10px;min-height:18px;color:#8ef0c4"></div>`;
+  document.body.appendChild(correctionPanel);
+
+  const eventPanel = document.createElement('section'); eventPanel.id = 'sf-events-panel';
+  eventPanel.style.cssText = 'display:none;position:fixed;z-index:100002;top:18px;right:18px;width:min(410px,calc(100vw - 32px));max-height:88vh;overflow:auto;background:#101b2a;color:#edf6ff;border:1px solid #ffc34b;border-radius:14px;box-shadow:0 12px 42px rgba(0,0,0,.55);padding:15px;font:13px Arial,sans-serif;box-sizing:border-box';
+  const targetsHTML = CHARTS.map(function (chart) {
+    return '<label style="display:flex;gap:8px;align-items:center;margin:7px 0;color:#e7f0fa"><input type="checkbox" data-event-target="' + esc(chart.id) + '" checked> ' + esc(chart.label) + '</label>';
+  }).join('');
+  eventPanel.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:9px;border-bottom:1px solid rgba(255,195,75,.25)"><b style="font-size:16px;color:#ffd166">EVENTOS — CONTROLE DE EMBALAGENS</b><button id="sf-close-events" type="button">Fechar</button></div>
+    <p style="color:#aabbd0;line-height:1.45">Informe a senha, libere a seleção e clique em qualquer ponto de um gráfico. O evento será marcado com uma linha vertical pontilhada e sua descrição nos gráficos selecionados que tenham aquele mês.</p>
+    <label>Senha para marcar, salvar ou excluir evento</label><input id="sf-event-password" type="password" placeholder="Senha" style="width:100%;margin:5px 0">
+    <button id="sf-event-unlock" type="button" style="width:100%;background:#7a571c;color:white;border:1px solid #ffc34b;padding:9px;border-radius:7px;font-weight:bold">Liberar marcação com senha</button>
+    <div id="sf-event-unlock-status" style="font-size:11px;color:#aabbd0;margin:6px 0">Marcação bloqueada até confirmar a senha.</div>
+    <button id="sf-event-select-point" type="button" disabled style="width:100%;background:#30445a;color:white;padding:9px;border:1px solid #6b8198;border-radius:7px;opacity:.55">Selecionar ponto em qualquer gráfico</button>
+    <div id="sf-event-selected-point" style="padding:9px;background:#17283b;border-radius:7px;margin-top:8px">Nenhum ponto selecionado.</div>
+    <label style="display:block;margin-top:10px">Nome / descrição do evento</label><input id="sf-event-title" type="text" maxlength="120" placeholder="Ex.: alteração de equipe, manutenção, promoção" style="width:100%;margin:5px 0">
+    <details open style="margin-top:9px"><summary style="cursor:pointer;color:#ffd166;font-weight:bold">Gráficos onde o evento será exibido</summary>
+      <div style="max-height:220px;overflow:auto;padding:7px 9px;background:#0d1725;border-radius:7px;margin-top:7px"><div style="display:flex;gap:7px;margin-bottom:8px"><button id="sf-event-all" type="button">Marcar todos</button><button id="sf-event-none" type="button">Desmarcar todos</button></div>${targetsHTML}</div>
+    </details>
+    <button id="sf-event-save" type="button" style="width:100%;margin-top:10px;background:#9a6b18;color:white;border:1px solid #ffd166;padding:10px;border-radius:7px;font-weight:bold">Salvar evento (senha)</button>
+    <div style="margin-top:13px;border-top:1px solid #304258;padding-top:10px"><b>Eventos compartilhados</b><div id="sf-event-list" style="margin-top:6px;color:#aabbd0">Carregando eventos...</div></div>
+    <div id="sf-event-status" style="margin-top:10px;min-height:18px;color:#ffd166"></div>`;
+  document.body.appendChild(eventPanel);
+
+  const eventHint = document.createElement('div'); eventHint.id = 'sf-event-hint';
+  eventHint.style.cssText = 'display:none;position:fixed;z-index:100003;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px);align-items:center;gap:12px;padding:10px 14px;background:rgba(16,27,42,.97);color:#fff4d6;border:1px solid #ffc34b;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.38);font:600 13px Arial,sans-serif';
+  eventHint.innerHTML = '<span id="sf-event-hint-text">Seleção ativa: clique em um ponto de qualquer gráfico.</span><button id="sf-event-cancel" type="button">Cancelar</button>';
+  document.body.appendChild(eventHint);
+
+  function setCorrectionViewButtons() { updateViewButtons(); }
+  function syncHovermode() {
+    CHARTS.forEach(function (chart) {
+      if (!chart.gd) return;
+      const desired = (modeActive || eventSelectionMode) ? 'closest' : chart.originalHovermode;
+      try { Plotly.relayout(chart.gd, {hovermode: desired}); } catch (_) {}
+    });
+  }
+
+  correctionButton.addEventListener('click', function () {
+    modeActive = !modeActive;
+    if (modeActive) { stopEventSelection(); eventPanel.style.display = 'none'; }
+    correctionPanel.style.display = modeActive ? 'block' : 'none';
+    correctionButton.textContent = modeActive ? 'Fechar Modo de Correção' : 'Ativar Modo de Correção';
+    correctionButton.style.background = modeActive ? 'rgba(18,105,77,.96)' : 'rgba(18,65,49,.88)';
+    syncHovermode();
+  });
+  $('sf-close-correction').addEventListener('click', function () {
+    modeActive = false; correctionPanel.style.display = 'none'; correctionButton.textContent = 'Ativar Modo de Correção'; syncHovermode();
+  });
+  withButton.addEventListener('click', setCorrectionViewButtons);
+  eventsButton.addEventListener('click', function () {
+    const open = eventPanel.style.display !== 'block';
+    if (open) {
+      modeActive = false; correctionPanel.style.display = 'none';
+      correctionButton.textContent = 'Ativar Modo de Correção';
+    } else {
+      stopEventSelection();
+    }
+    eventPanel.style.display = open ? 'block' : 'none';
+    syncHovermode();
+  });
+  $('sf-close-events').addEventListener('click', function () { stopEventSelection(); eventPanel.style.display = 'none'; });
+  $('sf-event-all').addEventListener('click', function () { eventPanel.querySelectorAll('[data-event-target]').forEach(function (el) { el.checked = true; }); });
+  $('sf-event-none').addEventListener('click', function () { eventPanel.querySelectorAll('[data-event-target]').forEach(function (el) { el.checked = false; }); });
+
+  function findPointIndex(trace, point) {
+    let index = Number.isInteger(Number(point.pointNumber)) ? Number(point.pointNumber) : Number(point.pointIndex);
+    const xs = Array.from(trace.x || []);
+    if (index >= 0 && index < xs.length && (point.x == null || String(xs[index]) === String(point.x))) return index;
+    if (point.x != null) return xs.findIndex(function (x) { return String(x) === String(point.x); });
+    return -1;
+  }
+  function resolveClickedPoint(chart, point) {
+    const traces = tracesOf(chart.gd);
+    const indexTrace = Number(point.curveNumber);
+    const trace = traces[indexTrace];
+    if (!isEditableTrace(trace)) return null;
+    const pointIndex = findPointIndex(trace, point);
+    if (pointIndex < 0) return null;
+    const xValue = trace.x[pointIndex];
+    const yValue = Number(trace.y[pointIndex]);
+    if (!Number.isFinite(yValue)) return null;
+    return {chart: chart, trace: trace, traceIndex: indexTrace, pointIndex: pointIndex, xValue: xValue, yValue: yValue, trace_key: traceKey(chart, trace)};
+  }
+  function handlePlotClick(chart, event) {
+    if (!event || !Array.isArray(event.points) || !event.points.length) return;
+    let resolved = null;
+    for (let i = 0; i < event.points.length; i++) {
+      resolved = resolveClickedPoint(chart, event.points[i]);
+      if (resolved) break;
+    }
+    if (!resolved) {
+      if (eventSelectionMode) showEventStatus('Não identifiquei o ponto. Clique diretamente em uma linha, marcador ou barra.', true);
+      else if (modeActive) showCorrectionStatus('Não identifiquei o ponto. Clique diretamente em uma linha, marcador ou barra.', true);
+      return;
+    }
+    if (eventSelectionMode) {
+      selectedEventPoint = {
+        x_value: String(resolved.xValue), x_label: pointLabel(resolved.xValue),
+        y_value: resolved.yValue, series_name: String(resolved.trace.name || ''),
+        source_graph: resolved.chart.label
+      };
+      eventSelectionMode = false; eventHint.style.display = 'none';
+      $('sf-event-selected-point').innerHTML = '<b>' + esc(selectedEventPoint.source_graph) + ' — ' + esc(selectedEventPoint.series_name) + '</b><br>Mês: ' + esc(selectedEventPoint.x_label) + '<br>Valor: ' + esc(fmt(selectedEventPoint.y_value, 3));
+      eventPanel.style.display = 'block'; syncHovermode();
+      showEventStatus('Ponto selecionado. Escolha os gráficos e salve o evento com a senha.', false);
+      return;
+    }
+    if (modeActive) selectCorrectionPoint(resolved);
+  }
+
+  function findSaved(trace, point) {
+    return savedCorrections.find(function (item) { return item.trace_key === trace && item.point_key === String(point); }) || null;
+  }
+  function activeRecords() {
+    const map = new Map();
+    savedCorrections.forEach(function (item) { map.set(makeKey(item.trace_key, item.point_key), item); });
+    drafts.forEach(function (item, key) { map.set(key, item); });
+    return Array.from(map.values());
+  }
+  function selectCorrectionPoint(resolved) {
+    const chart = resolved.chart, trace = resolved.trace, index = resolved.pointIndex;
+    const key = resolved.trace_key, pointKey = String(resolved.xValue);
+    const existing = drafts.get(makeKey(key, pointKey)) || findSaved(key, pointKey);
+    const baseline = originalY.get(key) || Array.from(trace.y, Number);
+    selectedPoint = {
+      trace_key: key, point_key: pointKey, series_name: String(trace.name || ''),
+      x_label: pointLabel(resolved.xValue), original_value: existing && existing.original_value != null ? Number(existing.original_value) : Number(baseline[index]),
+      corrected_value: existing ? existing.corrected_value : null,
+      graph_label: chart.label
+    };
+    const current = Number(trace.y[index]);
+    $('sf-selected-point').innerHTML = '<b>' + esc(chart.label) + '</b><br>' + esc(trace.name) + '<br>Mês: ' + esc(selectedPoint.x_label) + '<br>Valor exibido: ' + esc(fmt(current, 3));
+    $('sf-new-note').value = existing ? (existing.note || '') : '';
+    $('sf-new-value').value = ''; $('sf-new-value').disabled = !correctionUnlocked;
+    showCorrectionStatus('Ponto selecionado. Inclua uma observação ou libere a edição do valor.', false);
+  }
+
+  function rebuildAnnotations(chart, records) {
+    const gd = chart.gd;
+    const layout = gd.layout || {};
+    const existing = Array.from(layout.annotations || []).filter(function (a) { return !(a && a.name && String(a.name).indexOf('sf-correction-') === 0); });
+    const annotations = [];
+    records.forEach(function (record, idx) {
+      if (!record.note) return;
+      const traces = tracesOf(gd);
+      const traceIndex = traces.findIndex(function (trace) { return isEditableTrace(trace) && traceKey(chart, trace) === record.trace_key; });
+      if (traceIndex < 0) return;
+      const trace = traces[traceIndex];
+      const pointIndex = Array.from(trace.x).findIndex(function (x) { return String(x) === String(record.point_key); });
+      if (pointIndex < 0) return;
+      let yValue = Number(trace.y[pointIndex]);
+      if (record.corrected_value !== null && record.corrected_value !== undefined && correctionViewEnabled) yValue = Number(record.corrected_value);
+      if (!Number.isFinite(yValue)) return;
+      annotations.push({
+        name: 'sf-correction-' + String(record.id || idx) + '-' + chart.id,
+        x: trace.x[pointIndex], y: yValue, xref: trace.xaxis || 'x', yref: trace.yaxis || 'y',
+        text: '📝 ' + esc(record.note).slice(0, 300), showarrow: true, arrowhead: 2,
+        ax: 0, ay: -38, bgcolor: 'rgba(12,27,43,.94)', bordercolor: '#00d68f',
+        borderwidth: 1, borderpad: 5, font: {size: 10, color: '#fff'}, align: 'left'
+      });
+    });
+    return Plotly.relayout(gd, {annotations: existing.concat(annotations)});
+  }
+  async function rebuildChart(chart) {
+    if (!chart.gd) return;
+    const gd = chart.gd;
+    const records = correctionViewEnabled ? activeRecords() : [];
+    const updates = [];
+    tracesOf(gd).forEach(function (trace, traceIndex) {
+      if (!isEditableTrace(trace)) return;
+      const key = traceKey(chart, trace);
+      const baseline = originalY.get(key) || Array.from(trace.y, Number);
+      const values = Array.from(baseline, Number);
+      records.forEach(function (record) {
+        if (record.trace_key !== key || record.corrected_value === null || record.corrected_value === undefined) return;
+        const index = Array.from(trace.x).findIndex(function (x) { return String(x) === String(record.point_key); });
+        if (index >= 0) values[index] = Number(record.corrected_value);
+      });
+      const update = {y: [values]};
+      const baseText = originalText.get(key);
+      if (baseText && baseText.length === values.length) {
+        const nextText = Array.from(baseText);
+        values.forEach(function (value, index) {
+          if (Number(value) !== Number(baseline[index])) nextText[index] = formatCorrectedText(trace, value, chart);
+        });
+        update.text = [nextText];
+      }
+      updates.push(Plotly.restyle(gd, update, [traceIndex]));
+    });
+    await Promise.all(updates);
+    await rebuildAnnotations(chart, records);
+    await recalculateTrendLines(chart);
+  }
+  async function rebuildAllCharts() { await Promise.all(CHARTS.map(rebuildChart)); }
+
+  function renderDrafts() {
+    const el = $('sf-draft-list');
+    if (!drafts.size) { el.textContent = 'Nenhuma alteração temporária.'; return; }
+    el.innerHTML = Array.from(drafts.values()).map(function (item) {
+      const v = item.corrected_value == null ? 'somente observação' : 'novo valor: ' + esc(item.corrected_value);
+      return '<div style="padding:7px 0;border-bottom:1px solid #304258"><b>' + esc(item.graph_label) + ' — ' + esc(item.series_name) + '</b><br>' + esc(item.x_label) + ' • ' + v + (item.note ? '<br>' + esc(item.note).slice(0,130) : '') + '</div>';
+    }).join('');
+  }
+  function renderSaved() {
+    const el = $('sf-saved-list');
+    if (!savedCorrections.length) { el.textContent = 'Nenhuma correção permanente salva.'; return; }
+    el.innerHTML = savedCorrections.map(function (item) {
+      const v = item.corrected_value == null ? '' : '<br><span style="color:#8ef0c4">Valor corrigido: ' + esc(item.corrected_value) + '</span>';
+      const note = item.note ? '<br>' + esc(item.note).slice(0,150) : '';
+      return '<div style="padding:8px 0;border-bottom:1px solid #304258"><b>' + esc(item.series_name) + '</b> • ' + esc(item.x_label) + v + note + '<br><button type="button" data-delete-id="' + Number(item.id) + '" style="margin-top:6px;background:#642929;color:white;border:1px solid #c55;border-radius:6px;padding:5px 8px">Excluir (senha)</button></div>';
+    }).join('');
+    el.querySelectorAll('[data-delete-id]').forEach(function (button) {
+      button.addEventListener('click', async function () {
+        const password = $('sf-correction-password').value;
+        if (!password) { showCorrectionStatus('Informe a senha para excluir.', true); return; }
+        if (!window.confirm('Excluir esta correção para todos os usuários?')) return;
+        try { await apiRequest(API + '/' + Number(button.dataset.deleteId), {method:'DELETE', body:JSON.stringify({password:password})}); $('sf-correction-password').value=''; await loadCorrections(); showCorrectionStatus('Correção excluída para todos os usuários.', false); }
+        catch (error) { showCorrectionStatus(error.message, true); }
+      });
+    });
+  }
+  async function loadCorrections() {
+    try {
+      const data = await apiRequest(API, {method:'GET'});
+      savedCorrections = Array.isArray(data.corrections) ? data.corrections : [];
+      renderSaved(); await rebuildAllCharts();
+    } catch (error) { $('sf-saved-list').textContent = 'Não foi possível carregar. Abra o dashboard pelo Portal.'; showCorrectionStatus(error.message, true); }
+  }
+
+  $('sf-unlock-value').addEventListener('click', async function () {
+    const password = $('sf-correction-password').value;
+    if (!password) { showCorrectionStatus('Informe a senha para liberar a edição.', true); return; }
+    try { await apiRequest(API + '/verify', {method:'POST', body:JSON.stringify({password:password})}); correctionUnlocked = true; $('sf-new-value').disabled = false; $('sf-unlock-status').textContent = 'Edição de valores liberada temporariamente.'; showCorrectionStatus('Senha confirmada. Você pode alterar valores temporariamente.', false); }
+    catch (error) { correctionUnlocked = false; $('sf-new-value').disabled = true; showCorrectionStatus(error.message, true); }
+  });
+  $('sf-apply-draft').addEventListener('click', function () {
+    if (!selectedPoint) { showCorrectionStatus('Primeiro selecione um ponto do gráfico.', true); return; }
+    const note = $('sf-new-note').value.trim(), typed = $('sf-new-value').value.trim();
+    let corrected = selectedPoint.corrected_value;
+    if (typed !== '') {
+      if (!correctionUnlocked) { showCorrectionStatus('A alteração de valor exige liberar a edição com senha.', true); return; }
+      const parsed = Number(typed); if (!Number.isFinite(parsed)) { showCorrectionStatus('Informe um valor numérico válido.', true); return; }
+      corrected = parsed;
+    }
+    if (corrected == null && !note) { showCorrectionStatus('Informe um novo valor ou uma observação.', true); return; }
+    const record = {trace_key:selectedPoint.trace_key, point_key:selectedPoint.point_key, series_name:selectedPoint.series_name, x_label:selectedPoint.x_label, original_value:selectedPoint.original_value, corrected_value:corrected, note:note, graph_label:selectedPoint.graph_label};
+    drafts.set(makeKey(record.trace_key, record.point_key), record);
+    renderDrafts(); rebuildAllCharts(); $('sf-new-value').value='';
+    showCorrectionStatus('Alteração aplicada somente nesta visualização. Para compartilhar, salve com senha.', false);
+  });
+  $('sf-discard-drafts').addEventListener('click', function () {
+    if (!drafts.size) { showCorrectionStatus('Não há alterações temporárias.', true); return; }
+    if (!window.confirm('Descartar todas as alterações temporárias desta visualização?')) return;
+    drafts.clear(); renderDrafts(); rebuildAllCharts(); showCorrectionStatus('Alterações temporárias descartadas.', false);
+  });
+  $('sf-save-drafts').addEventListener('click', async function () {
+    if (!drafts.size) { showCorrectionStatus('Não há alterações temporárias para salvar.', true); return; }
+    const password = $('sf-correction-password').value;
+    if (!password) { showCorrectionStatus('Informe a senha para salvar definitivamente.', true); return; }
+    try {
+      const corrections = Array.from(drafts.values()).map(function (item) { const copy = Object.assign({}, item); delete copy.graph_label; return copy; });
+      await apiRequest(API, {method:'POST', body:JSON.stringify({password:password, corrections:corrections})});
+      drafts.clear(); $('sf-correction-password').value=''; correctionUnlocked=false; $('sf-new-value').disabled=true; $('sf-unlock-status').textContent='Edição de valores bloqueada.'; renderDrafts(); await loadCorrections(); showCorrectionStatus('Correções salvas e compartilhadas com todos os usuários.', false);
+    } catch (error) { showCorrectionStatus(error.message, true); }
+  });
+  $('sf-restore-all').addEventListener('click', async function () {
+    const password = $('sf-correction-password').value;
+    if (!password) { showCorrectionStatus('Informe a senha para restaurar os dados.', true); return; }
+    if (!window.confirm('Isso excluirá todas as correções permanentes deste Controle de Embalagens para todos os usuários. Continuar?')) return;
+    try { const result = await apiRequest(API, {method:'DELETE',body:JSON.stringify({password:password})}); drafts.clear(); savedCorrections=[]; renderDrafts(); renderSaved(); await rebuildAllCharts(); $('sf-correction-password').value=''; correctionUnlocked=false; $('sf-new-value').disabled=true; showCorrectionStatus('Dados originais restaurados. Correções removidas: ' + result.deleted, false); }
+    catch (error) { showCorrectionStatus(error.message, true); }
+  });
+
+  function setEventUnlocked(value) {
+    eventUnlocked = !!value; $('sf-event-select-point').disabled = !eventUnlocked;
+    $('sf-event-select-point').style.opacity = eventUnlocked ? '1' : '.55';
+    $('sf-event-unlock-status').textContent = eventUnlocked ? 'Senha confirmada. Seleção liberada nesta sessão.' : 'Marcação bloqueada até confirmar a senha.';
+  }
+  $('sf-event-unlock').addEventListener('click', async function () {
+    const password = $('sf-event-password').value;
+    if (!password) { showEventStatus('Informe a senha para liberar a marcação.', true); return; }
+    try { await apiRequest(API + '/verify', {method:'POST',body:JSON.stringify({password:password})}); setEventUnlocked(true); showEventStatus('Senha confirmada. Clique em um ponto de qualquer gráfico.', false); }
+    catch (error) { setEventUnlocked(false); showEventStatus(error.message, true); }
+  });
+  $('sf-event-select-point').addEventListener('click', function () {
+    if (!eventUnlocked) { showEventStatus('Libere a marcação com senha antes de selecionar.', true); return; }
+    selectedEventPoint = null; eventSelectionMode = true; eventPanel.style.display='none'; eventHint.style.display='flex';
+    $('sf-event-selected-point').textContent='Nenhum ponto selecionado.'; $('sf-event-hint-text').textContent='Seleção ativa: clique em uma linha, marcador ou barra de qualquer gráfico.'; syncHovermode();
+  });
+  function stopEventSelection() { eventSelectionMode=false; eventHint.style.display='none'; syncHovermode(); }
+  $('sf-event-cancel').addEventListener('click', function () { stopEventSelection(); eventPanel.style.display='block'; showEventStatus('Seleção cancelada.', false); });
+  function findEventPoint(chart, item) {
+    for (const trace of tracesOf(chart.gd)) {
+      if (!isEditableTrace(trace)) continue;
+      const index = Array.from(trace.x).findIndex(function (x) { return String(x) === String(item.x_value); });
+      if (index < 0 || !Number.isFinite(Number(trace.y[index]))) continue;
+      return {x:trace.x[index], xaxis:trace.xaxis || 'x', yaxis:trace.yaxis || 'y'};
+    }
+    return null;
+  }
+  async function rebuildEventMarkers(chart) {
+    const gd = chart.gd; if (!gd) return;
+    const layout = gd.layout || {};
+    const shapes = Array.from(layout.shapes || []).filter(function (s) { return !(s && s.name && String(s.name).indexOf('sf-event-line-') === 0); });
+    const annotations = Array.from(layout.annotations || []).filter(function (a) { return !(a && a.name && String(a.name).indexOf('sf-event-label-') === 0); });
+    const lines = [], labels = [], slots = new Map();
+    savedEvents.forEach(function (item) {
+      const targets = Array.isArray(item.targets) ? item.targets : [];
+      if (!targets.includes(chart.id)) return;
+      const point = findEventPoint(chart, item); if (!point) return;
+      const slotKey = String(point.x), slot = slots.get(slotKey) || 0; slots.set(slotKey, slot + 1);
+      const y = Math.max(.16, Math.min(.84, .5 + ((slot % 5) - 2) * .13));
+      const key = String(item.id) + '-' + chart.id;
+      lines.push({type:'line',name:'sf-event-line-' + key,xref:point.xaxis,yref:(point.yaxis || 'y') + ' domain',x0:point.x,x1:point.x,y0:0,y1:1,layer:'above',line:{color:'#ffd166',width:2,dash:'dot'}});
+      labels.push({name:'sf-event-label-' + key,xref:point.xaxis,yref:(point.yaxis || 'y') + ' domain',x:point.x,y:y,text:'<b>' + esc(item.title) + '</b>',showarrow:false,xanchor:'center',yanchor:'middle',align:'center',bgcolor:'rgba(16,27,42,.96)',bordercolor:'#ffd166',borderwidth:1,borderpad:6,font:{size:10,color:'#ffd166'},captureevents:true});
+    });
+    await Plotly.relayout(gd, {shapes:shapes.concat(lines),annotations:annotations.concat(labels)});
+  }
+  async function rebuildAllEventMarkers() { await Promise.all(CHARTS.map(rebuildEventMarkers)); }
+  const chartLabelMap = Object.fromEntries(CHARTS.map(function (c) { return [c.id, c.label]; }));
+  function renderEvents() {
+    const list = $('sf-event-list');
+    if (!savedEvents.length) { list.textContent='Nenhum evento compartilhado neste dashboard.'; return; }
+    list.innerHTML = savedEvents.map(function (item) {
+      const targets = (Array.isArray(item.targets) ? item.targets : []).map(function (id) { return chartLabelMap[id] || id; }).join(', ');
+      return '<div style="padding:8px 0;border-bottom:1px solid #304258"><b style="color:#ffd166">' + esc(item.title) + '</b><br>' + esc(item.x_label) + '<br><span style="font-size:11px;color:#aabbd0">Exibição: ' + esc(targets || 'nenhum gráfico') + '</span><br><button type="button" data-event-delete="' + Number(item.id) + '" style="margin-top:6px;background:#642929;color:white;border:1px solid #c55;border-radius:6px;padding:5px 8px">Excluir evento (senha)</button></div>';
+    }).join('');
+    list.querySelectorAll('[data-event-delete]').forEach(function (button) {
+      button.addEventListener('click', async function () {
+        const password = $('sf-event-password').value;
+        if (!password) { showEventStatus('Informe a senha para excluir o evento.', true); return; }
+        if (!window.confirm('Excluir este evento compartilhado para todos os usuários?')) return;
+        try { await apiRequest(EVENT_API + '/' + Number(button.dataset.eventDelete), {method:'DELETE',body:JSON.stringify({password:password})}); $('sf-event-password').value=''; setEventUnlocked(false); await loadEvents(); showEventStatus('Evento excluído para todos os usuários.', false); }
+        catch (error) { showEventStatus(error.message, true); }
+      });
+    });
+  }
+  async function loadEvents() {
+    try { const data = await apiRequest(EVENT_API,{method:'GET'}); savedEvents=Array.isArray(data.events)?data.events:[]; renderEvents(); await rebuildAllEventMarkers(); }
+    catch (error) { $('sf-event-list').textContent='Não foi possível carregar os eventos. Abra o dashboard pelo Portal.'; showEventStatus(error.message,true); }
+  }
+  $('sf-event-save').addEventListener('click', async function () {
+    if (!eventUnlocked) { showEventStatus('A marcação exige liberação prévia com senha.', true); return; }
+    if (!selectedEventPoint) { showEventStatus('Primeiro selecione um ponto em qualquer gráfico.', true); return; }
+    const password=$('sf-event-password').value, title=$('sf-event-title').value.trim();
+    if (!password) { showEventStatus('Informe a senha para salvar.', true); return; }
+    if (!title) { showEventStatus('Informe o nome ou descrição do evento.', true); return; }
+    const targets=Array.from(eventPanel.querySelectorAll('[data-event-target]:checked')).map(function (input) { return input.getAttribute('data-event-target'); });
+    if (!targets.length) { showEventStatus('Marque ao menos um gráfico para exibir o evento.', true); return; }
+    try {
+      await apiRequest(EVENT_API,{method:'POST',body:JSON.stringify({password:password,title:title,x_value:selectedEventPoint.x_value,x_label:selectedEventPoint.x_label,y_value:selectedEventPoint.y_value,series_name:selectedEventPoint.series_name,targets:targets})});
+      $('sf-event-password').value=''; $('sf-event-title').value=''; $('sf-event-selected-point').textContent='Nenhum ponto selecionado.'; selectedEventPoint=null; stopEventSelection(); setEventUnlocked(false); await loadEvents(); showEventStatus('Evento salvo e compartilhado com os usuários deste dashboard.',false);
+    } catch (error) { showEventStatus(error.message,true); }
+  });
+
+  // Arrastar o painel de correção pelo cabeçalho.
+  (function enableDrag() {
+    const handle=$('sf-correction-drag'); let dragging=false, sx=0, sy=0, left=0, top=0;
+    handle.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;dragging=true;const r=correctionPanel.getBoundingClientRect();sx=e.clientX;sy=e.clientY;left=r.left;top=r.top;handle.setPointerCapture(e.pointerId);});
+    handle.addEventListener('pointermove',function(e){if(!dragging)return;const maxL=Math.max(0,window.innerWidth-correctionPanel.offsetWidth),maxT=Math.max(0,window.innerHeight-60);correctionPanel.style.left=Math.min(maxL,Math.max(0,left+e.clientX-sx))+'px';correctionPanel.style.right='auto';correctionPanel.style.top=Math.min(maxT,Math.max(0,top+e.clientY-sy))+'px';});
+    handle.addEventListener('pointerup',function(){dragging=false;}); handle.addEventListener('pointercancel',function(){dragging=false;});
+  })();
+
+  async function refreshChartDecorations(chartIds, retries) {
+    const wanted = new Set(chartIds || []);
+    const selected = CHARTS.filter(function (chart) { return wanted.has(chart.id); });
+    const ready = [];
+    const pending = [];
+
+    selected.forEach(function (chart) {
+      const gd = $(chart.id);
+      if (!gd || !gd._fullLayout || !gd.on) {
+        chart.gd = null;
+        pending.push(chart);
+        return;
+      }
+      chart.gd = gd;
+      ready.push(chart);
+    });
+
+    if (pending.length && (retries || 0) < 8) {
+      window.setTimeout(function () { refreshChartDecorations(pending.map(function (c) { return c.id; }), (retries || 0) + 1); }, 180);
+    }
+    if (!ready.length) return;
+
+    ready.forEach(function (chart) {
+      const emitter = chart.gd._ev || chart.gd;
+      if (chart._sfClickEmitter !== emitter) {
+        chart.gd.on('plotly_click', function (event) { handlePlotClick(chart, event); });
+        chart._sfClickEmitter = emitter;
+      }
+      chart.originalHovermode = (chart.gd._fullLayout && chart.gd._fullLayout.hovermode) || (chart.gd.layout && chart.gd.layout.hovermode) || 'x unified';
+      chart.trendLinks = [];
+      const prefix = chart.id + '::';
+      Array.from(originalY.keys()).forEach(function (key) { if (key.indexOf(prefix) === 0) originalY.delete(key); });
+      Array.from(originalText.keys()).forEach(function (key) { if (key.indexOf(prefix) === 0) originalText.delete(key); });
+    });
+
+    // A barra atualiza gráficos em momentos diferentes conforme a aba/filtro.
+    // Captura novamente os dados-base antes de reaplicar correções e tendências.
+    captureOriginals();
+    updateViewButtons();
+    try {
+      await Promise.all(ready.map(addTrendLines));
+      await Promise.all(ready.map(rebuildChart));
+      await Promise.all(ready.map(rebuildEventMarkers));
+      trendButton.textContent = trendsVisible ? 'Ocultar linhas de tendência' : 'Mostrar linhas de tendência';
+    } catch (error) {
+      console.error('Falha ao atualizar eventos, correções ou tendências do Controle de Embalagens:', error);
+    }
+  }
+
+  // Chamado pelo próprio dashboard sempre que uma aba, loja ou período é alterado.
+  window.SFRefreshControls = function (chartIds) {
+    window.setTimeout(function () { refreshChartDecorations(chartIds, 0); }, 160);
+  };
+  window.SFForgetChart = function (chartId) {
+    const chart = CHARTS.find(function (item) { return item.id === chartId; });
+    if (chart) { chart.gd = null; chart.trendLinks = []; chart._sfClickEmitter = null; }
+  };
+
+  async function initializePlots() {
+    await refreshChartDecorations(['overviewTrend'], 0);
+    try {
+      await loadCorrections();
+      await loadEvents();
+      console.info('Eventos, correções e tendências do Controle de Embalagens inicializados.');
+    } catch (error) {
+      console.error('Falha ao carregar eventos e correções do Controle de Embalagens:', error);
+    }
+  }
+  window.setTimeout(function () { initializePlots(); }, 0);
+})();
+
+</script>
+</body>
+</html>
