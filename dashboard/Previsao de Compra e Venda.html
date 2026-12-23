@@ -41,7 +41,7 @@ h2{font-size:16px;margin:0 0 5px}
       <h1>Previsão de Compra e Venda</h1>
       <div class="subtitle">Análise mensal do histórico e projeção estatística de compra e venda / CMV.<br>Compra real até 11/2026 · Venda/CMV informado até 12/2026</div>
     </div>
-    <div class="badge">HISTÓRICO + PROJEÇÃO · ATUALIZADO 23/12/2026 às 15:20</div>
+    <div class="badge">HISTÓRICO + PROJEÇÃO · ATUALIZADO 23/12/2026 às 15:35</div>
   </div>
 
   <section class="cards">
@@ -304,7 +304,7 @@ float cookTorranceSpecular(
   float G1 = (2.0 * NdotH * VdotN) / VdotH;
   float G2 = (2.0 * NdotH * LdotN) / LdotH;
   float G = min(1.0, min(G1, G2));
-
+  
   //Distribution term
   float D = beckmannDistribution(NdotH, roughness);
 
@@ -316,7 +316,7 @@ float cookTorranceSpecular(
 }
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -464,7 +464,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -582,7 +582,7 @@ float cookTorranceSpecular(
   float G1 = (2.0 * NdotH * VdotN) / VdotH;
   float G2 = (2.0 * NdotH * LdotN) / LdotH;
   float G = min(1.0, min(G1, G2));
-
+  
   //Distribution term
   float D = beckmannDistribution(NdotH, roughness);
 
@@ -596,7 +596,7 @@ float cookTorranceSpecular(
 //#pragma glslify: beckmann = require(glsl-specular-beckmann) // used in gl-surface3d
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -675,7 +675,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -710,7 +710,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -784,7 +784,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -817,7 +817,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -932,7 +932,7 @@ float beckmannSpecular(
 }
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1034,7 +1034,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1082,7 +1082,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1139,7 +1139,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1197,7 +1197,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1257,7 +1257,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1293,7 +1293,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1597,7 +1597,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1744,7 +1744,7 @@ float cookTorranceSpecular(
   float G1 = (2.0 * NdotH * VdotN) / VdotH;
   float G2 = (2.0 * NdotH * LdotN) / LdotH;
   float G = min(1.0, min(G1, G2));
-
+  
   //Distribution term
   float D = beckmannDistribution(NdotH, roughness);
 
@@ -1756,7 +1756,7 @@ float cookTorranceSpecular(
 }
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1867,7 +1867,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -1942,7 +1942,7 @@ void main() {
 #define GLSLIFY 1
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -2028,7 +2028,7 @@ vec4 packFloat(float v) {
 }
 
 bool outOfRange(float a, float b, float p) {
-  return ((p > max(a, b)) ||
+  return ((p > max(a, b)) || 
           (p < min(a, b)));
 }
 
@@ -3949,7 +3949,7 @@ return Plotly;
     <div class="note"><strong>Validação do modelo</strong><span>Compra: Tendência + sazonalidade aditiva · erro de validação 11,9% (12 meses).<br>Venda / CMV: Tendência linear · erro de validação 8,4% (12 meses).</span></div>
     <div class="note"><strong>Atenção na interpretação</strong><span>A projeção é estatística e usa somente os dados deste CSV. Não representa pedido de compra, orçamento aprovado ou meta. O mês sem compra informada permanece como previsão, e não como compra realizada igual a zero.</span></div>
   </section>
-  <div class="footer">Arquivo de origem: PREVISÃO DE VENDA (CONTROLE COMPRA X VENDA) - Geral.csv<br>Gerado em 23/12/2026 às 15:20. Para atualizar o painel, substitua o CSV na pasta de dados e execute novamente o gerador.</div>
+  <div class="footer">Arquivo de origem: PREVISÃO DE VENDA (CONTROLE COMPRA X VENDA) - Geral.csv<br>Gerado em 23/12/2026 às 15:35. Para atualizar o painel, substitua o CSV na pasta de dados e execute novamente o gerador.</div>
 </div>
 <script>
 (function () {
