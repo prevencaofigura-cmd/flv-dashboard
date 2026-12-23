@@ -90,7 +90,7 @@ def _card_for(node: _Node) -> _Node:
     fallback = node.parent or node
     while current is not None:
         classes = _classes(current)
-        if classes.intersection({"chart-card", "section-card", "grafico", "chart-panel", "chart-container"}):
+        if classes.intersection({"chart-card", "section-card", "grafico", "chart-panel", "chart-container", "panel"}):
             return current
         if current.tag in {"section", "article"}:
             fallback = current
@@ -142,6 +142,12 @@ def _card_title(card: _Node | None) -> str:
 
 
 def _parse_chart_nodes(source: str) -> dict[str, dict[str, str]]:
+    """Identifica gráficos estáticos e gráficos dinâmicos declarados pelo dashboard.
+
+    Dashboards com abas/filtros podem criar Plotly.react somente após interação.
+    Para esses painéis, a meta sf-presentation-charts declara o ID do gráfico,
+    o título da opção e a aba que deve ser ativada antes da captura.
+    """
     parser = _DashboardHTMLParser()
     try:
         parser.feed(source)
@@ -150,12 +156,46 @@ def _parse_chart_nodes(source: str) -> dict[str, dict[str, str]]:
         # O parser é tolerante a pequenos trechos HTML legados incompletos.
         pass
 
+    divs_by_id: dict[str, _Node] = {}
+    presentation_specs: list[dict] = []
+    for node in parser.root.descendants():
+        if node.tag == "meta" and str(node.attrs.get("name") or "").casefold() == "sf-presentation-charts":
+            raw = str(node.attrs.get("content") or "").strip()
+            if raw:
+                try:
+                    import json
+                    decoded = json.loads(raw)
+                    if isinstance(decoded, list):
+                        presentation_specs = [item for item in decoded if isinstance(item, dict)]
+                except (TypeError, ValueError):
+                    presentation_specs = []
+        elif node.tag == "div":
+            graph_id = str(node.attrs.get("id") or "").strip()
+            if graph_id:
+                divs_by_id[graph_id] = node
+
     result: dict[str, dict[str, str]] = {}
+    declared_graph_ids: set[str] = set()
+    for spec in presentation_specs:
+        graph_id = str(spec.get("graph_id") or spec.get("id") or "").strip()
+        presentation_id = str(spec.get("id") or graph_id).strip()
+        if not graph_id or not presentation_id or graph_id not in divs_by_id:
+            continue
+        declared_graph_ids.add(graph_id)
+        node = divs_by_id[graph_id]
+        title = _clean_title(spec.get("title")) or _card_title(_card_for(node))
+        result[presentation_id] = {
+            "title": title,
+            "kind": "presentation_dynamic",
+            "graph_id": graph_id,
+            "presentation_tab": str(spec.get("tab") or ""),
+        }
+
     for node in parser.root.descendants():
         if node.tag != "div":
             continue
         graph_id = str(node.attrs.get("id") or "").strip()
-        if not graph_id:
+        if not graph_id or graph_id in declared_graph_ids:
             continue
         classes = _classes(node)
         is_plotly = "plotly-graph-div" in classes
@@ -170,6 +210,8 @@ def _parse_chart_nodes(source: str) -> dict[str, dict[str, str]]:
             "kind": "plotly" if is_plotly else "dynamic",
         }
     return result
+
+
 
 
 _PLOTLY_CALL_RE = re.compile(
@@ -386,10 +428,30 @@ def build_presentation_catalog(
         graph_nodes = _parse_chart_nodes(source)
         if not graph_nodes:
             continue
-        calls = _extract_plotly_calls(source, set(graph_nodes))
+        wanted_ids = {
+            str(node_info.get("graph_id") or catalog_id)
+            for catalog_id, node_info in graph_nodes.items()
+            if node_info.get("kind") != "presentation_dynamic"
+        }
+        calls = _extract_plotly_calls(source, wanted_ids)
         slides: list[dict] = []
-        for graph_id, node_info in graph_nodes.items():
+        for catalog_id, node_info in graph_nodes.items():
+            graph_id = str(node_info.get("graph_id") or catalog_id)
             card_title = node_info.get("title", "")
+            if node_info.get("kind") == "presentation_dynamic":
+                slides.append({
+                    "id": f"{slug}|{catalog_id}|dynamic",
+                    "slug": slug,
+                    "source_title": item.get("title", slug),
+                    "category": item.get("category", "Outros"),
+                    "title": card_title or item.get("title", "Gráfico"),
+                    "graph_id": graph_id,
+                    "kind": "dynamic",
+                    "trace_indexes": [],
+                    "presentation_tab": node_info.get("presentation_tab") or "",
+                    "order": len(slides) + 1,
+                })
+                continue
             figure = calls.get(graph_id)
             if figure:
                 data, layout = figure
@@ -564,7 +626,7 @@ function presentationFigure(sourceDiv,slide,win){const allData=sourceDiv.data||[
  else if(slide.kind==='domain'){Object.keys(layout).forEach(key=>{if(/^xaxis\d*$/.test(key)||/^yaxis\d*$/.test(key))delete layout[key];});data=data.map(trace=>{if(trace.domain&&Array.isArray(trace.domain.y)){trace.domain.y=slide.domain_type==='table'?[0.05,0.94]:[0.14,0.88];}return trace;});layout.annotations=(allLayout.annotations||[]).filter(annotation=>(annotation.xref||'paper')==='paper'&&(annotation.yref||'paper')==='paper'&&String(annotation.text||'').length<150).slice(0,1);layout.shapes=[];}
  else {layout.annotations=(layout.annotations||[]).filter(annotation=>annotation&&String(annotation.text||'').length<150);}
  layout.height=Math.max(480,(win.innerHeight||800)-12);layout.width=win.innerWidth||1280;layout.autosize=true;layout.margin=Object.assign({l:65,r:35,t:35,b:65},layout.margin||{});layout.margin.t=35;layout.paper_bgcolor=layout.paper_bgcolor||'#050816';layout.plot_bgcolor=layout.plot_bgcolor||'#050816';layout.showlegend=data.some(trace=>trace.showlegend!==false&&trace.name);delete layout.title;return {data,layout};}
-async function applySlideToFrame(slide,token){const win=frame.contentWindow,doc=frame.contentDocument;if(!win||!doc)throw new Error('Não foi possível acessar o gráfico.');let root=doc.getElementById('sf-presentation-root');if(!root){root=doc.createElement('div');root.id='sf-presentation-root';doc.body.appendChild(root);doc.body.classList.add('sf-presentation-mode');const style=doc.createElement('style');style.id='sf-presentation-style';style.textContent='html,body{margin:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#050816!important}body.sf-presentation-mode>*:not(#sf-presentation-root){display:none!important}#sf-presentation-root{position:fixed;inset:0;z-index:2147483647;display:block!important;width:100vw;height:100vh;background:#050816}#sf-presentation-plot{width:100%;height:100%;min-height:100%;}#sf-presentation-empty{height:100%;display:grid;place-items:center;color:#dce8f4;font:600 24px Inter,Segoe UI,Arial,sans-serif;text-align:center;padding:30px}';doc.head.appendChild(style);}if(slide.kind==='empty'){root.innerHTML='<div id="sf-presentation-empty">Este gráfico não possui dados disponíveis no painel atual.</div>';return;}const started=Date.now();let sourceDiv=null;while(Date.now()-started<18000){sourceDiv=doc.getElementById(slide.graph_id);if(sourceDiv&&win.Plotly&&sourceDiv.data&&sourceDiv.data.length&&sourceDiv._fullLayout)break;await new Promise(resolve=>setTimeout(resolve,180));if(token!==transitionToken)return;}if(token!==transitionToken)return;if(!sourceDiv||!win.Plotly||!sourceDiv.data||!sourceDiv.data.length)throw new Error('O gráfico ainda não ficou disponível neste dashboard.');let plot=doc.getElementById('sf-presentation-plot');if(!plot){root.innerHTML='';plot=doc.createElement('div');plot.id='sf-presentation-plot';root.appendChild(plot);}try{if(win.Plotly.purge)win.Plotly.purge(plot);}catch(_){}const figure=presentationFigure(sourceDiv,slide,win);await win.Plotly.newPlot(plot,figure.data,figure.layout,{responsive:true,displayModeBar:false,scrollZoom:true,doubleClick:'reset'});if(token!==transitionToken)return;try{win.Plotly.Plots.resize(plot);}catch(_){} }
+async function applySlideToFrame(slide,token){const win=frame.contentWindow,doc=frame.contentDocument;if(!win||!doc)throw new Error('Não foi possível acessar o gráfico.');let root=doc.getElementById('sf-presentation-root');if(!root){root=doc.createElement('div');root.id='sf-presentation-root';doc.body.appendChild(root);doc.body.classList.add('sf-presentation-mode');const style=doc.createElement('style');style.id='sf-presentation-style';style.textContent='html,body{margin:0!important;width:100%!important;height:100%!important;overflow:hidden!important;background:#050816!important}body.sf-presentation-mode>*:not(#sf-presentation-root){display:none!important}#sf-presentation-root{position:fixed;inset:0;z-index:2147483647;display:block!important;width:100vw;height:100vh;background:#050816}#sf-presentation-plot{width:100%;height:100%;min-height:100%;}#sf-presentation-empty{height:100%;display:grid;place-items:center;color:#dce8f4;font:600 24px Inter,Segoe UI,Arial,sans-serif;text-align:center;padding:30px}';doc.head.appendChild(style);}if(slide.kind==='empty'){root.innerHTML='<div id="sf-presentation-empty">Este gráfico não possui dados disponíveis no painel atual.</div>';return;}if(slide.presentation_tab&&typeof win.SFPrepareChartForPresentation==='function'){await win.SFPrepareChartForPresentation(slide.presentation_tab);}const started=Date.now();let sourceDiv=null;while(Date.now()-started<18000){sourceDiv=doc.getElementById(slide.graph_id);if(sourceDiv&&win.Plotly&&sourceDiv.data&&sourceDiv.data.length&&sourceDiv._fullLayout)break;await new Promise(resolve=>setTimeout(resolve,180));if(token!==transitionToken)return;}if(token!==transitionToken)return;if(!sourceDiv||!win.Plotly||!sourceDiv.data||!sourceDiv.data.length)throw new Error('O gráfico ainda não ficou disponível neste dashboard.');let plot=doc.getElementById('sf-presentation-plot');if(!plot){root.innerHTML='';plot=doc.createElement('div');plot.id='sf-presentation-plot';root.appendChild(plot);}try{if(win.Plotly.purge)win.Plotly.purge(plot);}catch(_){}const figure=presentationFigure(sourceDiv,slide,win);await win.Plotly.newPlot(plot,figure.data,figure.layout,{responsive:true,displayModeBar:false,scrollZoom:true,doubleClick:'reset'});if(token!==transitionToken)return;try{win.Plotly.Plots.resize(plot);}catch(_){} }
 function stopTimer(){if(timer!==null){window.clearTimeout(timer);timer=null;}}
 function startTimer(){stopTimer();if(activeMode!=='automatic'||paused||selectedSlides.length<2)return;timer=window.setTimeout(async()=>{timer=null;if(activeMode!=='automatic'||paused||!stage.classList.contains('active'))return;currentIndex=currentIndex>=selectedSlides.length-1?0:currentIndex+1;await showSlide(currentIndex);if(activeMode==='automatic'&&!paused&&stage.classList.contains('active'))startTimer();},activeInterval*1000);}
 async function loadDashboard(slide,token){if(pendingFrameLoadCancel)pendingFrameLoadCancel();return new Promise((resolve,reject)=>{let settled=false;let cancel=null;const finish=(error)=>{if(settled)return;settled=true;window.clearTimeout(timeout);frame.onload=null;frame.onerror=null;if(pendingFrameLoadCancel===cancel)pendingFrameLoadCancel=null;if(error)reject(error);else resolve();};cancel=()=>finish(new Error('Navegação substituída.'));pendingFrameLoadCancel=cancel;const timeout=window.setTimeout(()=>finish(new Error('O dashboard demorou demais para carregar. Tente novamente.')),45000);frame.onload=()=>{if(token!==transitionToken){finish(new Error('Navegação substituída.'));return;}finish();};frame.onerror=()=>finish(new Error('Não foi possível carregar o dashboard selecionado.'));frame.src=DASHBOARD_URL_TEMPLATE.replace('__SLUG__',encodeURIComponent(slide.slug));});}
