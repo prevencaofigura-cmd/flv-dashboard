@@ -242,6 +242,13 @@ DASHBOARDS = {
         "description": "Acompanhamento do consumo, custos e média de sacolas por cupom nas três lojas.",
         "icon": "🛍️",
     },
+    "dias-estoque-setores": {
+    "file": 'Dias de Estoque - FLV, Padaria e Açougue.html',
+    "title": "Dias de Estoque — FLV, Padaria e Açougue",
+    "category": "Estoque",
+    "description": "Dias de cobertura de estoque exclusivamente de FLV, Padaria e Açougue, comparando as três lojas.",
+    "icon": "📦",
+},
 }
 
 GERENCIA_SLUGS = {
@@ -250,6 +257,7 @@ GERENCIA_SLUGS = {
     if item["category"] in {"FLV", "Açougue", "Padaria", "Frente de Caixa", "Comparativo", "Trocas"}
 }
 GERENCIA_SLUGS.add('controle-de-embalagens')
+GERENCIA_SLUGS.add('dias-estoque-setores')
 ADMIN_SLUGS = set(DASHBOARDS)
 # A Área de Compra acessa exclusivamente estes dois painéis.
 COMPRAS_SLUGS = {"controle-de-estoque", "gestao-de-troca"}
@@ -263,9 +271,9 @@ RENTABILIDADE_LOJA_SLUGS = {
 }
 RENTABILIDADE_COMPARATIVO_SLUG = "rentabilidade-comparativo"
 RENTABILIDADE_SLUGS = RENTABILIDADE_LOJA_SLUGS | {RENTABILIDADE_COMPARATIVO_SLUG}
-CORRECTION_ENABLED_SLUGS = ({
+CORRECTION_ENABLED_SLUGS = (({
         'previsao-de-compra-e-venda',
-    'movimentacoes-internas','acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante', *RENTABILIDADE_SLUGS}) | {'controle-de-embalagens'}
+    'movimentacoes-internas','acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante', *RENTABILIDADE_SLUGS}) | {'controle-de-embalagens'}) | {'dias-estoque-setores'}
 
 LOGIN_FAILURES: dict[tuple[str, str], tuple[int, float]] = {}
 MAX_LOGIN_FAILURES = 5
@@ -1865,6 +1873,12 @@ def salvar_evento_dashboard(slug: str):
             'productWeekly',
             'sacolasAverage',
         }
+    elif slug == "dias-estoque-setores":
+        allowed_targets = {
+            'dias-flv-comparativo',
+            'dias-padaria-comparativo',
+            'dias-acougue-comparativo',
+        }
     elif slug in RENTABILIDADE_SLUGS:
         # Os dashboards de Rentabilidade têm um gráfico por seção. Aceita IDs
         # previsíveis para gráficos/seções, sem permitir seletores arbitrários.
@@ -1888,7 +1902,7 @@ def salvar_evento_dashboard(slug: str):
         return jsonify({"error": "Um dos gráficos selecionados é inválido."}), 400
     if slug in RENTABILIDADE_SLUGS and not targets:
         return jsonify({"error": "Selecione ao menos um gráfico de seção para o evento."}), 400
-    if slug not in {'controle-de-estoque', 'entrada-de-trocas', 'gestao-de-troca', 'restaurante', *RENTABILIDADE_SLUGS, 'controle-de-embalagens'} and "graph1" not in targets:
+    if slug not in {'controle-de-estoque', 'entrada-de-trocas', 'gestao-de-troca', 'restaurante', *RENTABILIDADE_SLUGS, 'controle-de-embalagens', 'dias-estoque-setores'} and "graph1" not in targets:
         targets.insert(0, "graph1")
     if not title or not x_value or not x_label:
         return jsonify({"error": "Selecione um ponto de um gráfico e informe a descrição do evento."}), 400
