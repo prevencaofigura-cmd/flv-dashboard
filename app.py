@@ -228,6 +228,13 @@ DASHBOARDS = {
         "description": "Painel comparativo das movimentações internas e transferências das Lojas 1, 2 e 3, com histórico dos últimos 12 meses.",
         "icon": "🔄",
     },
+    "previsao-de-compra-e-venda": {
+        "file": "Previsao de Compra e Venda.html",
+        "title": "Previsão de Compra e Venda",
+        "category": "Administrativo",
+        "description": "Previsão mensal de compras e venda / CMV, com histórico e projeção estatística.",
+        "icon": "📈",
+    },
 }
 
 GERENCIA_SLUGS = {
@@ -249,6 +256,7 @@ RENTABILIDADE_LOJA_SLUGS = {
 RENTABILIDADE_COMPARATIVO_SLUG = "rentabilidade-comparativo"
 RENTABILIDADE_SLUGS = RENTABILIDADE_LOJA_SLUGS | {RENTABILIDADE_COMPARATIVO_SLUG}
 CORRECTION_ENABLED_SLUGS = {
+        'previsao-de-compra-e-venda',
     'movimentacoes-internas','acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante', *RENTABILIDADE_SLUGS}
 
 LOGIN_FAILURES: dict[tuple[str, str], tuple[int, float]] = {}
