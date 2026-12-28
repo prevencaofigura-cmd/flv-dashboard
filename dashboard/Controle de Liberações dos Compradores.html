@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Controle de Liberações dos Compradores</title>
+<!-- Gráficos SVG nativos: funcionam offline, sem bibliotecas externas. -->
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--text:#e8eef7;--muted:#9aaac0;--accent:#66a8ff;--good:#7bd8a5;--bad:#ff9292;}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#0b1220 0%,#0e1727 100%);color:var(--text);font-family:Segoe UI,Arial,sans-serif;}
+.page{max-width:1900px;margin:0 auto;padding:28px 30px 46px}
+.topline{display:flex;align-items:center;gap:12px;color:#86b9ff;font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
+.topline:before{content:"";width:26px;height:2px;background:#66a8ff;display:inline-block}
+h1{font-size:clamp(25px,3vw,38px);margin:12px 0 7px;letter-spacing:-.7px}
+.subtitle{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.notice{margin-top:17px;border:1px solid #34465f;background:#142238;border-radius:10px;padding:11px 14px;color:#c4d2e3;font-size:12px;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 20px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 17px;min-height:88px}
+.kpi-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.kpi-value{font-size:22px;font-weight:750;margin-top:8px;font-variant-numeric:tabular-nums}
+.section-title{font-size:18px;margin:27px 0 12px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{width:100%;border-collapse:collapse;min-width:780px}
+th,td{padding:11px 14px;border-bottom:1px solid #243249;text-align:left;font-size:12px}
+th{background:#172438;color:#aebed2;font-size:10px;letter-spacing:.7px;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.table-code{display:inline-block;color:#a8ccff;font-weight:800;min-width:27px}
+.status-high,.status-low,.status-equal,.status-neutral{display:inline-block;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:700;white-space:nowrap}
+.status-high{color:#ffc0c0;background:#4b242c}.status-low{color:#a7edc4;background:#173c31}.status-equal{color:#c7d6eb;background:#2a3a50}.status-neutral{color:#c7d6eb;background:#283548}
+.filter-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:24px 0 14px}
+.filter-label{font-size:14px;font-weight:700}
+.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filters button{background:#172438;border:1px solid #354963;color:#d7e2ef;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:650;cursor:pointer}
+.filters button:hover{border-color:#76b3ff}
+.filters button.active{background:#23426a;border-color:#5798ee;color:#fff}
+.key{color:var(--muted);font-size:11px;margin:0 0 14px}
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr));gap:14px}
+.chart-card{background:linear-gradient(180deg,#142033,#111b2b);border:1px solid #293a51;border-radius:13px;padding:15px 15px 8px;min-width:0;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.chart-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.chart-title-wrap{display:flex;gap:10px;min-width:0}
+.chart-code{flex:0 0 34px;height:34px;border-radius:9px;background:#1f3b5f;color:#a9d0ff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.chart-head h3{font-size:14px;line-height:1.35;margin:0 0 4px}
+.chart-head p{font-size:10px;line-height:1.4;color:var(--muted);margin:0}
+.chart-meta{flex:0 0 auto;text-align:right;background:#1a2a40;border:1px solid #30445e;border-radius:8px;padding:6px 9px}
+.chart-meta span{display:block;color:#9fb0c5;font-size:9px;text-transform:uppercase;letter-spacing:.6px}
+.chart-meta strong{display:block;font-size:16px;margin-top:2px;color:#e8f2ff;font-variant-numeric:tabular-nums}
+.chart-latest{font-size:10px;color:#9fb0c5;margin:12px 0 -2px 44px}
+.chart-latest strong{color:#e9f2ff;font-size:12px}
+.chart-area{height:310px;width:100%}
+.footer{color:#788ba4;font-size:10px;line-height:1.55;margin-top:22px;border-top:1px solid #26364d;padding-top:13px}
+@media(max-width:900px){.page{padding:22px 16px 34px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:12px;min-height:78px}.kpi-value{font-size:18px}.chart-card{padding:12px 10px 5px}.chart-area{height:285px}.chart-head h3{font-size:13px}.chart-meta{padding:5px 7px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="topline">Supermercado Figura · Gerencial</div>
+  <h1>Controle de Liberações dos Compradores</h1>
+  <p class="subtitle">Acompanhamento mensal das divergências liberadas, com comparação entre movimentações realizadas e metas de cada categoria.</p>
+  <div class="notice"><strong>Leitura dos gráficos:</strong> os números acima das colunas representam o realizado no mês; a linha tracejada representa a meta mensal. Competências que possuem somente metas, sem movimentação realizada, não são exibidas como realizado.</div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-label">Período com realizado</div><div class="kpi-value">Jan/23 – Nov/26</div></div>
+    <div class="kpi"><div class="kpi-label">Última competência</div><div class="kpi-value">Nov/26</div></div>
+    <div class="kpi"><div class="kpi-label">Competências com dados</div><div class="kpi-value">47</div></div>
+    <div class="kpi"><div class="kpi-label">Tipos monitorados</div><div class="kpi-value">11</div></div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="filter-label">Movimentações por categoria</div>
+    <div class="filters" id="filters">
+      <button type="button" data-range="12" class="active">Últimos 12 meses</button>
+      <button type="button" data-range="2026">2026</button>
+      <button type="button" data-range="2025">2025</button>
+      <button type="button" data-range="2024">2024</button>
+      <button type="button" data-range="2023">2023</button>
+      <button type="button" data-range="all">Todo o histórico</button>
+    </div>
+  </div>
+  <p class="key">Realizado: colunas com rótulo numérico. Meta: linha tracejada e valor indicado no cabeçalho de cada gráfico.</p>
+  <div class="chart-grid"><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">SP</div>
+                        <div><h3>Sem pedido</h3><p>Notas/itens recebidos sem pedido correspondente.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>200</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>474</strong> <span>(Nov/26)</span></div>
+                <div id="chart-SP" class="chart-area" aria-label="Gráfico de Sem pedido"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">QM</div>
+                        <div><h3>Quantidade maior que a solicitada no pedido</h3><p>Quantidade recebida acima da quantidade solicitada.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>30</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>270</strong> <span>(Nov/26)</span></div>
+                <div id="chart-QM" class="chart-area" aria-label="Gráfico de Quantidade maior que a solicitada no pedido"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">VC</div>
+                        <div><h3>Vencimento do título diferente do negociado no pedido</h3><p>Divergência no vencimento negociado.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>50</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>312</strong> <span>(Nov/26)</span></div>
+                <div id="chart-VC" class="chart-area" aria-label="Gráfico de Vencimento do título diferente do negociado no pedido"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">TR</div>
+                        <div><h3>Trocas pendentes para serem feitas ao fornecedor</h3><p>Trocas que ainda aguardam tratativa com o fornecedor.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>250</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>901</strong> <span>(Nov/26)</span></div>
+                <div id="chart-TR" class="chart-area" aria-label="Gráfico de Trocas pendentes para serem feitas ao fornecedor"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">BP</div>
+                        <div><h3>Bonificação do item pendente</h3><p>Bonificação de item ainda pendente.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>0</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>0</strong> <span>(Nov/26)</span></div>
+                <div id="chart-BP" class="chart-area" aria-label="Gráfico de Bonificação do item pendente"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">DI</div>
+                        <div><h3>Divergência com o crédito de ICMS da auditoria</h3><p>Divergência identificada em relação ao crédito de ICMS da auditoria.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>0</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>0</strong> <span>(Nov/26)</span></div>
+                <div id="chart-DI" class="chart-area" aria-label="Gráfico de Divergência com o crédito de ICMS da auditoria"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">CD</div>
+                        <div><h3>Custo diferente no pedido</h3><p>Custo registrado diferente do custo do pedido.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>100</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>174</strong> <span>(Nov/26)</span></div>
+                <div id="chart-CD" class="chart-area" aria-label="Gráfico de Custo diferente no pedido"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">CS</div>
+                        <div><h3>Custo suspeito</h3><p>Ocorrências classificadas como custo suspeito.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>150</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>743</strong> <span>(Nov/26)</span></div>
+                <div id="chart-CS" class="chart-area" aria-label="Gráfico de Custo suspeito"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">BO</div>
+                        <div><h3>Bonificação pendente</h3><p>Bonificações ainda pendentes.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>1</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>0</strong> <span>(Nov/26)</span></div>
+                <div id="chart-BO" class="chart-area" aria-label="Gráfico de Bonificação pendente"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">CA</div>
+                        <div><h3>Cadastro diferente da NF-e</h3><p>Diferenças de cadastro em relação à nota fiscal eletrônica.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>15</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>37</strong> <span>(Nov/26)</span></div>
+                <div id="chart-CA" class="chart-area" aria-label="Gráfico de Cadastro diferente da NF-e"></div>
+            </article><article class="chart-card">
+                <div class="chart-head">
+                    <div class="chart-title-wrap">
+                        <div class="chart-code">OB</div>
+                        <div><h3>Observação pendente</h3><p>Ocorrências com observação ainda pendente.</p></div>
+                    </div>
+                    <div class="chart-meta"><span>Meta mensal</span><strong>10</strong></div>
+                </div>
+                <div class="chart-latest">Último realizado: <strong>159</strong> <span>(Nov/26)</span></div>
+                <div id="chart-OB" class="chart-area" aria-label="Gráfico de Observação pendente"></div>
+            </article></div>
+
+  <h2 class="section-title">Resumo da última competência · Nov/26</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tipo de divergência</th><th style="text-align:right">Realizado</th><th style="text-align:right">Meta</th><th style="text-align:right">Diferença</th><th>Comparação numérica</th></tr></thead>
+    <tbody><tr><td><span class="table-code">SP</span> Sem pedido</td>
+                <td class="num">474</td><td class="num">200</td>
+                <td class="num">274</td><td><span class="status-high">Acima da meta</span></td></tr><tr><td><span class="table-code">QM</span> Quantidade maior que a solicitada no pedido</td>
+                <td class="num">270</td><td class="num">30</td>
+                <td class="num">240</td><td><span class="status-high">Acima da meta</span></td></tr><tr><td><span class="table-code">VC</span> Vencimento do título diferente do negociado no pedido</td>
+                <td class="num">312</td><td class="num">50</td>
+                <td class="num">262</td><td><span class="status-high">Acima da meta</span></td></tr><tr><td><span class="table-code">TR</span> Trocas pendentes para serem feitas ao fornecedor</td>
+                <td class="num">901</td><td class="num">250</td>
+                <td class="num">651</td><td><span class="status-high">Acima da meta</span></td></tr><tr><td><span class="table-code">BP</span> Bonificação do item pendente</td>
+                <td class="num">0</td><td class="num">0</td>
+                <td class="num">0</td><td><span class="status-equal">Igual à meta</span></td></tr><tr><td><span class="table-code">DI</span> Divergência com o crédito de ICMS da auditoria</td>
+                <td class="num">0</td><td class="num">0</td>
+                <td class="num">0</td><td><span class="status-equal">Igual à meta</span></td></tr><tr><td><span class="table-code">CD</span> Custo diferente no pedido</td>
+                <td class="num">174</td><td class="num">100</td>
+                <td class="num">74</td><td><span class="status-high">Acima da meta</span></td></tr><tr><td><span class="table-code">CS</span> Custo suspeito</td>
+                <td class="num">743</td><td class="num">150</td>
+                <td class="num">593</td><td><span class="status-high">Acima da meta</span></td></tr><tr><td><span class="table-code">BO</span> Bonificação pendente</td>
+                <td class="num">0</td><td class="num">1</td>
+                <td class="num">-1</td><td><span class="status-low">Abaixo da meta</span></td></tr><tr><td><span class="table-code">CA</span> Cadastro diferente da NF-e</td>
+                <td class="num">37</td><td class="num">15</td>
+                <td class="num">22</td><td><span class="status-high">Acima da meta</span></td></tr><tr><td><span class="table-code">OB</span> Observação pendente</td>
+                <td class="num">159</td><td class="num">10</td>
+                <td class="num">149</td><td><span class="status-high">Acima da meta</span></td></tr></tbody>
+  </table></div>
+
+  <div class="footer">
+    Fonte: Liberação de divergencias feitas pelo comprador - Divergencias Recebimento (1).csv · Gerado em 28/12/2026 15:08.<br>
+    Observação: campos vazios no CSV são tratados como ausência de informação, e não como zero. Competências com apenas metas (por exemplo, dezembro/2026 em diante no arquivo recebido) ficam fora do histórico de realizado.
+  </div>
+</div>
+<script>
+const DADOS = {"periodos":["Jan/23","Fev/23","Mar/23","Abr/23","Mai/23","Jun/23","Jul/23","Ago/23","Set/23","Out/23","Nov/23","Dez/23","Jan/24","Fev/24","Mar/24","Abr/24","Mai/24","Jun/24","Jul/24","Ago/24","Set/24","Out/24","Nov/24","Dez/24","Jan/25","Fev/25","Mar/25","Abr/25","Mai/25","Jun/25","Jul/25","Ago/25","Set/25","Out/25","Nov/25","Dez/25","Jan/26","Fev/26","Mar/26","Abr/26","Mai/26","Jun/26","Jul/26","Ago/26","Set/26","Out/26","Nov/26"],"anos":[2023,2023,2023,2023,2023,2023,2023,2023,2023,2023,2023,2023,2024,2024,2024,2024,2024,2024,2024,2024,2024,2024,2024,2024,2025,2025,2025,2025,2025,2025,2025,2025,2025,2025,2025,2025,2026,2026,2026,2026,2026,2026,2026,2026,2026,2026,2026],"categorias":[{"codigo":"SP","titulo":"Sem pedido","descricao":"Notas/itens recebidos sem pedido correspondente.","meta":200,"metas":[200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200],"valores":[1146,800,1177,1020,1017,654,662,997,737,639,821,674,631,205,147,663,793,686,743,775,591,996,470,2025,710,482,579,825,668,747,669,14,154,409,896,212,796,61,344,922,53,943,194,878,986,307,474],"ultimo_valor":474,"ultima_meta":200},{"codigo":"QM","titulo":"Quantidade maior que a solicitada no pedido","descricao":"Quantidade recebida acima da quantidade solicitada.","meta":30,"metas":[30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30],"valores":[95,78,126,117,129,109,113,131,134,47,75,165,78,95,72,78,80,104,212,146,151,124,82,103,135,105,103,119,122,130,116,106,103,112,202,138,124,196,134,106,134,130,184,130,134,142,270],"ultimo_valor":270,"ultima_meta":30},{"codigo":"VC","titulo":"Vencimento do título diferente do negociado no pedido","descricao":"Divergência no vencimento negociado.","meta":50,"metas":[50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50],"valores":[120,130,152,122,134,93,101,123,98,61,91,99,62,96,90,91,83,91,132,159,122,136,179,138,158,151,133,142,161,131,98,104,102,98,112,128,117,130,155,104,99,127,178,103,137,122,312],"ultimo_valor":312,"ultima_meta":50},{"codigo":"TR","titulo":"Trocas pendentes para serem feitas ao fornecedor","descricao":"Trocas que ainda aguardam tratativa com o fornecedor.","meta":250,"metas":[250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250,250],"valores":[341,335,405,305,377,337,310,313,327,276,379,356,271,343,357,322,316,337,358,463,458,597,635,684,551,647,610,680,616,525,493,545,555,554,545,528,480,563,659,572,578,586,643,573,642,668,901],"ultimo_valor":901,"ultima_meta":250},{"codigo":"BP","titulo":"Bonificação do item pendente","descricao":"Bonificação de item ainda pendente.","meta":0,"metas":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"valores":[3,7,5,5,10,0,3,3,5,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0],"ultimo_valor":0,"ultima_meta":0},{"codigo":"DI","titulo":"Divergência com o crédito de ICMS da auditoria","descricao":"Divergência identificada em relação ao crédito de ICMS da auditoria.","meta":0,"metas":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"valores":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ultimo_valor":0,"ultima_meta":0},{"codigo":"CD","titulo":"Custo diferente no pedido","descricao":"Custo registrado diferente do custo do pedido.","meta":100,"metas":[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],"valores":[398,530,543,383,522,297,291,358,302,149,257,307,265,395,351,283,282,336,46,876,679,569,852,605,526,704,594,806,761,770,603,622,729,699,660,678,685,898,823,821,908,939,726,847,919,859,174],"ultimo_valor":174,"ultima_meta":100},{"codigo":"CS","titulo":"Custo suspeito","descricao":"Ocorrências classificadas como custo suspeito.","meta":150,"metas":[150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150,150],"valores":[261,187,266,233,233,189,224,222,216,194,246,221,127,227,282,204,255,297,947,683,568,547,763,851,741,774,757,758,755,731,662,736,856,875,797,818,692,861,786,699,830,934,879,772,796,814,743],"ultimo_valor":743,"ultima_meta":150},{"codigo":"BO","titulo":"Bonificação pendente","descricao":"Bonificações ainda pendentes.","meta":1,"metas":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"valores":[6,11,7,3,9,0,3,2,4,2,0,2,0,0,0,0,0,0,0,0,1,0,1,0,0,3,0,0,0,0,0,1,1,1,2,2,0,0,2,0,0,0,0,0,0,1,0],"ultimo_valor":0,"ultima_meta":1},{"codigo":"CA","titulo":"Cadastro diferente da NF-e","descricao":"Diferenças de cadastro em relação à nota fiscal eletrônica.","meta":15,"metas":[15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15],"valores":[58,20,39,30,40,15,23,22,35,23,24,38,19,36,43,20,22,36,187,88,56,61,55,79,56,66,43,2,2,8,7,0,18,33,18,7,10,235,19,2,7,19,7,4,6,10,37],"ultimo_valor":37,"ultima_meta":15},{"codigo":"OB","titulo":"Observação pendente","descricao":"Ocorrências com observação ainda pendente.","meta":10,"metas":[10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10,10],"valores":[33,33,38,33,52,34,37,31,32,21,29,42,21,22,28,23,20,29,78,54,35,39,31,47,26,46,46,66,null,73,64,62,78,72,63,70,42,52,81,66,58,67,73,74,63,74,159],"ultimo_valor":159,"ultima_meta":10}],"primeira_competencia":"Jan/23","ultima_competencia":"Nov/26","quantidade_meses":47,"quantidade_categorias":11,"fonte":"Liberação de divergencias feitas pelo comprador - Divergencias Recebimento (1).csv","data_geracao":"28/12/2026 15:08"};
+const cores = {realizado:'#65a6ff', meta:'#ffbd69', grade:'#29394f', texto:'#b7c5d7'};
+function fmt(v) {
+  if (v === null || v === undefined) return '—';
+  return new Intl.NumberFormat('pt-BR', {maximumFractionDigits:1}).format(v);
+}
+function escaparSvg(valor) {
+  return String(valor).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function indicesParaFaixa(faixa) {
+  const n = DADOS.periodos.length;
+  if (faixa === 'all') return Array.from({length:n}, (_,i)=>i);
+  if (faixa === '12') return Array.from({length:Math.min(12,n)}, (_,i)=>n-Math.min(12,n)+i);
+  return DADOS.anos.map((ano,i)=>ano === Number(faixa) ? i : -1).filter(i=>i >= 0);
+}
+function montarGrafico(cat, indices) {
+  const el = document.getElementById('chart-' + cat.codigo);
+  if (!el) return;
+  const largura = Math.max(360, Math.floor(el.clientWidth || 700));
+  const altura = 310;
+  const margem = {esq:48,dir:16,topo:43,baixo:58};
+  const areaW = largura - margem.esq - margem.dir;
+  const areaH = altura - margem.topo - margem.baixo;
+  const valores = indices.map(i=>cat.valores[i]);
+  const metas = indices.map(i=>cat.metas[i]);
+  const dadosValidos = valores.filter(v=>v !== null && v !== undefined);
+  const metasValidas = metas.filter(v=>v !== null && v !== undefined);
+  const maior = Math.max(1, ...dadosValidos, ...metasValidas);
+  const teto = maior * 1.28;
+  const baseY = margem.topo + areaH;
+  const passo = indices.length ? areaW / indices.length : areaW;
+  const larguraBarra = Math.max(2, Math.min(34, passo * 0.58));
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="310" viewBox="0 0 ' + largura + ' ' + altura + '" role="img" aria-label="' + escaparSvg(cat.titulo) + '">';
+
+  // Legenda
+  svg += '<rect x="' + margem.esq + '" y="12" width="10" height="10" rx="2" fill="' + cores.realizado + '"/>';
+  svg += '<text x="' + (margem.esq + 15) + '" y="21" fill="' + cores.texto + '" font-size="10">Realizado</text>';
+  svg += '<line x1="' + (margem.esq + 95) + '" y1="17" x2="' + (margem.esq + 119) + '" y2="17" stroke="' + cores.meta + '" stroke-width="2" stroke-dasharray="5 4"/>';
+  svg += '<text x="' + (margem.esq + 125) + '" y="21" fill="' + cores.texto + '" font-size="10">Meta mensal</text>';
+
+  // Grade e escala vertical
+  for (let nivel=0; nivel<=4; nivel++) {
+    const valor = teto * nivel / 4;
+    const y = baseY - (valor / teto) * areaH;
+    svg += '<line x1="' + margem.esq + '" y1="' + y + '" x2="' + (largura - margem.dir) + '" y2="' + y + '" stroke="' + cores.grade + '" stroke-width="1"/>';
+    svg += '<text x="' + (margem.esq - 8) + '" y="' + (y + 3) + '" text-anchor="end" fill="' + cores.texto + '" font-size="9">' + escaparSvg(fmt(valor)) + '</text>';
+  }
+
+  // Colunas e rótulos com os números realizados
+  indices.forEach((indice, pos) => {
+    const valor = valores[pos];
+    if (valor === null || valor === undefined) return;
+    const centro = margem.esq + passo * (pos + 0.5);
+    const alturaBarra = Math.max(valor > 0 ? 1 : 1.5, (valor / teto) * areaH);
+    const yBarra = baseY - alturaBarra;
+    const xBarra = centro - larguraBarra / 2;
+    const rotulo = fmt(valor);
+    svg += '<rect x="' + xBarra + '" y="' + yBarra + '" width="' + larguraBarra + '" height="' + alturaBarra + '" rx="2" fill="' + cores.realizado + '"><title>' + escaparSvg(DADOS.periodos[indice] + ' · Realizado: ' + rotulo) + '</title></rect>';
+    const fonte = indices.length > 24 ? 8 : 9;
+    svg += '<text x="' + centro + '" y="' + Math.max(margem.topo + 10, yBarra - 5) + '" text-anchor="middle" fill="#eaf2ff" font-size="' + fonte + '" font-weight="700">' + escaparSvg(rotulo) + '</text>';
+  });
+
+  // Linha tracejada da meta
+  let caminhoMeta = '';
+  let segmentoAberto = false;
+  indices.forEach((indice, pos) => {
+    const meta = metas[pos];
+    if (meta === null || meta === undefined) { segmentoAberto = false; return; }
+    const centro = margem.esq + passo * (pos + 0.5);
+    const y = baseY - (meta / teto) * areaH;
+    caminhoMeta += (segmentoAberto ? ' L ' : ' M ') + centro + ' ' + y;
+    segmentoAberto = true;
+  });
+  if (caminhoMeta) svg += '<path d="' + caminhoMeta + '" fill="none" stroke="' + cores.meta + '" stroke-width="2.2" stroke-dasharray="6 5" stroke-linejoin="round"/>';
+
+  // Rótulos do eixo horizontal, sem sobreposição no histórico completo
+  const intervaloRotulo = Math.max(1, Math.ceil(indices.length / 16));
+  indices.forEach((indice, pos) => {
+    if (pos % intervaloRotulo !== 0 && pos !== indices.length - 1) return;
+    const centro = margem.esq + passo * (pos + 0.5);
+    const y = baseY + 18;
+    const rotulo = DADOS.periodos[indice];
+    svg += '<text x="' + centro + '" y="' + y + '" text-anchor="end" transform="rotate(-38 ' + centro + ' ' + y + ')" fill="' + cores.texto + '" font-size="9">' + escaparSvg(rotulo) + '</text>';
+  });
+  svg += '</svg>';
+  el.innerHTML = svg;
+}
+function atualizar(faixa) {
+  const indices = indicesParaFaixa(faixa);
+  DADOS.categorias.forEach(cat=>montarGrafico(cat,indices));
+  document.querySelectorAll('#filters button').forEach(btn=>btn.classList.toggle('active',btn.dataset.range===faixa));
+}
+document.querySelectorAll('#filters button').forEach(btn=>btn.addEventListener('click',()=>atualizar(btn.dataset.range)));
+atualizar('12');
+window.addEventListener('resize',()=>{
+  const botaoAtivo = document.querySelector('#filters button.active');
+  atualizar(botaoAtivo ? botaoAtivo.dataset.range : '12');
+});
+</script>
+</body>
+</html>

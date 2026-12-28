@@ -257,6 +257,14 @@ DASHBOARDS = {
         "description": "Acompanhamento dos custos internos por categoria nas três lojas.",
         "icon": "💰",
     },
+
+    "controle-liberacoes-compradores": {
+        "file": 'Controle de Liberações dos Compradores.html',
+        "title": 'Controle de Liberações dos Compradores',
+        "category": 'Compras',
+        "description": 'Acompanhamento das liberações de divergências realizadas pelos compradores, com movimentações e metas mensais.',
+        "icon": '🛒',
+    },
 }
 
 GERENCIA_SLUGS = {
@@ -268,7 +276,7 @@ GERENCIA_SLUGS.add('controle-de-embalagens')
 GERENCIA_SLUGS.add('dias-estoque-setores')
 ADMIN_SLUGS = set(DASHBOARDS)
 # A Área de Compra acessa exclusivamente estes dois painéis.
-COMPRAS_SLUGS = {'controle-de-estoque', 'custos-internos', 'gestao-de-troca'}
+COMPRAS_SLUGS = {'controle-de-estoque', 'controle-liberacoes-compradores', 'custos-internos', 'gestao-de-troca'}
 
 # Painéis de Rentabilidade: os HTMLs individuais continuam cadastrados e
 # publicados, mas somente o comparativo geral aparece como card na Área Administrativa.
