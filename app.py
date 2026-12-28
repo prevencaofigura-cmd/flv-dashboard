@@ -287,9 +287,9 @@ RENTABILIDADE_LOJA_SLUGS = {
 }
 RENTABILIDADE_COMPARATIVO_SLUG = "rentabilidade-comparativo"
 RENTABILIDADE_SLUGS = RENTABILIDADE_LOJA_SLUGS | {RENTABILIDADE_COMPARATIVO_SLUG}
-CORRECTION_ENABLED_SLUGS = (({
+CORRECTION_ENABLED_SLUGS = ((({
         'previsao-de-compra-e-venda',
-    'movimentacoes-internas','acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante', *RENTABILIDADE_SLUGS}) | {'controle-de-embalagens'}) | {'dias-estoque-setores'}
+    'movimentacoes-internas','acougue-loja-1', 'acougue-loja-2', 'acougue-loja-3', 'controle-de-estoque', 'entrada-de-trocas', 'flv-loja-1', 'flv-loja-2', 'flv-loja-3', 'gestao-de-troca', 'padaria-loja-1', 'padaria-loja-2', 'padaria-loja-3', 'restaurante', *RENTABILIDADE_SLUGS}) | {'controle-de-embalagens'}) | {'dias-estoque-setores'}) | {'custos-internos'}
 
 LOGIN_FAILURES: dict[tuple[str, str], tuple[int, float]] = {}
 MAX_LOGIN_FAILURES = 5
@@ -1895,6 +1895,42 @@ def salvar_evento_dashboard(slug: str):
             'dias-padaria-comparativo',
             'dias-acougue-comparativo',
         }
+    elif slug == "custos-internos":
+        allowed_targets = {
+            'grafico-loja1-1',
+            'grafico-loja1-2',
+            'grafico-loja1-3',
+            'grafico-loja1-4',
+            'grafico-loja1-5',
+            'grafico-loja1-6',
+            'grafico-loja1-7',
+            'grafico-loja1-8',
+            'grafico-loja1-9',
+            'grafico-loja1-10',
+            'grafico-loja1-11',
+            'grafico-loja2-1',
+            'grafico-loja2-2',
+            'grafico-loja2-3',
+            'grafico-loja2-4',
+            'grafico-loja2-5',
+            'grafico-loja2-6',
+            'grafico-loja2-7',
+            'grafico-loja2-8',
+            'grafico-loja2-9',
+            'grafico-loja2-10',
+            'grafico-loja2-11',
+            'grafico-loja3-1',
+            'grafico-loja3-2',
+            'grafico-loja3-3',
+            'grafico-loja3-4',
+            'grafico-loja3-5',
+            'grafico-loja3-6',
+            'grafico-loja3-7',
+            'grafico-loja3-8',
+            'grafico-loja3-9',
+            'grafico-loja3-10',
+            'grafico-loja3-11',
+        }
     elif slug in RENTABILIDADE_SLUGS:
         # Os dashboards de Rentabilidade têm um gráfico por seção. Aceita IDs
         # previsíveis para gráficos/seções, sem permitir seletores arbitrários.
@@ -1918,7 +1954,7 @@ def salvar_evento_dashboard(slug: str):
         return jsonify({"error": "Um dos gráficos selecionados é inválido."}), 400
     if slug in RENTABILIDADE_SLUGS and not targets:
         return jsonify({"error": "Selecione ao menos um gráfico de seção para o evento."}), 400
-    if slug not in {'controle-de-estoque', 'entrada-de-trocas', 'gestao-de-troca', 'restaurante', *RENTABILIDADE_SLUGS, 'controle-de-embalagens', 'dias-estoque-setores'} and "graph1" not in targets:
+    if slug not in {'controle-de-estoque', 'entrada-de-trocas', 'gestao-de-troca', 'restaurante', *RENTABILIDADE_SLUGS, 'controle-de-embalagens', 'dias-estoque-setores', 'custos-internos'} and "graph1" not in targets:
         targets.insert(0, "graph1")
     if not title or not x_value or not x_label:
         return jsonify({"error": "Selecione um ponto de um gráfico e informe a descrição do evento."}), 400
