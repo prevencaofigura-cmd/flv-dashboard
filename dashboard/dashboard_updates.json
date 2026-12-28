@@ -5,7 +5,9 @@
     "Açougue Loja 1.html": "2026-12-28T07:28:56-03:00",
     "Açougue Loja 2.html": "2026-12-28T07:29:04-03:00",
     "Açougue Loja 3.html": "2026-12-28T07:29:13-03:00",
-    "Controle de Estoque.html": "2026-12-28T07:30:33-03:00",
+    "Controle de Estoque.html": {
+      "updated_at": "2026-12-28T07:30:33-03:00"
+    },
     "Controle de Frente de Caixa.html": "2026-12-28T07:29:47-03:00",
     "FLV Loja 1.html": "2026-12-28T07:28:33-03:00",
     "FLV Loja 2.html": "2026-12-28T07:28:40-03:00",
@@ -29,6 +31,9 @@
     "Movimentações Internas.html": "2026-12-28T07:31:40-03:00",
     "Previsao de Compra e Venda.html": "2026-12-28T07:31:56-03:00",
     "Controle de Embalagens.html": "2026-12-23T17:44:22-03:00",
-    "Dias de Estoque - FLV, Padaria e Açougue.html": "2026-12-28T07:32:29-03:00"
+    "Dias de Estoque - FLV, Padaria e Açougue.html": "2026-12-28T07:32:29-03:00",
+    "Custos Internos.html": {
+      "updated_at": "2026-12-28T14:17:57-03:00"
+    }
   }
 }

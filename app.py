@@ -175,7 +175,7 @@ DASHBOARDS = {
     "controle-de-estoque": {
         "file": "Controle de Estoque.html",
         "title": "Controle de Estoque",
-        "category": "Administrativo",
+        "category": 'Estoque',
         "description": "Acompanhamento de dias de estoque, valores em reais e acurácia das três lojas.",
         "icon": "📦",
     },
@@ -249,6 +249,14 @@ DASHBOARDS = {
     "description": "Dias de cobertura de estoque exclusivamente de FLV, Padaria e Açougue, comparando as três lojas.",
     "icon": "📦",
 },
+
+    "custos-internos": {
+        "file": 'Custos Internos.html',
+        "title": "Custos Internos",
+        "category": "Estoque",
+        "description": "Acompanhamento dos custos internos por categoria nas três lojas.",
+        "icon": "💰",
+    },
 }
 
 GERENCIA_SLUGS = {
@@ -260,7 +268,7 @@ GERENCIA_SLUGS.add('controle-de-embalagens')
 GERENCIA_SLUGS.add('dias-estoque-setores')
 ADMIN_SLUGS = set(DASHBOARDS)
 # A Área de Compra acessa exclusivamente estes dois painéis.
-COMPRAS_SLUGS = {"controle-de-estoque", "gestao-de-troca"}
+COMPRAS_SLUGS = {'controle-de-estoque', 'custos-internos', 'gestao-de-troca'}
 
 # Painéis de Rentabilidade: os HTMLs individuais continuam cadastrados e
 # publicados, mas somente o comparativo geral aparece como card na Área Administrativa.
